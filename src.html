@@ -192,9 +192,18 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .race{background:var(--paper);border-radius:14px;padding:8px 12px}
 .race>div{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
 .race .who{flex:none}
-.race .bar{display:block;flex:1;height:12px;background:var(--desk);border-radius:99px;overflow:hidden}
-.race .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#F5A800,#FF8A2A);transition:width .5s}
+.race .rbar{display:block;flex:1;height:12px;background:var(--desk);border-radius:99px;overflow:hidden}
+.race .rbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#F5A800,#FF8A2A);transition:width .5s}
 .gaps{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:420px}
+.autoGrid{display:flex;flex-direction:column;gap:14px}
+.autoL,.autoR{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:760px){
+  .app.wide{max-width:1180px}
+  .autoGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .autoR{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .autoR .wbpagewrap svg{max-height:calc(100vh - 120px);width:auto;max-width:100%;margin:0 auto}
+  .app.wide .wbcell.write{width:min(100%,58vh,520px)}
+}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -337,7 +346,7 @@ function confetti(){
 /* ---------- screens ---------- */
 const app=document.getElementById('app');
 let cleanup=null;
-function show(html){if(cleanup){cleanup();cleanup=null}app.innerHTML=html;window.scrollTo(0,0);return app}
+function show(html){if(cleanup){cleanup();cleanup=null}app.classList.remove('wide');app.innerHTML=html;window.scrollTo(0,0);return app}
 const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function topbar(title,back){
@@ -737,7 +746,7 @@ function wbPageSVG(st,curKey){
     const x0=W-(ci+1)*colW; // right to left
     for(let ri=0;ri<rows;ri++){
       const cell=col[ri],y0=ri*CW,key=ci+'-'+ri;
-      const g=el('svg',{x:x0,y:y0,width:CW,height:CW,viewBox:'0 0 512 512'},s);
+      const g=el('svg',{x:x0,y:y0,width:CW,height:CW,viewBox:'0 0 512 512','data-k':key},s);
       if(key===curKey)el('rect',{x:10,y:10,width:492,height:492,fill:'#FFE9D2'},g);
       if(cell){
         if(cell.model){const raw=DATA[cell.ch]||st.cache[cell.ch];if(raw)makeStrokes(raw,0,99).forEach(x=>el('path',{d:x.d,fill:'#3A3F4A'},g))}
@@ -855,8 +864,9 @@ async function wbAuto(st){
   const order=wbOrder(st);
   let gap=store.get('wbGap',5);
   show(`${topbar('陪我寫作業',true)}
+  <div class="autoGrid"><div class="autoL">
   <div class="hwinfo"><span id="pos"></span><span class="w" id="wd"></span></div>
-  <div class="race"><div><span class="who">🐣 小雞老師</span><span class="bar"><span id="rbar"></span></span></div></div>
+  <div class="race"><div><span class="who">🐣 小雞老師</span><span class="rbar"><span id="rbar"></span></span></div></div>
   <div class="wbwork" style="margin-top:4px">
     <div class="wbcell write"><div class="box"><svg id="big" viewBox="0 0 512 512" aria-label="小雞老師正在寫的字"></svg></div><div class="zy"></div></div>
   </div>
@@ -864,7 +874,8 @@ async function wbAuto(st){
   <div class="tools"><button class="tool" id="tPause">⏸ 暫停</button><button class="tool" id="tPrev">⏮ 上一格</button><button class="tool" id="tRe">↺ 這格再寫一次</button><button class="tool" id="tNext">⏭ 下一格</button></div>
   <div class="speed" role="group" aria-label="寫字速度"><span>🐢 寫字速度</span>${SPEEDS.map(([v,t])=>`<button data-s="${v}" aria-pressed="${v===speed}">${t}</button>`).join('')}</div>
   <div class="speed gaps" role="group" aria-label="每個字寫完等幾秒"><span>⏳ 寫完一個字，等你幾秒</span>${GAPS.map(([v,t])=>`<button data-g="${v}" aria-pressed="${v===gap}">${t}</button>`).join('')}</div>
-  <div class="sec">作業簿</div><div class="wbpagewrap" id="pg"></div>`);
+  </div><div class="autoR"><div class="sec">作業簿・小雞老師寫到這裡</div><div class="wbpagewrap" id="pg"></div></div></div>`);
+  app.classList.add('wide');
   bindBack(wbSetup);
   const big=document.getElementById('big'),say=document.getElementById('say'),cnt=document.getElementById('cnt'),pg=document.getElementById('pg');
   const setSay=(t,c='')=>{say.textContent=t;say.className='say '+c};
@@ -894,8 +905,14 @@ async function wbAuto(st){
       const t=strokes[i].t.length===1?[strokes[i].t[0],[strokes[i].t[0][0]+1,strokes[i].t[0][1]+1]]:strokes[i].t;
       const g=el('g',{'clip-path':`url(#${uid}${st.pos}c${i})`},ga);
       const pl=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#3A3F4A','stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},g);
-      const a=pl.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:Math.max(380,tl(t)*3.2)/speed,easing:'ease-in-out',fill:'forwards'});
+      const dur=Math.max(380,tl(t)*3.2)/speed;
+      const a=pl.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,easing:'ease-in-out',fill:'forwards'});
       anims.push(a);
+      const pc=pg.querySelector(`svg[data-k="${key}"]`);
+      if(pc){if(!pc.querySelector('defs'))el('defs',{},pc);const cp=el('clipPath',{id:`${uid}${st.pos}p${i}`},pc.querySelector('defs'));el('path',{d:strokes[i].d},cp);
+        const g2=el('g',{'clip-path':`url(#${uid}${st.pos}p${i})`},pc);
+        const pl2=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#4B5160','stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},g2);
+        anims.push(pl2.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,easing:'ease-in-out',fill:'forwards'}))}
       const ok=await new Promise(r=>{a.onfinish=()=>r(true);a.oncancel=()=>r(false)});
       if(!ok||my!==run)return false;
       await sleep(180/Math.sqrt(speed));
