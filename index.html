@@ -197,6 +197,12 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .wbcell .lab{position:absolute;left:-2px;top:-26px;font-size:13px;font-weight:700;color:#2A3F9E}
 .wbpagewrap{background:var(--paper);border-radius:12px;padding:8px;box-shadow:0 3px 0 var(--line)}
 .wbpagewrap svg{width:100%;height:auto;display:block}
+.race{background:var(--paper);border-radius:14px;padding:8px 12px}
+.race>div{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.race .who{flex:none}
+.race .bar{display:block;flex:1;height:12px;background:var(--desk);border-radius:99px;overflow:hidden}
+.race .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#F5A800,#FF8A2A);transition:width .5s}
+.gaps{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:420px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -354,7 +360,7 @@ function home(){
     <div><h1><button class="namebtn" id="nameBtn">${h(profile.name)}</button>，今天來練字吧！</h1>
     <p>看筆順、描一描、自己寫，一筆一筆把字寫漂亮。</p></div></div>
   <button class="world" data-go="levels" style="--c:#E06BA8;--cbg:${tint('#E06BA8',.13)}"><div class="ico">🗺️</div><div><h2>闖關冒險</h2><p>${levels.length} 個關卡，已過 ${levels.filter(levelDone).length} 關・收集動物貼紙</p></div><div class="go">›</div></button>
-  <button class="world" data-go="hw" style="--c:#2B8CE6;--cbg:${tint('#2B8CE6',.13)}"><div class="ico">📒</div><div><h2>陪你寫作業</h2><p>像作業簿一樣，看範字、在下面跟著寫</p></div><div class="go">›</div></button>
+  <button class="world" data-go="hw" style="--c:#2B8CE6;--cbg:${tint('#2B8CE6',.13)}"><div class="ico">📒</div><div><h2>陪我寫作業</h2><p>你寫紙本作業簿，小雞老師在旁邊陪你一起寫</p></div><div class="go">›</div></button>
   <button class="world" data-go="basic" style="--c:#FF8A2A;--cbg:${tint('#FF8A2A',.13)}"><div class="ico">丿</div><div><h2>基本筆畫</h2><p>橫、豎、撇、捺、點… 共 ${BASIC.length} 種</p></div><div class="go">›</div></button>
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
@@ -630,7 +636,7 @@ function hwParse(text){ // keep order and duplicates; words split by non-Han
 function hwPage(prefill){
   const recent=store.get('hwRecent',[]);
   let reps=store.get('hwReps',1);
-  show(`${topbar('陪你寫作業',true)}
+  show(`${topbar('陪我寫作業',true)}
   <div class="freebox">
     <div class="field"><label for="hw">今天要寫的詞語或字</label>
       <textarea id="hw" placeholder="例如：拍手 左右 你們">${h(prefill??(recent[0]||''))}</textarea>
@@ -653,7 +659,7 @@ function hwPage(prefill){
       for(const ch of [...w]){
         let ok=false;try{ok=!!(await getChar(ch))}catch(e){er.style.color='';er.textContent='載入失敗，請檢查網路後再試一次';return}
         if(!ok){missing.push(ch);continue}
-        items.push({key:'c:'+ch,kind:'char',ch,wi,word:w,from:0,to:99,label:ch,sub:w,speak:w.length>1?`${ch}，${w}的${ch}`:ch,title:'陪你寫作業・'+w});
+        items.push({key:'c:'+ch,kind:'char',ch,wi,word:w,from:0,to:99,label:ch,sub:w,speak:w.length>1?`${ch}，${w}的${ch}`:ch,title:'陪我寫作業・'+w});
       }
     }
     if(!items.length){er.style.color='';er.textContent=`「${missing.join('、')}」都沒有筆順資料，換別的字試試看`;return}
@@ -705,16 +711,16 @@ function wbParse(text,reps){
 }
 function wbSetup(){
   const text=store.get('wbText',WB_DEFAULT);let reps=store.get('wbReps',2);
-  show(`${topbar('陪你寫作業',true)}
+  show(`${topbar('陪我寫作業',true)}
   <div class="freebox">
     <div class="field"><label for="wbt">作業簿內容（一行＝一直行）</label>
       <textarea id="wbt" style="min-height:150px">${h(text)}</textarea>
       <span class="note">照作業簿從右邊第一行開始，一行打一行的詞語；同一行有兩個詞語就用空格分開，例如「秋千 陪伴」。</span></div>
     <div class="field"><label>每個詞語跟著寫幾次</label><div class="reps">${[1,2,3].map(n=>`<button data-r="${n}" aria-pressed="${n===reps}">${n} 次</button>`).join('')}</div></div>
     <div class="err" id="er"></div>
-    <button class="btn" id="go">翻開作業簿 ›</button>
+    <button class="btn" id="go">開始陪寫 ›</button>
   </div>
-  <p class="note">每一行最上面是印好的「範字」，會先播放筆順；下面的空格讓孩子跟著寫，一格一格寫完。</p>`);
+  <p class="note">孩子拿自己的紙本作業簿寫，小雞老師在螢幕上同一格一筆一筆寫給你看。寫完一個字會等幾秒讓孩子寫，然後自動接下一個字，不用按任何按鈕。</p>`);
   bindBack(home);
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reps=+b.dataset.r;store.set('wbReps',reps);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   document.getElementById('go').onclick=async()=>{
@@ -726,7 +732,7 @@ function wbSetup(){
     store.set('wbText',t);
     if(missing.length){er.style.color='';er.textContent=`「${missing.join('、')}」不在教育部常用字表，沒有筆順資料。請換掉這幾個字再開始。`;return}
     const cols=wbParse(t,reps);
-    workbook({cols,pos:0,ink:{},stars:0});
+    wbAuto({cols,pos:0,ink:{},written:{},stars:0});
   };
 }
 function wbOrder(st){const o=[];st.cols.forEach((c,ci)=>c.forEach((cell,ri)=>{if(!cell.model)o.push([ci,ri])}));return o}
@@ -743,6 +749,7 @@ function wbPageSVG(st,curKey){
       if(key===curKey)el('rect',{x:10,y:10,width:492,height:492,fill:'#FFE9D2'},g);
       if(cell){
         if(cell.model){const raw=DATA[cell.ch]||st.cache[cell.ch];if(raw)makeStrokes(raw,0,99).forEach(x=>el('path',{d:x.d,fill:'#3A3F4A'},g))}
+        else if(st.written&&st.written[key]){const raw=DATA[cell.ch]||st.cache[cell.ch];if(raw)makeStrokes(raw,0,99).forEach(x=>el('path',{d:x.d,fill:'#4B5160'},g))}
         else if(st.ink[key])st.ink[key].forEach(pts=>el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#4B5160','stroke-width':26,'stroke-linecap':'round','stroke-linejoin':'round'},g));
       }
       el('rect',{x:x0+CW,y:y0,width:ZW,height:CW,fill:'none',stroke:WB_BLUE,'stroke-width':3,'vector-effect':'non-scaling-stroke'},s);
@@ -759,7 +766,7 @@ async function workbook(st){
   if(st.pos>=order.length)return wbDone(st);
   const [ci,ri]=order[st.pos],cell=st.cols[ci][ri],key=ci+'-'+ri;
   const strokes=makeStrokes(DATA[cell.ch]||st.cache[cell.ch],0,99);
-  show(`${topbar('陪你寫作業',true)}
+  show(`${topbar('陪我寫作業',true)}
   <div class="hwinfo"><span>📒 第 ${st.pos+1} / ${order.length} 格</span><span class="w">${h(cell.word)}</span></div>
   <div class="wbwork">
     <div class="wbcell model"><div class="lab">範字</div><div class="box"><svg id="mdl" viewBox="0 0 512 512" aria-label="範字 ${h(cell.ch)}"></svg></div><div class="zy"></div></div>
@@ -845,6 +852,100 @@ function wbDone(st){
   document.getElementById('pg').appendChild(wbPageSVG(st,null));
   sfx.win();confetti();setTimeout(confetti,800);speak(`作業寫完了！${profile.name}好棒！`);
   document.getElementById('again').onclick=()=>workbook({cols:st.cols,pos:0,ink:{},stars:0,cache:st.cache});
+  document.getElementById('new').onclick=wbSetup;document.getElementById('hm').onclick=home;
+}
+
+/* ---------- 陪我寫作業: computer writes along, fully automatic ---------- */
+const GAPS=[[3,'3 秒'],[5,'5 秒'],[8,'8 秒'],[12,'12 秒']];
+async function wbAuto(st){
+  st.cache=st.cache||{};st.written=st.written||{};
+  for(const c of hanOnly(st.cols.flat().map(x=>x.ch).join('')))if(!DATA[c]&&!st.cache[c])st.cache[c]=await getChar(c);
+  const order=wbOrder(st);
+  let gap=store.get('wbGap',5);
+  show(`${topbar('陪我寫作業',true)}
+  <div class="hwinfo"><span id="pos"></span><span class="w" id="wd"></span></div>
+  <div class="race"><div><span class="who">🐣 小雞老師</span><span class="bar"><span id="rbar"></span></span></div></div>
+  <div class="wbwork" style="margin-top:4px">
+    <div class="wbcell write"><div class="box"><svg id="big" viewBox="0 0 512 512" aria-label="小雞老師正在寫的字"></svg></div><div class="zy"></div></div>
+  </div>
+  <div class="status"><div class="count" id="cnt"></div><div class="say" id="say" aria-live="polite"></div></div>
+  <div class="tools"><button class="tool" id="tPause">⏸ 暫停</button><button class="tool" id="tPrev">⏮ 上一格</button><button class="tool" id="tRe">↺ 這格再寫一次</button><button class="tool" id="tNext">⏭ 下一格</button></div>
+  <div class="speed" role="group" aria-label="寫字速度"><span>🐢 寫字速度</span>${SPEEDS.map(([v,t])=>`<button data-s="${v}" aria-pressed="${v===speed}">${t}</button>`).join('')}</div>
+  <div class="speed gaps" role="group" aria-label="每個字寫完等幾秒"><span>⏳ 寫完一個字，等你幾秒</span>${GAPS.map(([v,t])=>`<button data-g="${v}" aria-pressed="${v===gap}">${t}</button>`).join('')}</div>
+  <div class="sec">作業簿</div><div class="wbpagewrap" id="pg"></div>`);
+  bindBack(wbSetup);
+  const big=document.getElementById('big'),say=document.getElementById('say'),cnt=document.getElementById('cnt'),pg=document.getElementById('pg');
+  const setSay=(t,c='')=>{say.textContent=t;say.className='say '+c};
+  const uid='a'+Math.random().toString(36).slice(2,7);
+  let run=0,paused=false,anims=[],wake=null;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  async function waitIfPaused(my){while(paused&&my===run)await new Promise(r=>{wake=r;setTimeout(r,400)})}
+  const tl=t=>{let s=0;for(let i=1;i<t.length;i++)s+=Math.hypot(t[i][0]-t[i-1][0],t[i][1]-t[i-1][1]);return s};
+  function stopAnims(){anims.forEach(a=>{try{a.cancel()}catch(e){}});anims=[]}
+  function drawPage(key){pg.innerHTML='';pg.appendChild(wbPageSVG(st,key))}
+  async function writeCell(my){
+    const [ci,ri]=order[st.pos],cell=st.cols[ci][ri],key=ci+'-'+ri;
+    document.getElementById('pos').textContent=`📒 第 ${st.pos+1} / ${order.length} 格`;
+    document.getElementById('wd').textContent=cell.word;
+    document.getElementById('rbar').style.width=(st.pos/order.length*100)+'%';
+    drawPage(key);
+    const strokes=makeStrokes(DATA[cell.ch]||st.cache[cell.ch],0,99);
+    big.innerHTML='';const defs=el('defs',{},big);
+    strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}${st.pos}c${i}`},defs);el('path',{d:x.d},cp)});
+    const ga=el('g',{},big);
+    speak(cell.word.length>1?`${cell.ch}，${cell.word}的${cell.ch}`:cell.ch);
+    setSay(`一起寫「${cell.ch}」`);
+    await sleep(700);
+    for(let i=0;i<strokes.length;i++){
+      await waitIfPaused(my);if(my!==run)return false;
+      cnt.innerHTML=`第 <b>${i+1}</b> 筆<br><small>共 ${strokes.length} 筆</small>`;
+      const t=strokes[i].t.length===1?[strokes[i].t[0],[strokes[i].t[0][0]+1,strokes[i].t[0][1]+1]]:strokes[i].t;
+      const g=el('g',{'clip-path':`url(#${uid}${st.pos}c${i})`},ga);
+      const pl=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#3A3F4A','stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},g);
+      const a=pl.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:Math.max(380,tl(t)*3.2)/speed,easing:'ease-in-out',fill:'forwards'});
+      anims.push(a);
+      const ok=await new Promise(r=>{a.onfinish=()=>r(true);a.oncancel=()=>r(false)});
+      if(!ok||my!==run)return false;
+      await sleep(180/Math.sqrt(speed));
+    }
+    st.written[key]=true;drawPage(key);sfx.good();
+    return true;
+  }
+  async function loop(){
+    const my=++run;stopAnims();
+    while(my===run&&st.pos<order.length){
+      const ok=await writeCell(my);if(!ok||my!==run)return;
+      const last=st.pos+1>=order.length;
+      for(let s=last?1:gap;s>0;s--){
+        await waitIfPaused(my);if(my!==run)return;
+        setSay(last?'最後一個字囉！':`換你寫！${s}…`,'good');await sleep(1000);
+      }
+      if(my!==run)return;
+      st.pos++;
+    }
+    if(my===run&&st.pos>=order.length){document.getElementById('rbar').style.width='100%';await sleep(600);if(my===run)wbAutoDone(st)}
+  }
+  const tp=document.getElementById('tPause');
+  tp.onclick=()=>{paused=!paused;tp.textContent=paused?'▶ 繼續':'⏸ 暫停';if(paused){anims.forEach(a=>{try{a.pause()}catch(e){}});setSay('暫停中，準備好就按繼續')}else{anims.forEach(a=>{try{a.play()}catch(e){}});wake&&wake()}};
+  const jump=d=>{st.pos=Math.max(0,Math.min(order.length-1,st.pos+d));if(paused){paused=false;tp.textContent='⏸ 暫停'}loop()};
+  document.getElementById('tPrev').onclick=()=>jump(-1);
+  document.getElementById('tNext').onclick=()=>jump(1);
+  document.getElementById('tRe').onclick=()=>jump(0);
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;store.set('speed',speed);app.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gap=+b.dataset.g;store.set('wbGap',gap);app.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  cleanup=()=>{run++;stopAnims();try{speechSynthesis.cancel()}catch(e){}};
+  loop();
+}
+function wbAutoDone(st){
+  const order=wbOrder(st);
+  show(`${topbar('作業寫完了！',true)}
+  <div class="hello"><div style="font-size:64px;line-height:1">🏅</div><div><h1>${h(profile.name)}和小雞老師一起寫完了！</h1><p>今天一起寫了 ${order.length} 個字，你的作業簿也寫完了嗎？</p></div></div>
+  <div class="wbpagewrap" id="pg"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="again">再陪我寫一次</button><button class="btn alt" id="new">換作業內容</button><button class="btn alt" id="hm">回首頁</button></div>`);
+  bindBack(wbSetup);
+  document.getElementById('pg').appendChild(wbPageSVG(st,null));
+  sfx.win();confetti();setTimeout(confetti,800);speak(`寫完了！${profile.name}好棒！`);
+  document.getElementById('again').onclick=()=>wbAuto({cols:st.cols,pos:0,ink:{},written:{},stars:0,cache:st.cache});
   document.getElementById('new').onclick=wbSetup;document.getElementById('hm').onclick=home;
 }
 
