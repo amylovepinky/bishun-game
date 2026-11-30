@@ -392,10 +392,11 @@ function home(){
   <button class="world" data-go="basic" style="--c:#FF8A2A;--cbg:${tint('#FF8A2A',.13)}"><div class="ico">丿</div><div><h2>基本筆畫</h2><p>橫、豎、撇、捺、點… 共 ${BASIC.length} 種</p></div><div class="go">›</div></button>
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
+  <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
   <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！</p>`);
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceSetup,hw:wbSetup,levels:levelMap,basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
-  document.getElementById('nameBtn').onclick=nameEdit;
+  document.getElementById('nameBtn').onclick=nameEdit;bindJudge();
 }
 function nameEdit(){
   show(`${topbar('小朋友的名字',true)}
@@ -850,7 +851,7 @@ async function workbook(st){
     if(r.ok){pl.classList.remove('tmp');myInk.push(pts.map(p=>[Math.round(p[0]),Math.round(p[1])]));cur++;failHere=0;wHint.innerHTML='';
       (r.mean<24?sfx.great:sfx.good)();setSay(r.mean<24?'好整齊！':['對了！','很好！','好棒！'][Math.random()*3|0],'good');setCount();
       if(cur>=strokes.length)done();return}
-    let other=-1;for(let j=cur+1;j<strokes.length;j++)if(compare(pts,strokes[j].t,'self',wctx).ok){other=j;break}
+    let other=bestOther(pts,strokes,cur,'self',wctx);
     mistakes++;failHere++;sfx.bad();pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});setTimeout(()=>pl.remove(),650);
     setSay(other>=0?`順序不對喔，這是第 ${other+1} 筆`:failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
     if(failHere>=2){busy=true;await anim(wAnim,'w',cur,tint('#2B8CE6',.45));wAnim.innerHTML='';dot(cur);busy=false;setTimeout(()=>wHint.innerHTML='',1800)}
@@ -1034,7 +1035,7 @@ function race(cfg){
     <div class="hwinfo"><span>🐰 換你寫：<b class="w" id="kch"></b> <small id="kwd"></small></span><span id="kpos"></span></div>
     <div class="wbcell write kidc"><div class="box"><svg id="kbig" class="board" viewBox="0 0 512 512" aria-label="在這裡寫"></svg></div><div class="zy"></div></div>
     <div class="status"><div class="count" id="cnt"></div><div class="say" id="say" aria-live="polite"></div></div>
-    <div class="tools"><button class="tool" id="tPause">⏸ 暫停</button><button class="tool" id="tHint">💡 看提示</button><button class="tool" id="tRe">↺ 這格重寫</button></div>
+    <div class="tools"><button class="tool" id="tPause">⏸ 暫停</button><button class="tool" id="tHint">💡 看提示</button><button class="tool" id="tRe">↺ 這格重寫</button>${judgeBtn()}</div>
   </div><div class="autoR">
     <div class="sec">🦊 小狐狸的作業簿</div><div class="wbpagewrap" id="fpg"></div>
     <div class="sec">🐰 ${h(profile.name)}的作業簿</div><div class="wbpagewrap" id="kpg"></div>
@@ -1124,7 +1125,7 @@ function race(cfg){
       (r.mean<24?sfx.great:sfx.good)();setSay(r.mean<24?'好整齊！':['對了！','很快！','好棒！'][Math.random()*3|0],'good');
       kid.frac=cur/strokes.length;moveRunners();setCount();
       if(cur>=strokes.length)kidCellDone();return}
-    let other=-1;for(let j=cur+1;j<strokes.length;j++)if(compare(pts,strokes[j].t,'self',wctx).ok){other=j;break}
+    let other=bestOther(pts,strokes,cur,'self',wctx);
     kid.mistakes++;failHere++;sfx.bad();pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});setTimeout(()=>pl.remove(),650);
     setSay(other>=0?`順序不對喔，這是第 ${other+1} 筆`:failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
     if(failHere>=2)showHint(cur);
@@ -1159,6 +1160,7 @@ function race(cfg){
   tp.onclick=()=>{if(!started||kid.done)return;paused=!paused;tp.textContent=paused?'▶ 繼續':'⏸ 暫停';
     if(paused){pausedAt=performance.now();anims.forEach(a=>{try{a.pause()}catch(e){}});setSay('暫停中')}else{pausedTotal+=performance.now()-pausedAt;anims.forEach(a=>{try{a.play()}catch(e){}});setSay('繼續加油！')}};
   $('tHint').onclick=()=>{if(started&&strokes&&!busy&&!paused){kid.mistakes++;showHint(cur)}};
+  bindJudge();
   $('tRe').onclick=()=>{if(started&&strokes&&!busy&&!paused)loadKidCell()};
   cleanup=()=>{alive=false;clearInterval(clockT);anims.forEach(a=>{try{a.cancel()}catch(e){}});if(cleanupOv)cleanupOv();document.querySelectorAll('.over').forEach(o=>o.remove())};
   // start
@@ -1204,7 +1206,38 @@ function ctxAccept(ctx,user,track){
   const K=[ctx.kc[0]/ctx.n,ctx.kc[1]/ctx.n],Rr=[ctx.rc[0]/ctx.n,ctx.rc[1]/ctx.n];
   ctx.dx=K[0]-256-ctx.s*(Rr[0]-256);ctx.dy=K[1]-256-ctx.s*(Rr[1]-256);
 }
-function compare(user,track,mode,ctx){
+let judge=store.get('judge','loose'); // 'loose' (寬鬆, default) or 'std' (標準)
+const judgeLabel=()=>judge==='loose'?'寬鬆':'標準';
+const judgeBtn=()=>`<button class="tool" data-judge aria-label="切換判定嚴格程度">✏️ 判定：${judgeLabel()}</button>`;
+function bindJudge(){app.querySelectorAll('[data-judge]').forEach(b=>b.onclick=()=>{judge=judge==='loose'?'std':'loose';store.set('judge',judge);
+  app.querySelectorAll('[data-judge]').forEach(x=>x.textContent='✏️ 判定：'+judgeLabel());
+  const n=app.querySelector('#judgeNote');if(n)n.textContent=judgeNote()})}
+const judgeNote=()=>judge==='loose'?'寬鬆：形狀大致對、起筆方向對、筆順對就算對。':'標準：還會看筆畫的位置和長短，適合想寫得更工整的時候。';
+function compare(user,track,mode,ctx){return judge==='loose'?compareLoose(user,track,ctx):compareStd(user,track,mode,ctx)}
+// 寬鬆: only the rough shape, the writing direction and the stroke order matter; size and exact place are forgiven.
+function bestOther(pts,strokes,cur,mode,ctx){let o=-1,bm=1e9;for(let j=cur+1;j<strokes.length;j++){const r=compare(pts,strokes[j].t,mode,ctx);if(r.ok&&r.mean<bm){bm=r.mean;o=j}}return o}
+function compareLoose(user,track,ctx){
+  const c=ctx||newCtx();
+  const pts=user.map(([x,y])=>[(x-c.dx-256)/c.s+256,(y-c.dy-256)/c.s+256]);
+  const N=20,a=resample(pts,N),b=resample(track,N);
+  const ca=cen(a.pts),cb=cen(b.pts),pos=Math.hypot(ca[0]-cb[0],ca[1]-cb[1]);
+  const posTol=c.n?115:190;
+  if(b.len<60){ // dots and tiny ticks
+    const ok=pos<posTol*.9&&a.len<190;return {ok,mean:pos*.6,sd:0,ed:0,pos};
+  }
+  const r=a.len/Math.max(1,b.len),lenOK=r>.25&&r<4;
+  const k=b.len/Math.max(1,a.len);
+  let m=0;for(let i=0;i<N;i++)m+=Math.hypot((a.pts[i][0]-ca[0])*k-(b.pts[i][0]-cb[0]),(a.pts[i][1]-ca[1])*k-(b.pts[i][1]-cb[1]));m/=N;
+  const shapeOK=m/b.len<.3;
+  const vb=[b.pts[N-1][0]-b.pts[0][0],b.pts[N-1][1]-b.pts[0][1]],va=[a.pts[N-1][0]-a.pts[0][0],a.pts[N-1][1]-a.pts[0][1]];
+  const nb=Math.hypot(...vb),na=Math.hypot(...va);
+  let dirOK=true;
+  if(nb>b.len*.3&&na>1){const cos=(va[0]*vb[0]+va[1]*vb[1])/(na*nb);dirOK=cos>.5}  // within about 60 degrees
+  else{const i=Math.floor(N/3);const cos=((a.pts[i][0]-a.pts[0][0])*(b.pts[i][0]-b.pts[0][0])+(a.pts[i][1]-a.pts[0][1])*(b.pts[i][1]-b.pts[0][1]));dirOK=cos>0}
+  const ok=lenOK&&shapeOK&&dirOK&&pos<posTol;
+  return {ok,mean:Math.min(80,m*.7+pos*.25),sd:dirOK?0:999,ed:dirOK?0:999,pos};
+}
+function compareStd(user,track,mode,ctx){
   const c=ctx||newCtx(),self=mode==='self';
   const pts=user.map(([x,y])=>[(x-c.dx-256)/c.s+256,(y-c.dy-256)/c.s+256]); // child's writing mapped back to the model's size/place
   const N=24,a=resample(pts,N),b=resample(track,N);
@@ -1239,6 +1272,7 @@ function practice(items,idx,onBack,color='#FF8A2A'){
     <button class="tool" id="tAgain">↺ 重寫</button>
     <button class="tool" id="tSpeak">🔊 唸唸看</button>
     <button class="tool" id="tGrid">${gridType==='tian'?'田字格':'米字格'}</button>
+    ${judgeBtn()}
     ${items.length>1&&!items.flow?`<button class="tool" id="tNext">下一個 ›</button>`:''}
   </div>
   <div class="speed" role="group" aria-label="示範速度"><span>🐢 示範速度</span>${SPEEDS.map(([v,t])=>`<button data-s="${v}" aria-pressed="${v===speed}">${t}</button>`).join('')}</div>`);
@@ -1379,7 +1413,7 @@ function practice(items,idx,onBack,color='#FF8A2A'){
       return;
     }
     // wrong: which stroke did they draw?
-    let other=-1;for(let j=cur+1;j<strokes.length;j++){if(compare(pts,strokes[j].t,mode,pctx).ok){other=j;break}}
+    let other=bestOther(pts,strokes,cur,mode,pctx);
     mistakes++;failHere++;sfx.bad();
     const pl=L.ink.querySelector('polyline');if(pl){pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'})}
     bd.classList.remove('shake');void bd.getBoundingClientRect();bd.classList.add('shake');
@@ -1407,6 +1441,7 @@ function practice(items,idx,onBack,color='#FF8A2A'){
   const up=e=>{if(!drawing||e.pointerId!==drawing.id)return;const pts=drawing.pts;drawing=null;evaluate(pts)};
   bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;L.ink.innerHTML=''}});
 
+  bindJudge();
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!strokes)return;b.dataset.m==='demo'?runDemo():startWrite(b.dataset.m)});
   document.getElementById('tReplay').onclick=()=>strokes&&runDemo();
   document.getElementById('tAgain').onclick=()=>strokes&&(mode==='demo'?runDemo():startWrite(mode));
