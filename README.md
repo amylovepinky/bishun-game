@@ -9,6 +9,7 @@
 - **基本筆畫**：14 種（橫、豎、撇、捺、點、提、豎鉤…）
 - **部首樂園**：20 個常用部首，每關先寫部首，再寫同部首的字
 - **自由練習**：教育部常用國字 4,847 字都能練
+- **全介面注音**：所有說明文字、按鈕、選項都有注音（教育部標楷風格），破音字依前後詞語自動選讀音
 - 每個字三步：看筆順動畫 → 描描看 → 自己寫；每一筆都即時檢查順序、方向和整齊度
 
 ## 檔案
@@ -19,7 +20,10 @@
 | `d/s0.json` … `d/s31.json` | 筆順資料（依字碼分成 32 份，自由練習時才下載） |
 | `src.html` | 原始碼（尚未嵌入課程用字的資料） |
 | `tools/conv.py` | 把 zh-stroke-data 轉成 `d/` 的精簡格式 |
-| `tools/build.py` | 把課程用字的資料嵌入 `src.html`，產生頁面內容 |
+| `tools/build.py` | 把課程用字的資料、注音字型和破音字規則嵌入 `src.html`，產生頁面內容 |
+| `d/zyx.woff2` | 注音字型（其他 4 千多個常用字，開啟後在背景下載） |
+| `tools/zhuyin.py` | 從字嗨注音標楷切出介面用字的注音字型，並整理破音字規則 |
+| `tools/zy_overrides.json` | 破音字規則的手動修正（例如「一」「不」照課本標本調） |
 
 `index.html` 需要經由網頁伺服器開啟（例如 GitHub Pages），直接用檔案開啟時「自由練習」會讀不到 `d/` 的資料。
 
@@ -28,3 +32,9 @@
 筆順資料來自 [g0v/zh-stroke-data](https://github.com/g0v/zh-stroke-data)，內容為教育部《常用國字標準字體筆順》。
 依該專案說明，這份筆順資料是依著作權法第 50 條，在**非營利的教育目的**下合理使用，**不可用於商業用途**。
 若要做成付費或營利的 App，需要改用其他資料來源，或向教育部取得授權。
+
+### 注音字型
+
+注音字型是 [ButTaiwan/bpmfvs](https://github.com/ButTaiwan/bpmfvs) 的「字嗨注音標楷」（BpmfZihiKaiStd），依 [SIL Open Font License 1.1](https://openfontlicense.org) 使用（只保留需要的字），可商業使用。
+Copyright 2025 The Bpmf Project Authors (https://github.com/ButTaiwan/bpmfvs)。
+破音字規則來自同專案的 `ime/poyin_db.txt`（Apache 2.0），原作者的著作權說明見 `tools/BPMF_NOTICE.txt`。

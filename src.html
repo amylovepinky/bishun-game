@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <style>
+/*ZYFONT*/
 /* Layout: one column "習字簿" — a sky-blue desk, white workbook cards, and the classic red 田字格 as the hero of every screen. Single light look by choice (paper). */
 :root{
   color-scheme: light;
@@ -18,7 +19,7 @@
   --berry:#7C5CF0;
   --line:#C9D8EA;
   --font-kai:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB","STKaiti",serif;
-  --font-ui:"LXGW WenKai TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-ui:"BpmfZihi","BpmfZihiX","LXGW WenKai TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --r:18px;
 }
 html,body{height:100%}
@@ -42,13 +43,13 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .hello{display:flex;gap:14px;align-items:center;background:var(--paper);border-radius:var(--r);padding:16px;box-shadow:0 3px 0 var(--line)}
 .hello .mini{flex:none;width:86px;height:86px}
 .hello h1{font-size:25px;line-height:1.3}
-.hello p{margin:4px 0 0;color:var(--ink-soft);font-size:15px}
+.hello p{margin:4px 0 0;color:var(--ink-soft);font-size:17px}
 .namebtn{color:var(--berry);text-decoration:underline dotted;text-underline-offset:4px}
 .world{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;
   background:var(--paper);border-radius:var(--r);padding:14px 16px;box-shadow:0 4px 0 var(--c,var(--line));border:2px solid var(--c,var(--line))}
 .world .ico{width:64px;height:64px;border-radius:16px;background:var(--cbg);display:grid;place-items:center;font-family:var(--font-kai);font-size:40px;color:var(--c)}
 .world h2{font-size:21px}
-.world p{margin:2px 0 0;color:var(--ink-soft);font-size:14.5px}
+.world p{margin:2px 0 0;color:var(--ink-soft);font-size:16px}
 .world .go{font-size:24px;color:var(--c)}
 .world:active,.tile:active{transform:translateY(2px)}
 
@@ -57,21 +58,21 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .unit{background:var(--paper);border-radius:var(--r);padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 var(--c);border:2px solid var(--c)}
 .unit .big{font-family:var(--font-kai);font-size:44px;line-height:1.1;color:var(--c)}
 .unit .nm{font-weight:700;font-size:16px}
-.unit .ex{color:var(--ink-soft);font-size:13px}
-.stars{color:var(--sun);letter-spacing:1px;font-size:14px;min-height:18px}
+.unit .ex{color:var(--ink-soft);font-size:15px}
+.stars{color:var(--sun);letter-spacing:1px;font-size:16px;min-height:18px}
 .stars i{font-style:normal;color:#D7DCE6}
 
 /* unit detail */
 .radcard{display:flex;gap:14px;align-items:center;background:var(--paper);border-radius:var(--r);padding:14px;border:2px solid var(--c)}
 .radcard .pic{font-size:44px}
 .radcard h2{font-size:22px}
-.radcard p{margin:4px 0 0;color:var(--ink-soft);font-size:15px;line-height:1.5}
+.radcard p{margin:4px 0 0;color:var(--ink-soft);font-size:17px;line-height:1.5}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{background:var(--paper);border-radius:16px;padding:8px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--line)}
 .tile svg{width:100%;max-width:110px;aspect-ratio:1;height:auto}
-.tile .lb{font-size:14.5px;font-weight:700}
-.tile .sub{font-size:12.5px;color:var(--ink-soft)}
-.sec{font-size:15px;color:var(--ink-soft);font-weight:700;letter-spacing:.08em;margin-top:4px}
+.tile .lb{font-size:16px;font-weight:700}
+.tile .sub{font-size:15px;color:var(--ink-soft)}
+.sec{font-size:17px;color:var(--ink-soft);font-weight:700;letter-spacing:.08em;margin-top:4px}
 
 /* free practice */
 .freebox{background:var(--paper);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -83,8 +84,8 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .btn.green{background:var(--leaf);box-shadow:0 3px 0 #147A4B}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-family:var(--font-kai);font-size:24px;background:var(--desk);border-radius:12px;min-width:48px;height:48px;padding:0 8px}
-.note{font-size:14px;color:var(--ink-soft);line-height:1.6}
-.err{color:var(--grid);font-weight:700;min-height:1.4em;font-size:15px}
+.note{font-size:16px;color:var(--ink-soft);line-height:1.6}
+.err{color:var(--grid);font-weight:700;min-height:1.4em;font-size:17px}
 
 /* practice */
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--paper);padding:5px;border-radius:16px}
@@ -102,7 +103,7 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .say.good{color:var(--leaf)} .say.bad{color:var(--grid)}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .tool{background:var(--paper);border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 3px 0 var(--line);font-size:16px}
-.neat{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft)}
+.neat{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink-soft)}
 .neat .meter{flex:1;height:10px;background:var(--desk);border-radius:99px;overflow:hidden}
 .neat .meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--leaf));transition:width .4s}
 .shake{animation:shake .35s}
@@ -127,8 +128,8 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .lvl.locked .node{background:#B9C3D3;font-size:26px}
 .lvl.cur .node{animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-7px)}}
-.lvl .cap{background:var(--paper);border-radius:12px;padding:3px 10px;font-weight:700;font-size:15px;max-width:128px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 var(--line)}
-.lvl .st{font-size:13px;color:var(--sun);letter-spacing:1px;font-weight:700;text-shadow:0 1px 0 #fff}
+.lvl .cap{background:var(--paper);border-radius:12px;padding:3px 10px;font-weight:700;font-size:17px;max-width:128px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 var(--line)}
+.lvl .st{font-size:15px;color:var(--sun);letter-spacing:1px;font-weight:700;text-shadow:0 1px 0 #fff}
 .lvl .badge{position:absolute;right:-8px;top:-8px;font-size:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
 .buddy{position:absolute;font-size:40px;transform:translate(-50%,-100%);pointer-events:none;transition:left .6s,top .6s;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}
 .deco{position:absolute;font-size:30px;opacity:.9;pointer-events:none}
@@ -139,7 +140,7 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .prog span{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--sun));border-radius:99px}
 .stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stk{background:var(--paper);border-radius:16px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;box-shadow:0 3px 0 var(--line)}
-.stk small{font-size:11.5px;color:var(--ink-soft);max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk small{font-size:14px;color:var(--ink-soft);max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stk.no{font-size:30px;color:#C5CDDA;background:#F1F5FA}
 /* parent */
 .pl{background:var(--paper);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -147,7 +148,7 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .pl .t b{font-size:18px}
 .pl .chars{font-family:var(--font-kai);font-size:22px;letter-spacing:3px;word-break:break-all}
 .pl .acts{display:flex;gap:6px;flex-wrap:wrap}
-.sbtn{background:var(--desk);border-radius:10px;padding:7px 12px;font-weight:700;font-size:15px}
+.sbtn{background:var(--desk);border-radius:10px;padding:7px 12px;font-weight:700;font-size:17px}
 .sbtn.danger{color:var(--grid)}
 .field{display:flex;flex-direction:column;gap:6px}
 .field input,.field textarea{font:inherit;font-size:18px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--paper);color:var(--ink);width:100%;box-sizing:border-box}
@@ -158,15 +159,15 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .switch{display:flex;align-items:center;gap:10px;font-weight:700}
 .switch input{width:24px;height:24px}
 .speed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:360px;align-self:center}
-.speed span{grid-column:1/-1;text-align:center;font-weight:700;font-size:15px;color:var(--ink-soft)}
-.speed button{background:var(--paper);border-radius:99px;padding:8px 4px;font-weight:700;font-size:15px;box-shadow:0 2px 0 var(--line)}
+.speed span{grid-column:1/-1;text-align:center;font-weight:700;font-size:17px;color:var(--ink-soft)}
+.speed button{background:var(--paper);border-radius:99px;padding:8px 4px;font-weight:700;font-size:17px;box-shadow:0 2px 0 var(--line)}
 .speed button[aria-pressed="true"]{background:var(--berry);color:#fff;box-shadow:0 2px 0 #5038B8}
 .wb{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
 .wb .cell{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .wb .cell .bx{width:52px;height:52px;background:var(--paper);border-radius:8px;display:grid;place-items:center;font-family:var(--font-kai);font-size:30px;color:#C5CDDA;box-shadow:0 2px 0 var(--line);overflow:hidden}
 .wb .cell .bx svg{width:100%;height:100%}
 .wb .cell.now .bx{outline:3px solid var(--sun);color:var(--ink)}
-.wb .cell small{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+.wb .cell small{font-size:14px;color:var(--ink-soft);white-space:nowrap}
 .wb .gap{flex:none;width:6px}
 .hwinfo{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
 .hwinfo .w{font-family:var(--font-kai);font-size:20px;color:var(--berry)}
@@ -186,11 +187,11 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .wbcell.write{width:min(100%,62vh,460px)}
 .wbcell.write .box{width:82%}
 .wbcell.write .board{border-radius:0;box-shadow:none}
-.wbcell .lab{position:absolute;left:-2px;top:-26px;font-size:13px;font-weight:700;color:#2A3F9E}
+.wbcell .lab{position:absolute;left:-2px;top:-26px;font-size:15px;font-weight:700;color:#2A3F9E}
 .wbpagewrap{background:var(--paper);border-radius:12px;padding:8px;box-shadow:0 3px 0 var(--line)}
 .wbpagewrap svg{width:100%;height:auto;display:block}
 .race{background:var(--paper);border-radius:14px;padding:8px 12px}
-.race>div{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.race>div{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
 .race .who{flex:none}
 .race .rbar{display:block;flex:1;height:12px;background:var(--desk);border-radius:99px;overflow:hidden}
 .race .rbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#F5A800,#FF8A2A);transition:width .5s}
@@ -206,7 +207,7 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 }
 .raceTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:start}
 .rcol{display:flex;flex-direction:column;gap:6px;min-width:0}
-.rlab{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.rlab{font-weight:700;font-size:16px;display:flex;justify-content:space-between;gap:6px}
 .rlab b{color:#E8742A}
 .clock{font-variant-numeric:tabular-nums;color:var(--berry)}
 .wbcell.fox{width:100%}
@@ -232,6 +233,27 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 <script>
 const DATA = /*DATA*/{};
 const CHUNKS = 32;
+
+/* ---------- 注音 (字嗨注音標楷 IVS) ---------- */
+const ZY_DB = /*ZYDB*/{};
+function zyPick(a,i){const c=a[i];let best=0,bl=0;
+  for(const [idx,ps] of ZY_DB[c]||[])for(const p of ps){const L=[...p];
+    for(let k=0;k<L.length;k++){if(L[k]!=='*')continue;let ok=true;
+      for(let j=0;j<L.length;j++){const t=i-k+j;if(t<0||t>=a.length||(L[j]==='*'?a[t]!==c:a[t]!==L[j])){ok=false;break}}
+      if(ok&&L.length>bl){best=idx;bl=L.length}}}
+  return best}
+function zyText(s){if(!/[㐀-鿿]/.test(s))return s;const a=[...s];let out='',hit=false;
+  for(let i=0;i<a.length;i++){out+=a[i];const n=a[i+1];
+    if(ZY_DB[a[i]]&&!(n&&n.codePointAt(0)>=0xE0100)){const r=zyPick(a,i);if(r>0){out+=String.fromCodePoint(0xE01E0+r);hit=true}}}
+  return hit?out:s}
+const ZY_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT']);
+function zyWalk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const p=n.parentNode;if(!p||ZY_SKIP.has(p.nodeName))continue;const v=n.nodeValue,t=zyText(v);if(t!==v)n.nodeValue=t}}
+let zyBusy=false;
+new MutationObserver(ms=>{if(zyBusy)return;zyBusy=true;try{for(const m of ms){
+  if(m.type==='characterData')zyWalk(m.target.parentNode||m.target);else m.addedNodes.forEach(x=>{if(x.nodeType===3){if(x.parentNode)zyWalk(x.parentNode)}else if(x.nodeType===1)zyWalk(x)})}}finally{zyBusy=false}})
+  .observe(document.body,{childList:true,characterData:true,subtree:true});
+try{fetch('d/zyx.woff2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new FontFace('BpmfZihiX',b).load()).then(f=>document.fonts.add(f)).catch(()=>{})}catch(e){}
 
 /* ---------- content ---------- */
 const BASIC = [
@@ -442,7 +464,7 @@ function unitList(){
   const ul=document.getElementById('ul');
   UNITS.forEach((u,k)=>{const b=document.createElement('button');b.className='unit';b.style.setProperty('--c',u.c);
     const tot=unitItems(u).length*3, got=unitStars(u);
-    b.innerHTML=`<div class="big">${h(u.f)}</div><div class="nm">${h(u.name)}</div><div class="ex">${u.chars.map(c=>c[0]).join('・')}</div><div class="stars" style="font-size:13px">★ ${got}/${tot}</div>`;
+    b.innerHTML=`<div class="big">${h(u.f)}</div><div class="nm">${h(u.name)}</div><div class="ex">${u.chars.map(c=>c[0]).join('・')}</div><div class="stars" style="font-size:15px">★ ${got}/${tot}</div>`;
     b.onclick=()=>unitPage(k);ul.appendChild(b)});
 }
 function unitPage(k){
@@ -477,7 +499,7 @@ function freePage(msg){
   };
   document.getElementById('go').onclick=()=>go(document.getElementById('fc').value);
   document.getElementById('fc').onkeydown=e=>{if(e.key==='Enter')go(e.target.value)};
-  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(b.textContent));
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(b.textContent.replace(/[\u{E01E0}-\u{E01EF}]/gu,'')));
 }
 
 /* ---------- adventure levels ---------- */
@@ -595,7 +617,7 @@ function parentHome(){
   </div>
   <div class="freebox"><label for="bkup">備份關卡</label>
     <p class="note" style="margin:0">關卡存在這支手機的瀏覽器裡。換手機或清除瀏覽器資料前，先複製這段文字存起來；之後貼回來按「還原」即可。</p>
-    <div class="field"><textarea id="bkup" style="font-family:monospace;font-size:13px;letter-spacing:0;min-height:80px">${h(JSON.stringify(levels))}</textarea></div>
+    <div class="field"><textarea id="bkup" style="font-family:monospace;font-size:15px;letter-spacing:0;min-height:80px">${h(JSON.stringify(levels))}</textarea></div>
     <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" id="cp">複製</button><button class="sbtn" id="rs">還原</button></div>
     <div class="err" id="bkmsg"></div></div>`);
   bindBack(levelMap);
@@ -1463,5 +1485,6 @@ function practice(items,idx,onBack,color='#FF8A2A'){
   loadItem(it).then(s=>{if(!s){setSay('找不到這個字的筆順','bad');return}strokes=s;runDemo()}).catch(()=>setSay('載入失敗，請檢查網路','bad'));
 }
 
+zyWalk(document.body);
 home();
 </script>
