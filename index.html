@@ -815,7 +815,7 @@ async function workbook(st){
   strokes.forEach(x=>el('path',{d:x.d,fill:'#3A3F4A'},mBase));
   const wDefs=el('defs',{},wr);strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}w${i}`},wDefs);el('path',{d:x.d},cp)});
   const wAnim=el('g',{},wr),wDone=el('g',{},wr),wHint=el('g',{},wr),wInk=el('g',{},wr);
-  let anims=[],cur=0,mistakes=0,failHere=0,busy=false,drawing=null,myInk=[],token=0,timer=null;
+  let anims=[],cur=0,mistakes=0,failHere=0,busy=false,drawing=null,myInk=[],token=0,timer=null,wctx=newCtx();
   const tl=t=>{let s=0;for(let i=1;i<t.length;i++)s+=Math.hypot(t[i][0]-t[i-1][0],t[i][1]-t[i-1][1]);return s};
   function anim(svgG,clipPrefix,i,col){return new Promise(res=>{
     const t=strokes[i].t.length===1?[strokes[i].t[0],[strokes[i].t[0][0]+1,strokes[i].t[0][1]+1]]:strokes[i].t;
@@ -832,7 +832,7 @@ async function workbook(st){
     if(my===token){setCount();setSay('換你在下面寫！','good')}
   }
   function setCount(){cnt.innerHTML=`第 <b>${Math.min(cur+1,strokes.length)}</b> 筆<br><small>共 ${strokes.length} 筆</small>`}
-  function resetWrite(){cur=0;mistakes=0;failHere=0;myInk=[];wDone.innerHTML='';wInk.innerHTML='';wHint.innerHTML='';wAnim.innerHTML='';setCount()}
+  function resetWrite(){wctx=newCtx();cur=0;mistakes=0;failHere=0;myInk=[];wDone.innerHTML='';wInk.innerHTML='';wHint.innerHTML='';wAnim.innerHTML='';setCount()}
   function dot(i){const p=strokes[i].t[0];el('circle',{cx:p[0],cy:p[1],r:13,fill:'var(--berry)',class:'pulse'},wHint)}
   function toSvg(e){const p=wr.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(wr.getScreenCTM().inverse());return [q.x,q.y]}
   wr.addEventListener('pointerdown',e=>{if(busy||cur>=strokes.length||drawing)return;e.preventDefault();wr.setPointerCapture(e.pointerId);
@@ -845,11 +845,12 @@ async function workbook(st){
     drawing.pl.setAttribute('points',drawing.pts.map(p=>p.join(',')).join(' '))});
   wr.addEventListener('pointercancel',e=>{if(drawing&&e.pointerId===drawing.id){drawing.pl.remove();drawing=null}});
   wr.addEventListener('pointerup',async e=>{if(!drawing||e.pointerId!==drawing.id)return;const {pts,pl}=drawing;drawing=null;
-    const r=compare(pts,strokes[cur].t,'self');
+    const r=compare(pts,strokes[cur].t,'self',wctx);
+    if(r.ok)ctxAccept(wctx,pts,strokes[cur].t);
     if(r.ok){pl.classList.remove('tmp');myInk.push(pts.map(p=>[Math.round(p[0]),Math.round(p[1])]));cur++;failHere=0;wHint.innerHTML='';
       (r.mean<24?sfx.great:sfx.good)();setSay(r.mean<24?'好整齊！':['對了！','很好！','好棒！'][Math.random()*3|0],'good');setCount();
       if(cur>=strokes.length)done();return}
-    let other=-1;for(let j=cur+1;j<strokes.length;j++)if(compare(pts,strokes[j].t,'self').ok){other=j;break}
+    let other=-1;for(let j=cur+1;j<strokes.length;j++)if(compare(pts,strokes[j].t,'self',wctx).ok){other=j;break}
     mistakes++;failHere++;sfx.bad();pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});setTimeout(()=>pl.remove(),650);
     setSay(other>=0?`順序不對喔，這是第 ${other+1} 筆`:failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
     if(failHere>=2){busy=true;await anim(wAnim,'w',cur,tint('#2B8CE6',.45));wAnim.innerHTML='';dot(cur);busy=false;setTimeout(()=>wHint.innerHTML='',1800)}
@@ -1090,12 +1091,12 @@ function race(cfg){
     if(!kid.done)setSay('小狐狸先到終點了！你也加油寫完！','bad');
   }
   // ---- kid writing
-  let strokes=null,cur=0,failHere=0,myInk=[],drawing=null,busy=false,hintAnim=null;
+  let strokes=null,cur=0,failHere=0,myInk=[],drawing=null,busy=false,hintAnim=null,wctx=newCtx();
   const kAnim=el('g',{},kbig),kHint=el('g',{},kbig),kInk=el('g',{},kbig),kDefs=el('defs',{},kbig);
   function setCount(){cnt.innerHTML=strokes?`第 <b>${Math.min(cur+1,strokes.length)}</b> 筆<br><small>共 ${strokes.length} 筆</small>`:''}
   function loadKidCell(){
     const [ci,ri]=order[kid.pos],cell=cols[ci][ri];
-    strokes=strokesOf(cell.ch);cur=0;failHere=0;myInk=[];
+    strokes=strokesOf(cell.ch);cur=0;failHere=0;myInk=[];wctx=newCtx();
     kAnim.innerHTML='';kHint.innerHTML='';kInk.innerHTML='';kDefs.innerHTML='';
     strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}k${i}`},kDefs);el('path',{d:x.d},cp)});
     $('kch').textContent='「'+cell.ch+'」';$('kwd').textContent=cell.word.length>1?`（${cell.word}）`:'';
@@ -1117,12 +1118,13 @@ function race(cfg){
     drawing.pl.setAttribute('points',drawing.pts.map(p=>p.join(',')).join(' '))});
   kbig.addEventListener('pointercancel',e=>{if(drawing&&e.pointerId===drawing.id){drawing.pl.remove();drawing=null}});
   kbig.addEventListener('pointerup',e=>{if(!drawing||e.pointerId!==drawing.id)return;const {pts,pl}=drawing;drawing=null;
-    const r=compare(pts,strokes[cur].t,'self');
+    const r=compare(pts,strokes[cur].t,'self',wctx);
+    if(r.ok)ctxAccept(wctx,pts,strokes[cur].t);
     if(r.ok){myInk.push(pts.map(p=>[Math.round(p[0]),Math.round(p[1])]));kid.quality.push(r.mean);cur++;failHere=0;kHint.innerHTML='';
       (r.mean<24?sfx.great:sfx.good)();setSay(r.mean<24?'好整齊！':['對了！','很快！','好棒！'][Math.random()*3|0],'good');
       kid.frac=cur/strokes.length;moveRunners();setCount();
       if(cur>=strokes.length)kidCellDone();return}
-    let other=-1;for(let j=cur+1;j<strokes.length;j++)if(compare(pts,strokes[j].t,'self').ok){other=j;break}
+    let other=-1;for(let j=cur+1;j<strokes.length;j++)if(compare(pts,strokes[j].t,'self',wctx).ok){other=j;break}
     kid.mistakes++;failHere++;sfx.bad();pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});setTimeout(()=>pl.remove(),650);
     setSay(other>=0?`順序不對喔，這是第 ${other+1} 筆`:failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
     if(failHere>=2)showHint(cur);
@@ -1180,20 +1182,51 @@ function resample(pts,n){
     out.push([pts[j-1][0]+(pts[j][0]-pts[j-1][0])*u,pts[j-1][1]+(pts[j][1]-pts[j-1][1])*u])}
   return {pts:out,len:tot};
 }
-function compare(user,track,mode){
+function compareOld(user,track,mode){
   const N=24,a=resample(user,N),b=resample(track,N);
   let m=0;for(let i=0;i<N;i++)m+=Math.hypot(a.pts[i][0]-b.pts[i][0],a.pts[i][1]-b.pts[i][1]);m/=N;
   const sd=Math.hypot(a.pts[0][0]-b.pts[0][0],a.pts[0][1]-b.pts[0][1]);
   const ed=Math.hypot(a.pts[N-1][0]-b.pts[N-1][0],a.pts[N-1][1]-b.pts[N-1][1]);
   const lenOK=b.len<60||(a.len>b.len*.35&&a.len<b.len*2.6);
   const tol=mode==='self'?1.2:1;
-  const ok=lenOK&&m<52*tol&&sd<85*tol&&ed<85*tol;
-  return {ok,mean:m,sd,ed};
+  return {ok:lenOK&&m<52*tol&&sd<85*tol&&ed<85*tol,mean:m,sd,ed};
+}
+// Per-character writing context: learns where (and how big) the child writes this character,
+// so a character written a bit smaller or off-centre is still judged by its shape and stroke order.
+function newCtx(){return {n:0,kc:[0,0],rc:[0,0],kl:0,rl:0,s:1,dx:0,dy:0}}
+function cen(p){let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});return [x/p.length,y/p.length]}
+function ctxAccept(ctx,user,track){
+  if(!ctx)return;
+  const a=resample(user,24),b=resample(track,24),ka=cen(a.pts),rb=cen(b.pts);
+  ctx.n++;ctx.kc=[ctx.kc[0]+ka[0],ctx.kc[1]+ka[1]];ctx.rc=[ctx.rc[0]+rb[0],ctx.rc[1]+rb[1]];
+  if(b.len>=60){ctx.kl+=a.len;ctx.rl+=b.len}
+  ctx.s=ctx.rl>150?Math.max(.6,Math.min(1.4,ctx.kl/ctx.rl)):1;
+  const K=[ctx.kc[0]/ctx.n,ctx.kc[1]/ctx.n],Rr=[ctx.rc[0]/ctx.n,ctx.rc[1]/ctx.n];
+  ctx.dx=K[0]-256-ctx.s*(Rr[0]-256);ctx.dy=K[1]-256-ctx.s*(Rr[1]-256);
+}
+function compare(user,track,mode,ctx){
+  const c=ctx||newCtx(),self=mode==='self';
+  const pts=user.map(([x,y])=>[(x-c.dx-256)/c.s+256,(y-c.dy-256)/c.s+256]); // child's writing mapped back to the model's size/place
+  const N=24,a=resample(pts,N),b=resample(track,N);
+  const ca=cen(a.pts),cb=cen(b.pts),ox=ca[0]-cb[0],oy=ca[1]-cb[1];
+  const pos=Math.hypot(ox,oy);
+  let m=0,m0=0;for(let i=0;i<N;i++){m+=Math.hypot(a.pts[i][0]-ox-b.pts[i][0],a.pts[i][1]-oy-b.pts[i][1]);m0+=Math.hypot(a.pts[i][0]-b.pts[i][0],a.pts[i][1]-b.pts[i][1])}
+  m/=N;m0/=N;
+  const sd=Math.hypot(a.pts[0][0]-ox-b.pts[0][0],a.pts[0][1]-oy-b.pts[0][1]);
+  const ed=Math.hypot(a.pts[N-1][0]-ox-b.pts[N-1][0],a.pts[N-1][1]-oy-b.pts[N-1][1]);
+  const short=b.len<60;
+  const lenOK=short||(a.len>b.len*.3&&a.len<b.len*3);
+  // direction: for longer strokes the child's start must be nearer the model start than the model end
+  const rev=Math.hypot(a.pts[0][0]-ox-b.pts[N-1][0],a.pts[0][1]-oy-b.pts[N-1][1]);
+  const dirOK=short||sd<rev;
+  const posTol=(self?(c.n?62:115):(c.n?55:90));
+  const ok=lenOK&&dirOK&&pos<posTol&&m<(self?62:56)&&sd<(self?105:95)&&ed<(self?105:95);
+  return {ok,mean:m0*.5+m*.5,sd,ed,pos};
 }
 
 function practice(items,idx,onBack,color='#FF8A2A'){
   const it=items[idx];
-  let mode='demo',strokes=null,cur=0,mistakes=0,failHere=0,quality=[],busy=false,drawing=null,anims=[];
+  let pctx=newCtx(),mode='demo',strokes=null,cur=0,mistakes=0,failHere=0,quality=[],busy=false,drawing=null,anims=[];
   show(`${topbar(h(it.title),true)}
   <div class="modes" role="group" aria-label="練習方式">
     <button data-m="demo">① 看筆順</button><button data-m="trace">② 描描看</button><button data-m="self">③ 自己寫</button></div>
@@ -1291,7 +1324,7 @@ function practice(items,idx,onBack,color='#FF8A2A'){
       if(items.flow)setTimeout(()=>{if(runDemo.t===token&&mode==='demo')startWrite('trace')},1300)}
   }
   function startWrite(m){
-    runDemo.t=null;mode=m;setModes();cur=0;mistakes=0;failHere=0;quality=[];updateNeat();drawBase();setCount();
+    runDemo.t=null;mode=m;setModes();cur=0;pctx=newCtx();mistakes=0;failHere=0;quality=[];updateNeat();drawBase();setCount();
     setSay(m==='trace'?'照著灰色的筆畫描':'不看提示，自己寫寫看');
     showCue();
   }
@@ -1334,7 +1367,8 @@ function practice(items,idx,onBack,color='#FF8A2A'){
   let cleanupOv=null;
 
   async function evaluate(pts){
-    const r=compare(pts,strokes[cur].t,mode);
+    const r=compare(pts,strokes[cur].t,mode,pctx);
+    if(r.ok)ctxAccept(pctx,pts,strokes[cur].t);
     if(r.ok){
       const i=cur;quality.push(r.mean);cur++;failHere=0;
       L.ink.innerHTML='';fillDone(i,color);
@@ -1345,12 +1379,12 @@ function practice(items,idx,onBack,color='#FF8A2A'){
       return;
     }
     // wrong: which stroke did they draw?
-    let other=-1;for(let j=cur+1;j<strokes.length;j++){if(compare(pts,strokes[j].t,mode).ok){other=j;break}}
+    let other=-1;for(let j=cur+1;j<strokes.length;j++){if(compare(pts,strokes[j].t,mode,pctx).ok){other=j;break}}
     mistakes++;failHere++;sfx.bad();
     const pl=L.ink.querySelector('polyline');if(pl){pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'})}
     bd.classList.remove('shake');void bd.getBoundingClientRect();bd.classList.add('shake');
     if(other>=0)setSay(`順序不對喔，這是第 ${other+1} 筆`,'bad');
-    else if(r.sd>85&&r.ed>85&&compare(pts.slice().reverse(),strokes[cur].t,mode).ok)setSay('方向寫反了，從紫色點開始','bad');
+    else if(r.sd>85&&r.ed>85&&compare(pts.slice().reverse(),strokes[cur].t,mode,pctx).ok)setSay('方向寫反了，從紫色點開始','bad');
     else setSay(mode==='self'&&failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
     if(mode==='trace'||failHere>=2){busy=true;L.hint.innerHTML='';await animStroke(cur,tint(color,.55));L.anim.innerHTML='';busy=false;
       if(mode==='self'){startDot(cur,L.hint);setTimeout(()=>{if(mode==='self')L.hint.innerHTML=''},1800)}else showCue()}
