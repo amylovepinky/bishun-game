@@ -340,6 +340,17 @@ function tone(freqs,dur=.12,type='sine',gap=.09,vol=.18){
 const sfx={good:()=>tone([880,1320],.15),great:()=>tone([784,1047,1568],.16),bad:()=>tone([220,180],.18,'triangle',.12,.15),win:()=>tone([523,659,784,1047,1319],.22,'sine',.11)};
 function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
+/* ---------- writing surface: keep the page (and the app around it) from scrolling while a finger writes ---------- */
+function lockTouch(...els){
+  els.filter(Boolean).forEach(e=>{
+    e.style.touchAction='none';e.style.webkitUserSelect='none';e.style.userSelect='none';e.style.webkitTouchCallout='none';
+    const stop=ev=>{if(ev.cancelable)ev.preventDefault()};
+    e.addEventListener('touchstart',stop,{passive:false});
+    e.addEventListener('touchmove',stop,{passive:false});
+    e.addEventListener('contextmenu',stop);
+  });
+}
+
 /* ---------- svg helpers ---------- */
 const NS='http://www.w3.org/2000/svg';
 function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
@@ -807,6 +818,7 @@ async function workbook(st){
   <div class="sec" id="pageTop">作業簿</div><div class="wbpagewrap" id="pg"></div>`);
   bindBack(wbSetup);
   const pg=document.getElementById('pg');pg.appendChild(wbPageSVG(st,key));
+  lockTouch(document.getElementById('wr'),document.getElementById('wr').closest('.wbcell'));
   const mdl=document.getElementById('mdl'),wr=document.getElementById('wr'),say=document.getElementById('say'),cnt=document.getElementById('cnt');
   const setSay=(t,c='')=>{say.textContent=t;say.className='say '+c};
   const uid='w'+Math.random().toString(36).slice(2,7);
@@ -1045,6 +1057,7 @@ function race(cfg){
   bindBack(raceSetup);
   const $=id=>document.getElementById(id);
   const say=$('say'),cnt=$('cnt'),fpg=$('fpg'),kpg=$('kpg'),fbig=$('fbig'),kbig=$('kbig');
+  lockTouch(kbig,kbig.closest('.wbcell'));
   const setSay=(t,c='')=>{say.textContent=t;say.className='say '+c};
   const uid='r'+Math.random().toString(36).slice(2,7);
   let alive=true,paused=false,started=false,t0=0,pausedAt=0,pausedTotal=0,anims=[],clockT=null;
@@ -1278,6 +1291,7 @@ function practice(items,idx,onBack,color='#FF8A2A'){
   <div class="speed" role="group" aria-label="示範速度"><span>🐢 示範速度</span>${SPEEDS.map(([v,t])=>`<button data-s="${v}" aria-pressed="${v===speed}">${t}</button>`).join('')}</div>`);
   bindBack(onBack);
   const bd=document.getElementById('bd'),say=document.getElementById('say'),cnt=document.getElementById('cnt');
+  lockTouch(bd,bd.parentElement);
   const L={grid:el('g',{},bd),guide:el('g',{},bd),done:el('g',{},bd),anim:el('g',{},bd),hint:el('g',{},bd),ink:el('g',{},bd)};
   const defs=el('defs',{},bd);
   gridSVG(L.grid,gridType);
