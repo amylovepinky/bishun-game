@@ -212,6 +212,24 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
   .autoR .wbpagewrap svg{max-height:calc(100vh - 120px);width:auto;max-width:100%;margin:0 auto}
   .app.wide .wbcell.write{width:min(100%,58vh,520px)}
 }
+.raceTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:start}
+.rcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rlab{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.rlab b{color:#E8742A}
+.clock{font-variant-numeric:tabular-nums;color:var(--berry)}
+.wbcell.fox{width:100%}
+.wbcell.fox .box{width:78%}
+.track{position:relative;background:#8CCB6B;border-radius:14px;padding:8px 26px 8px 8px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.lane{position:relative;height:48px;background:#E9A86B;border-radius:24px;box-shadow:inset 0 2px 0 rgba(0,0,0,.12)}
+.lane::after{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:3px dashed rgba(255,255,255,.7)}
+.runner{position:absolute;top:50%;left:0;transform:translateY(-50%);font-size:34px;line-height:1;transition:left .4s ease;z-index:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.finish{position:absolute;right:6px;top:6px;bottom:6px;width:14px;border-radius:3px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/14px 14px}
+.rscore{display:flex;justify-content:space-around;font-weight:700;font-variant-numeric:tabular-nums}
+.raceGrid .wbcell.kidc,.app.wide .raceGrid .wbcell.kidc{width:min(100%,46vh,440px)}
+.raceGrid .wbcell.kidc .box{width:82%}
+.raceGrid .wbcell.kidc .board{border-radius:0;box-shadow:none}
+@media (min-width:760px){.raceGrid .autoR .wbpagewrap svg{max-height:calc(50vh - 92px)}}
+.raceGrid .wbcell.kidc{align-self:center}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -369,13 +387,14 @@ function home(){
     <div><h1><button class="namebtn" id="nameBtn">${h(profile.name)}</button>，今天來練字吧！</h1>
     <p>看筆順、描一描、自己寫，一筆一筆把字寫漂亮。</p></div></div>
   <button class="world" data-go="levels" style="--c:#E06BA8;--cbg:${tint('#E06BA8',.13)}"><div class="ico">🗺️</div><div><h2>闖關冒險</h2><p>${levels.length} 個關卡，已過 ${levels.filter(levelDone).length} 關・收集動物貼紙</p></div><div class="go">›</div></button>
+  <button class="world" data-go="race" style="--c:#E8742A;--cbg:${tint('#E8742A',.13)}"><div class="ico">🏁</div><div><h2>比賽寫作業</h2><p>小兔子和小狐狸賽跑，看誰又快又好寫完</p></div><div class="go">›</div></button>
   <button class="world" data-go="hw" style="--c:#2B8CE6;--cbg:${tint('#2B8CE6',.13)}"><div class="ico">📒</div><div><h2>陪我寫作業</h2><p>你寫紙本作業簿，小雞老師在旁邊陪你一起寫</p></div><div class="go">›</div></button>
   <button class="world" data-go="basic" style="--c:#FF8A2A;--cbg:${tint('#FF8A2A',.13)}"><div class="ico">丿</div><div><h2>基本筆畫</h2><p>橫、豎、撇、捺、點… 共 ${BASIC.length} 種</p></div><div class="go">›</div></button>
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！</p>`);
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({hw:wbSetup,levels:levelMap,basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceSetup,hw:wbSetup,levels:levelMap,basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
   document.getElementById('nameBtn').onclick=nameEdit;
 }
 function nameEdit(){
@@ -964,6 +983,191 @@ function wbAutoDone(st){
   sfx.win();confetti();setTimeout(confetti,800);speak(`寫完了！${profile.name}好棒！`);
   document.getElementById('again').onclick=()=>wbAuto({cols:st.cols,pos:0,ink:{},written:{},stars:0,cache:st.cache});
   document.getElementById('new').onclick=wbSetup;document.getElementById('hm').onclick=home;
+}
+
+/* ---------- 比賽寫作業: fox (computer) vs bunny (child) ---------- */
+const FOX_LV=[['easy','🐢 慢慢的',8],['mid','🦊 普通',5],['hard','⚡ 很快',2.5]];
+function raceSetup(){
+  const text=store.get('wbText',WB_DEFAULT);let reps=store.get('wbReps',2),lv=store.get('raceLv','mid');
+  show(`${topbar('比賽寫作業',true)}
+  <div class="freebox">
+    <div class="field"><label for="wbt">作業簿內容（一行＝一直行）</label>
+      <textarea id="wbt" style="min-height:150px">${h(text)}</textarea>
+      <span class="note">跟「陪我寫作業」一樣：從右邊第一行開始，一行打一行的詞語，同一行兩個詞語用空格分開。</span></div>
+    <div class="field"><label>每個詞語寫幾次</label><div class="reps">${[1,2,3].map(n=>`<button data-r="${n}" aria-pressed="${n===reps}">${n} 次</button>`).join('')}</div></div>
+    <div class="field"><label>小狐狸跑多快</label><div class="reps">${FOX_LV.map(([k,t])=>`<button data-l="${k}" aria-pressed="${k===lv}">${t}</button>`).join('')}</div></div>
+    <div class="err" id="er"></div>
+    <button class="btn" id="go">開始比賽 ›</button>
+  </div>
+  <p class="note">小兔子是你，小狐狸是電腦。你在下面的格子寫，每一筆都要寫對才算數。寫得又快又整齊，就能贏過小狐狸！</p>`);
+  bindBack(home);
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reps=+b.dataset.r;store.set('wbReps',reps);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lv=b.dataset.l;store.set('raceLv',lv);app.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  document.getElementById('go').onclick=async()=>{
+    const er=document.getElementById('er'),t=document.getElementById('wbt').value;
+    const all=hanOnly(t);if(!all.length){er.textContent='請輸入至少一個中文字';return}
+    er.style.color='var(--ink-soft)';er.textContent='準備中…';
+    const cache={},missing=[];
+    for(const c of all){let r=null;try{r=await getChar(c)}catch(e){er.style.color='';er.textContent='載入失敗，請檢查網路後再試一次';return}if(!r)missing.push(c);else cache[c]=r}
+    store.set('wbText',t);
+    if(missing.length){er.style.color='';er.textContent=`「${missing.join('、')}」不在教育部常用字表，沒有筆順資料。請換掉這幾個字再開始。`;return}
+    race({cols:wbParse(t,reps),cache,lv});
+  };
+}
+function race(cfg){
+  const cols=cfg.cols,cache=cfg.cache;
+  const order=wbOrder({cols});const N=order.length;
+  const foxGap=(FOX_LV.find(x=>x[0]===cfg.lv)||FOX_LV[1])[2];
+  const fox={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0};
+  const kid={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0,mistakes:0,quality:[]};
+  const strokesOf=ch=>makeStrokes(DATA[ch]||cache[ch],0,99);
+  show(`${topbar('比賽寫作業',true)}
+  <div class="autoGrid raceGrid"><div class="autoL">
+    <div class="raceTop">
+      <div class="rcol"><div class="rlab">🦊 小狐狸在寫 <b id="fch"></b></div>
+        <div class="wbcell fox"><div class="box"><svg id="fbig" viewBox="0 0 512 512" aria-label="小狐狸正在寫的字"></svg></div><div class="zy"></div></div></div>
+      <div class="rcol"><div class="rlab">🏁 跑道 <span class="clock" id="clk">0 秒</span></div>
+        <div class="track" id="trk"><div class="lane"><span class="runner" id="rf">🦊</span></div><div class="lane"><span class="runner" id="rk">🐰</span></div><div class="finish"></div></div>
+        <div class="rscore"><span>🦊 <b id="fn">0</b>/${N}</span><span>🐰 <b id="kn">0</b>/${N}</span></div></div>
+    </div>
+    <div class="hwinfo"><span>🐰 換你寫：<b class="w" id="kch"></b> <small id="kwd"></small></span><span id="kpos"></span></div>
+    <div class="wbcell write kidc"><div class="box"><svg id="kbig" class="board" viewBox="0 0 512 512" aria-label="在這裡寫"></svg></div><div class="zy"></div></div>
+    <div class="status"><div class="count" id="cnt"></div><div class="say" id="say" aria-live="polite"></div></div>
+    <div class="tools"><button class="tool" id="tPause">⏸ 暫停</button><button class="tool" id="tHint">💡 看提示</button><button class="tool" id="tRe">↺ 這格重寫</button></div>
+  </div><div class="autoR">
+    <div class="sec">🦊 小狐狸的作業簿</div><div class="wbpagewrap" id="fpg"></div>
+    <div class="sec">🐰 ${h(profile.name)}的作業簿</div><div class="wbpagewrap" id="kpg"></div>
+  </div></div>
+  <div class="over" id="cd"><div class="box"><div style="font-size:84px;line-height:1" id="cdn">3</div><h3>🦊 和 🐰 準備好了嗎？</h3></div></div>`);
+  app.classList.add('wide');
+  bindBack(raceSetup);
+  const $=id=>document.getElementById(id);
+  const say=$('say'),cnt=$('cnt'),fpg=$('fpg'),kpg=$('kpg'),fbig=$('fbig'),kbig=$('kbig');
+  const setSay=(t,c='')=>{say.textContent=t;say.className='say '+c};
+  const uid='r'+Math.random().toString(36).slice(2,7);
+  let alive=true,paused=false,started=false,t0=0,pausedAt=0,pausedTotal=0,anims=[],clockT=null;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const now=()=>((paused?pausedAt:performance.now())-t0-pausedTotal)/1000;
+  async function holdIfPaused(){while(paused&&alive)await sleep(200)}
+  const tl=t=>{let s=0;for(let i=1;i<t.length;i++)s+=Math.hypot(t[i][0]-t[i-1][0],t[i][1]-t[i-1][1]);return s};
+  const pts1=t=>t.length===1?[t[0],[t[0][0]+1,t[0][1]+1]]:t;
+  function moveRunners(){
+    const fp=Math.min(1,(fox.pos+fox.frac)/N),kp=Math.min(1,(kid.pos+kid.frac)/N);
+    $('rf').style.left=`calc(${fp*100}% - ${fp*34}px)`;$('rk').style.left=`calc(${kp*100}% - ${kp*34}px)`;
+    $('fn').textContent=fox.pos;$('kn').textContent=kid.pos;
+  }
+  function drawPages(){
+    const fk=fox.done?null:order[fox.pos].join('-'),kk=kid.done?null:order[kid.pos].join('-');
+    fpg.innerHTML='';fpg.appendChild(wbPageSVG(fox,fk));kpg.innerHTML='';kpg.appendChild(wbPageSVG(kid,kk));
+  }
+  // ---- fox loop
+  async function foxLoop(){
+    while(alive&&fox.pos<N){
+      const [ci,ri]=order[fox.pos],cell=cols[ci][ri],key=ci+'-'+ri,strokes=strokesOf(cell.ch);
+      $('fch').textContent='「'+cell.ch+'」';
+      fbig.innerHTML='';const defs=el('defs',{},fbig),ga=el('g',{},fbig);
+      drawPages();
+      const pc=fpg.querySelector(`svg[data-k="${key}"]`);const pd=pc?el('defs',{},pc):null;
+      for(let i=0;i<strokes.length;i++){
+        await holdIfPaused();if(!alive)return;
+        const t=pts1(strokes[i].t),dur=Math.max(380,tl(t)*3.2)/speed,id=`${uid}f${fox.pos}_${i}`;
+        const cp=el('clipPath',{id},defs);el('path',{d:strokes[i].d},cp);
+        const pl=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#E8742A','stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},el('g',{'clip-path':`url(#${id})`},ga));
+        const a=pl.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,easing:'ease-in-out',fill:'forwards'});anims.push(a);
+        if(pc){const cp2=el('clipPath',{id:id+'p'},pd);el('path',{d:strokes[i].d},cp2);
+          const pl2=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#4B5160','stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},el('g',{'clip-path':`url(#${id}p)`},pc));
+          anims.push(pl2.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,easing:'ease-in-out',fill:'forwards'}))}
+        const ok=await new Promise(r=>{a.onfinish=()=>r(true);a.oncancel=()=>r(false)});if(!ok||!alive)return;
+        fox.frac=(i+1)/strokes.length*.8;moveRunners();
+        await sleep(160/Math.sqrt(speed));
+      }
+      fox.written[key]=true;
+      for(let w=0;w<foxGap*10;w++){await holdIfPaused();if(!alive)return;fox.frac=.8+.2*w/(foxGap*10);if(w%5===0)moveRunners();await sleep(100)}
+      fox.pos++;fox.frac=0;moveRunners();
+    }
+    if(!alive)return;
+    fox.done=true;fox.time=now();$('fch').textContent='🏁';fbig.innerHTML='';drawPages();
+    if(!kid.done)setSay('小狐狸先到終點了！你也加油寫完！','bad');
+  }
+  // ---- kid writing
+  let strokes=null,cur=0,failHere=0,myInk=[],drawing=null,busy=false,hintAnim=null;
+  const kAnim=el('g',{},kbig),kHint=el('g',{},kbig),kInk=el('g',{},kbig),kDefs=el('defs',{},kbig);
+  function setCount(){cnt.innerHTML=strokes?`第 <b>${Math.min(cur+1,strokes.length)}</b> 筆<br><small>共 ${strokes.length} 筆</small>`:''}
+  function loadKidCell(){
+    const [ci,ri]=order[kid.pos],cell=cols[ci][ri];
+    strokes=strokesOf(cell.ch);cur=0;failHere=0;myInk=[];
+    kAnim.innerHTML='';kHint.innerHTML='';kInk.innerHTML='';kDefs.innerHTML='';
+    strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}k${i}`},kDefs);el('path',{d:x.d},cp)});
+    $('kch').textContent='「'+cell.ch+'」';$('kwd').textContent=cell.word.length>1?`（${cell.word}）`:'';
+    $('kpos').textContent=`第 ${kid.pos+1} / ${N} 格`;setCount();drawPages();
+  }
+  async function showHint(i){
+    busy=true;const t=pts1(strokes[i].t);
+    const pl=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:tint('#2B8CE6',.45),'stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},el('g',{'clip-path':`url(#${uid}k${i})`},kAnim));
+    const a=pl.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:Math.max(380,tl(t)*3.2)/speed,fill:'forwards'});
+    await new Promise(r=>{a.onfinish=r;a.oncancel=r});kAnim.innerHTML='';
+    const p=strokes[i].t[0];el('circle',{cx:p[0],cy:p[1],r:13,fill:'var(--berry)',class:'pulse'},kHint);setTimeout(()=>kHint.innerHTML='',1800);busy=false;
+  }
+  const toSvg=e=>{const p=kbig.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(kbig.getScreenCTM().inverse());return [q.x,q.y]};
+  kbig.addEventListener('pointerdown',e=>{if(!started||paused||busy||kid.done||drawing)return;e.preventDefault();kbig.setPointerCapture(e.pointerId);
+    drawing={id:e.pointerId,pts:[toSvg(e)],pl:el('polyline',{fill:'none',stroke:'#3A3F4A','stroke-width':28,'stroke-linecap':'round','stroke-linejoin':'round'},kInk)};
+    drawing.pl.setAttribute('points',drawing.pts.map(p=>p.join(',')).join(' '))});
+  kbig.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==drawing.id)return;
+    (e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(ev=>{const p=toSvg(ev),l=drawing.pts.at(-1);if(Math.hypot(p[0]-l[0],p[1]-l[1])>2)drawing.pts.push(p)});
+    drawing.pl.setAttribute('points',drawing.pts.map(p=>p.join(',')).join(' '))});
+  kbig.addEventListener('pointercancel',e=>{if(drawing&&e.pointerId===drawing.id){drawing.pl.remove();drawing=null}});
+  kbig.addEventListener('pointerup',e=>{if(!drawing||e.pointerId!==drawing.id)return;const {pts,pl}=drawing;drawing=null;
+    const r=compare(pts,strokes[cur].t,'self');
+    if(r.ok){myInk.push(pts.map(p=>[Math.round(p[0]),Math.round(p[1])]));kid.quality.push(r.mean);cur++;failHere=0;kHint.innerHTML='';
+      (r.mean<24?sfx.great:sfx.good)();setSay(r.mean<24?'好整齊！':['對了！','很快！','好棒！'][Math.random()*3|0],'good');
+      kid.frac=cur/strokes.length;moveRunners();setCount();
+      if(cur>=strokes.length)kidCellDone();return}
+    let other=-1;for(let j=cur+1;j<strokes.length;j++)if(compare(pts,strokes[j].t,'self').ok){other=j;break}
+    kid.mistakes++;failHere++;sfx.bad();pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});setTimeout(()=>pl.remove(),650);
+    setSay(other>=0?`順序不對喔，這是第 ${other+1} 筆`:failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
+    if(failHere>=2)showHint(cur);
+  });
+  function kidCellDone(){
+    const [ci,ri]=order[kid.pos];kid.ink[ci+'-'+ri]=myInk;kid.pos++;kid.frac=0;moveRunners();
+    if(kid.pos>=N){kid.done=true;kid.time=now();strokes=null;drawPages();finishRace();return}
+    busy=true;setTimeout(()=>{busy=false;if(alive)loadKidCell()},450);
+  }
+  async function finishRace(){
+    const kt=kid.time,win=!fox.done||kt<=fox.time;
+    paused=true;anims.forEach(a=>{try{a.pause()}catch(e){}});clearInterval(clockT);
+    await sleep(500);if(!alive)return;
+    const avg=kid.quality.reduce((a,b)=>a+b,0)/Math.max(1,kid.quality.length);
+    const neat=avg<24?'超整齊 ✨':avg<34?'很整齊':'還可以更整齊';
+    const stars=(win?1:0)+(kid.mistakes<=Math.max(1,Math.round(N/4))?1:0)+(avg<30?1:0);
+    sfx.win();confetti();if(win)setTimeout(confetti,700);
+    speak(win?`${profile.name}贏了！又快又好！`:`寫完了！小狐狸先到，下次再加油！`);
+    const ov=document.createElement('div');ov.className='over';
+    ov.innerHTML=`<div class="box" role="dialog" aria-label="比賽結果"><div style="font-size:72px;line-height:1">${win?'🐰🏆':'🦊🏁'}</div>
+      <h3>${win?`${h(profile.name)}贏了！`:'小狐狸先到終點'}</h3>
+      <div class="big">${starsHTML(stars)}</div>
+      <p>你花了 <b>${Math.round(kt)}</b> 秒寫完 ${N} 個字${fox.done?`，小狐狸花了 ${Math.round(fox.time)} 秒`:''}</p>
+      <p>寫錯 ${kid.mistakes} 次・整齊度：${neat}</p>
+      <div class="row"><button class="btn green" data-a="again">再比一次</button><button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button></div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;a==='again'?race(cfg):a==='setup'?raceSetup():home()});
+    cleanupOv=()=>ov.remove();
+  }
+  let cleanupOv=null;
+  const tp=$('tPause');
+  tp.onclick=()=>{if(!started||kid.done)return;paused=!paused;tp.textContent=paused?'▶ 繼續':'⏸ 暫停';
+    if(paused){pausedAt=performance.now();anims.forEach(a=>{try{a.pause()}catch(e){}});setSay('暫停中')}else{pausedTotal+=performance.now()-pausedAt;anims.forEach(a=>{try{a.play()}catch(e){}});setSay('繼續加油！')}};
+  $('tHint').onclick=()=>{if(started&&strokes&&!busy&&!paused){kid.mistakes++;showHint(cur)}};
+  $('tRe').onclick=()=>{if(started&&strokes&&!busy&&!paused)loadKidCell()};
+  cleanup=()=>{alive=false;clearInterval(clockT);anims.forEach(a=>{try{a.cancel()}catch(e){}});if(cleanupOv)cleanupOv();document.querySelectorAll('.over').forEach(o=>o.remove())};
+  // start
+  moveRunners();loadKidCell();
+  (async()=>{
+    for(const n of [3,2,1]){if(!alive)return;$('cdn').textContent=n;tone([660],.15);await sleep(800)}
+    if(!alive)return;$('cdn').textContent='開始！';tone([988,1319],.2);await sleep(500);$('cd').remove();
+    started=true;t0=performance.now();setSay('開始寫！','good');
+    clockT=setInterval(()=>{if(!kid.done)$('clk').textContent=Math.floor(now())+' 秒'},250);
+    foxLoop();
+  })();
 }
 
 /* ---------- practice ---------- */
