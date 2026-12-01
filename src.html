@@ -1016,12 +1016,14 @@ function wbAutoDone(st){
 /* ---------- 比賽寫作業: fox (computer) vs bunny (child) ---------- */
 const FOX_LV=[['easy','🐢 慢慢的',8],['mid','🦊 普通',5],['hard','⚡ 很快',2.5]];
 function raceSetup(){
-  const text=store.get('wbText',WB_DEFAULT);let reps=store.get('wbReps',2),lv=store.get('raceLv','mid');
+  const text=store.get('wbText',WB_DEFAULT);let reps=store.get('wbReps',2),lv=store.get('raceLv','mid'),rm=store.get('raceMode','trace');
   show(`${topbar('比賽寫作業',true)}
   <div class="freebox">
     <div class="field"><label for="wbt">作業簿內容（一行＝一直行）</label>
       <textarea id="wbt" style="min-height:150px">${h(text)}</textarea>
       <span class="note">跟「陪我寫作業」一樣：從右邊第一行開始，一行打一行的詞語，同一行兩個詞語用空格分開。</span></div>
+    <div class="field"><label>比賽關卡</label><div class="reps">${[['trace','🌱 初階：描寫'],['self','🚀 進階：自己寫']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===rm}">${t}</button>`).join('')}</div>
+      <span class="note" id="rmn"></span></div>
     <div class="field"><label>每個詞語寫幾次</label><div class="reps">${[1,2,3].map(n=>`<button data-r="${n}" aria-pressed="${n===reps}">${n} 次</button>`).join('')}</div></div>
     <div class="field"><label>小狐狸跑多快</label><div class="reps">${FOX_LV.map(([k,t])=>`<button data-l="${k}" aria-pressed="${k===lv}">${t}</button>`).join('')}</div></div>
     <div class="err" id="er"></div>
@@ -1030,6 +1032,8 @@ function raceSetup(){
   <p class="note">小兔子是你，小狐狸是電腦。你在下面的格子寫，每一筆都要寫對才算數。寫得又快又整齊，就能贏過小狐狸！</p>`);
   bindBack(home);
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reps=+b.dataset.r;store.set('wbReps',reps);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  const rmNote=()=>document.getElementById('rmn').textContent=rm==='trace'?'初階：每個新字先看一次筆順動畫，再照著灰色的字一筆一筆描，紫色點告訴你從哪裡開始。':'進階：格子裡沒有字，要自己記得字的樣子和筆順寫出來。';rmNote();
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{rm=b.dataset.m;store.set('raceMode',rm);rmNote();app.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lv=b.dataset.l;store.set('raceLv',lv);app.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   document.getElementById('go').onclick=async()=>{
     const er=document.getElementById('er'),t=document.getElementById('wbt').value;
@@ -1039,17 +1043,17 @@ function raceSetup(){
     for(const c of all){let r=null;try{r=await getChar(c)}catch(e){er.style.color='';er.textContent='載入失敗，請檢查網路後再試一次';return}if(!r)missing.push(c);else cache[c]=r}
     store.set('wbText',t);
     if(missing.length){er.style.color='';er.textContent=`「${missing.join('、')}」不在教育部常用字表，沒有筆順資料。請換掉這幾個字再開始。`;return}
-    race({cols:wbParse(t,reps),cache,lv});
+    race({cols:wbParse(t,reps),cache,lv,mode:rm});
   };
 }
 function race(cfg){
-  const cols=cfg.cols,cache=cfg.cache;
+  const cols=cfg.cols,cache=cfg.cache,TR=cfg.mode!=='self';
   const order=wbOrder({cols});const N=order.length;
   const foxGap=(FOX_LV.find(x=>x[0]===cfg.lv)||FOX_LV[1])[2];
   const fox={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0};
   const kid={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0,mistakes:0,quality:[]};
   const strokesOf=ch=>makeStrokes(DATA[ch]||cache[ch],0,99);
-  show(`${topbar('比賽寫作業',true)}
+  show(`${topbar(TR?'比賽寫作業・初階描寫':'比賽寫作業・進階',true)}
   <div class="autoGrid raceGrid"><div class="autoL">
     <div class="raceTop">
       <div class="rcol"><div class="rlab">🦊 小狐狸在寫 <b id="fch"></b></div>
@@ -1120,22 +1124,45 @@ function race(cfg){
   }
   // ---- kid writing
   let strokes=null,cur=0,failHere=0,myInk=[],drawing=null,busy=false,hintAnim=null,wctx=newCtx();
-  const kAnim=el('g',{},kbig),kHint=el('g',{},kbig),kInk=el('g',{},kbig),kDefs=el('defs',{},kbig);
+  const kGuide=el('g',{},kbig),kDone=el('g',{},kbig),kAnim=el('g',{},kbig),kHint=el('g',{},kbig),kInk=el('g',{},kbig),kDefs=el('defs',{},kbig);
   function setCount(){cnt.innerHTML=strokes?`第 <b>${Math.min(cur+1,strokes.length)}</b> 筆<br><small>共 ${strokes.length} 筆</small>`:''}
+  const demoed=new Set();let cueTok=0;
+  function cue(){kHint.innerHTML='';if(TR&&strokes&&cur<strokes.length&&!busy)kStartDot(cur)}
+  function kStartDot(i){const t=strokes[i].t,p=t[0],q=t[Math.min(1,t.length-1)],g=el('g',{},kHint),ang=Math.atan2(q[1]-p[1],q[0]-p[0]);
+    if(t.length>1){const ax=p[0]+Math.cos(ang)*46,ay=p[1]+Math.sin(ang)*46;
+      el('line',{x1:p[0],y1:p[1],x2:ax,y2:ay,stroke:'var(--berry)','stroke-width':5,'stroke-linecap':'round',opacity:.7},g);
+      el('path',{d:`M${ax+Math.cos(ang+2.5)*14} ${ay+Math.sin(ang+2.5)*14}L${ax} ${ay}L${ax+Math.cos(ang-2.5)*14} ${ay+Math.sin(ang-2.5)*14}`,fill:'none',stroke:'var(--berry)','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.7},g)}
+    el('circle',{cx:p[0],cy:p[1],r:13,fill:'var(--berry)',class:'pulse'},g)}
+  async function kidDemo(){ // 初階：新字先看一次筆順
+    const tok=++cueTok;busy=true;setSay('先看筆順示範','');
+    for(let i=0;i<strokes.length;i++){
+      await holdIfPaused();if(!alive||tok!==cueTok)return;
+      const t=pts1(strokes[i].t);
+      const pl=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#E8742A','stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},el('g',{'clip-path':`url(#${uid}k${i})`},kAnim));
+      const a=pl.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:Math.max(300,tl(t)*2.4)/speed,easing:'ease-in-out',fill:'forwards'});anims.push(a);
+      const ok=await new Promise(r=>{a.onfinish=()=>r(true);a.oncancel=()=>r(false)});if(!ok||tok!==cueTok)return;
+      await sleep(120/Math.sqrt(speed));
+    }
+    await sleep(350);if(!alive||tok!==cueTok)return;
+    kAnim.innerHTML='';busy=false;setSay('換你描！從紫色點開始','good');cue();
+  }
   function loadKidCell(){
     const [ci,ri]=order[kid.pos],cell=cols[ci][ri];
-    strokes=strokesOf(cell.ch);cur=0;failHere=0;myInk=[];wctx=newCtx();
-    kAnim.innerHTML='';kHint.innerHTML='';kInk.innerHTML='';kDefs.innerHTML='';
+    strokes=strokesOf(cell.ch);cur=0;failHere=0;myInk=[];wctx=newCtx();cueTok++;busy=false;
+    kAnim.innerHTML='';kHint.innerHTML='';kInk.innerHTML='';kDefs.innerHTML='';kGuide.innerHTML='';kDone.innerHTML='';
+    if(TR)strokes.forEach(x=>el('path',{d:x.d,fill:'var(--guide)'},kGuide));
     strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}k${i}`},kDefs);el('path',{d:x.d},cp)});
     $('kch').textContent='「'+cell.ch+'」';$('kwd').textContent=cell.word.length>1?`（${cell.word}）`:'';
     $('kpos').textContent=`第 ${kid.pos+1} / ${N} 格`;setCount();drawPages();
+    if(TR&&started){if(!demoed.has(cell.ch)){demoed.add(cell.ch);kidDemo()}else cue()}
   }
   async function showHint(i){
     busy=true;const t=pts1(strokes[i].t);
     const pl=el('polyline',{points:t.map(p=>p.join(',')).join(' '),fill:'none',stroke:tint('#2B8CE6',.45),'stroke-width':78,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 2','stroke-dashoffset':1},el('g',{'clip-path':`url(#${uid}k${i})`},kAnim));
     const a=pl.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:Math.max(380,tl(t)*3.2)/speed,fill:'forwards'});
     await new Promise(r=>{a.onfinish=r;a.oncancel=r});kAnim.innerHTML='';
-    const p=strokes[i].t[0];el('circle',{cx:p[0],cy:p[1],r:13,fill:'var(--berry)',class:'pulse'},kHint);setTimeout(()=>kHint.innerHTML='',1800);busy=false;
+    const p=strokes[i].t[0];busy=false;if(TR){cue();return}
+    el('circle',{cx:p[0],cy:p[1],r:13,fill:'var(--berry)',class:'pulse'},kHint);setTimeout(()=>kHint.innerHTML='',1800);
   }
   const toSvg=e=>{const p=kbig.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(kbig.getScreenCTM().inverse());return [q.x,q.y]};
   kbig.addEventListener('pointerdown',e=>{if(!started||paused||busy||kid.done||drawing)return;e.preventDefault();kbig.setPointerCapture(e.pointerId);
@@ -1146,16 +1173,18 @@ function race(cfg){
     drawing.pl.setAttribute('points',drawing.pts.map(p=>p.join(',')).join(' '))});
   kbig.addEventListener('pointercancel',e=>{if(drawing&&e.pointerId===drawing.id){drawing.pl.remove();drawing=null}});
   kbig.addEventListener('pointerup',e=>{if(!drawing||e.pointerId!==drawing.id)return;const {pts,pl}=drawing;drawing=null;
-    const r=compare(pts,strokes[cur].t,'self',wctx);
+    const r=compare(pts,strokes[cur].t,TR?'trace':'self',wctx);
     if(r.ok)ctxAccept(wctx,pts,strokes[cur].t);
     if(r.ok){myInk.push(pts.map(p=>[Math.round(p[0]),Math.round(p[1])]));kid.quality.push(r.mean);cur++;failHere=0;kHint.innerHTML='';
       (r.mean<24?sfx.great:sfx.good)();setSay(r.mean<24?'好整齊！':['對了！','很快！','好棒！'][Math.random()*3|0],'good');
+      if(TR)el('path',{d:strokes[cur-1].d,fill:'#4B5160'},kDone);
       kid.frac=cur/strokes.length;moveRunners();setCount();
+      if(cur<strokes.length)cue();else kHint.innerHTML='';
       if(cur>=strokes.length)kidCellDone();return}
-    let other=bestOther(pts,strokes,cur,'self',wctx);
+    let other=bestOther(pts,strokes,cur,TR?'trace':'self',wctx);
     kid.mistakes++;failHere++;sfx.bad();pl.setAttribute('stroke','var(--grid)');pl.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});setTimeout(()=>pl.remove(),650);
-    setSay(other>=0?`順序不對喔，這是第 ${other+1} 筆`:failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
-    if(failHere>=2)showHint(cur);
+    setSay(other>=0?`順序不對喔，這是第 ${other+1} 筆`:TR?'沿著灰色的筆畫，從紫色點開始描':failHere<2?'再試一次':'看一下這一筆怎麼寫','bad');
+    if(failHere>=2||(TR&&other>=0))showHint(cur);
   });
   function kidCellDone(){
     const [ci,ri]=order[kid.pos];kid.ink[ci+'-'+ri]=myInk;kid.pos++;kid.frac=0;moveRunners();
@@ -1177,9 +1206,9 @@ function race(cfg){
       <div class="big">${starsHTML(stars)}</div>
       <p>你花了 <b>${Math.round(kt)}</b> 秒寫完 ${N} 個字${fox.done?`，小狐狸花了 ${Math.round(fox.time)} 秒`:''}</p>
       <p>寫錯 ${kid.mistakes} 次・整齊度：${neat}</p>
-      <div class="row"><button class="btn green" data-a="again">再比一次</button><button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button></div></div>`;
+      <div class="row"><button class="btn green" data-a="again">再比一次</button>${TR&&win?`<button class="btn" data-a="up">挑戰進階 🚀</button>`:''}<button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button></div></div>`;
     document.body.appendChild(ov);
-    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;a==='again'?race(cfg):a==='setup'?raceSetup():home()});
+    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;a==='up'?(store.set('raceMode','self'),race({...cfg,mode:'self'})):a==='again'?race(cfg):a==='setup'?raceSetup():home()});
     cleanupOv=()=>ov.remove();
   }
   let cleanupOv=null;
@@ -1196,6 +1225,7 @@ function race(cfg){
     for(const n of [3,2,1]){if(!alive)return;$('cdn').textContent=n;tone([660],.15);await sleep(800)}
     if(!alive)return;$('cdn').textContent='開始！';tone([988,1319],.2);await sleep(500);$('cd').remove();
     started=true;t0=performance.now();setSay('開始寫！','good');
+    if(TR){const ch=cols[order[0][0]][order[0][1]].ch;demoed.add(ch);kidDemo()}
     clockT=setInterval(()=>{if(!kid.done)$('clk').textContent=Math.floor(now())+' 秒'},250);
     foxLoop();
   })();
