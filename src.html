@@ -1032,7 +1032,7 @@ function raceSetup(){
   <p class="note">小兔子是你，小狐狸是電腦。你在下面的格子寫，每一筆都要寫對才算數。寫得又快又整齊，就能贏過小狐狸！</p>`);
   bindBack(home);
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reps=+b.dataset.r;store.set('wbReps',reps);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  const rmNote=()=>document.getElementById('rmn').textContent=rm==='trace'?'初階：每個新字先看一次筆順動畫，再照著灰色的字一筆一筆描，紫色點告訴你從哪裡開始。':'進階：格子裡沒有字，要自己記得字的樣子和筆順寫出來。';rmNote();
+  const rmNote=()=>document.getElementById('rmn').textContent=rm==='trace'?'初階：格子裡有灰色的字，照著一筆一筆描，紫色點告訴你從哪裡開始。':'進階：格子裡沒有字，要自己記得字的樣子和筆順寫出來。';rmNote();
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{rm=b.dataset.m;store.set('raceMode',rm);rmNote();app.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lv=b.dataset.l;store.set('raceLv',lv);app.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   document.getElementById('go').onclick=async()=>{
@@ -1154,7 +1154,7 @@ function race(cfg){
     strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}k${i}`},kDefs);el('path',{d:x.d},cp)});
     $('kch').textContent='「'+cell.ch+'」';$('kwd').textContent=cell.word.length>1?`（${cell.word}）`:'';
     $('kpos').textContent=`第 ${kid.pos+1} / ${N} 格`;setCount();drawPages();
-    if(TR&&started){if(!demoed.has(cell.ch)){demoed.add(cell.ch);kidDemo()}else cue()}
+    if(TR&&started)cue()
   }
   async function showHint(i){
     busy=true;const t=pts1(strokes[i].t);
@@ -1225,7 +1225,7 @@ function race(cfg){
     for(const n of [3,2,1]){if(!alive)return;$('cdn').textContent=n;tone([660],.15);await sleep(800)}
     if(!alive)return;$('cdn').textContent='開始！';tone([988,1319],.2);await sleep(500);$('cd').remove();
     started=true;t0=performance.now();setSay('開始寫！','good');
-    if(TR){const ch=cols[order[0][0]][order[0][1]].ch;demoed.add(ch);kidDemo()}
+    if(TR){cue();setSay('開始描！從紫色點開始','good')}
     clockT=setInterval(()=>{if(!kid.done)$('clk').textContent=Math.floor(now())+' 秒'},250);
     foxLoop();
   })();
