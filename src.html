@@ -1419,6 +1419,19 @@ function raceRecord(k,m,stars){
   o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
   const sb=bumpStreak();g+=sb;addGems(g);return {gems:g,streakBonus:sb};
 }
+const rbStars=(k,m)=>((rprog['B'+levels[k].id]||{})[m])||0;
+function raceBossRecord(k,m,stars){
+  const id='B'+levels[k].id,o=rprog[id]||{},old=o[m]||0,firstAny=!Object.values(o).some(x=>x>0);
+  let g=old?0:3;g+=Math.max(0,stars-old);o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
+  let item=null;if(firstAny){item=nextBossItem();if(item)closet.owned.push(item)}
+  const sb=bumpStreak();g+=sb;addGems(g);saveCloset();return {gems:g,streakBonus:sb,bossItem:item};
+}
+async function raceBossStart(k,m){
+  const er=document.getElementById('rer');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
+  const pick=bossChars(k).sort(()=>Math.random()-.5).slice(0,8),rows=[];for(let i=0;i<pick.length;i+=2)rows.push(pick.slice(i,i+2).join(' '));
+  const r=await loadText(rows.join('\n'),er);if(!r)return;
+  race({cols:wbParse(r.text,1),cache:r.cache,mode:m,gap:Math.max(3,foxGapFor(k,m==='self'?1:0)-.5),rboss:k,title:`大魔王關・第${Math.max(0,k-3)+1}～${k+1}關`});
+}
 async function raceStart(k,m){
   const l=levels[k],er=document.getElementById('rer');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
   const r=await loadText(lessonWords(l),er);if(!r)return;
@@ -1434,30 +1447,40 @@ function raceMap(){
   <div class="mapbar"><button class="tool" id="cl">👗 換裝小屋 💎${closet.gems}</button><button class="tool" id="own">✏️ 自己打作業內容</button></div>
   <div class="err" id="rer"></div>
   <div class="mapwrap" id="mw"></div>
-  <p class="note">一關一關和小狐狸比賽，寫完就過關，才能玩下一關。初階和進階各有自己的關卡進度。關卡內容由家長在「課本闖關 → 家長設定」裡設定。</p>`);
+  <p class="note">一關一關和小狐狸比賽，寫完就過關，才能玩下一關。每 4 關有一隻大魔王🐲，打敗牠可以得到公主裝！初階和進階各有自己的關卡進度。關卡內容由家長在「課本闖關 → 家長設定」裡設定。</p>`);
   bindBack(home);
   document.getElementById('cl').onclick=()=>closetPage('hair',raceMap);
   document.getElementById('own').onclick=raceSetup;
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{store.set('raceMode',b.dataset.m);raceMap()});
-  const mw=document.getElementById('mw'),N=levels.length;
+  const mw=document.getElementById('mw'),nodes=mapNodes(),N=nodes.length;
   const W=mw.clientWidth||360,step=140,H=N*step+90;mw.style.height=H+'px';
-  const pos=levels.map((_,i)=>[[.26,.6,.76,.42][i%4]*W,H-70-i*step]);
+  const pos=nodes.map((_,i)=>[[.26,.6,.76,.42][i%4]*W,H-70-i*step]);
   const svg=el('svg',{class:'road',viewBox:`0 0 ${W} ${H}`},mw);
   let d=`M${pos[0][0]} ${pos[0][1]}`;
   for(let i=1;i<N;i++){const [x0,y0]=pos[i-1],[x1,y1]=pos[i];d+=` C${x0} ${y0-step*.55} ${x1} ${y1+step*.55} ${x1} ${y1}`}
   el('path',{d,fill:'none',stroke:'#fff','stroke-width':26,'stroke-linecap':'round',opacity:.85},svg);
   el('path',{d,fill:'none',stroke:'#F2C14E','stroke-width':6,'stroke-dasharray':'2 16','stroke-linecap':'round'},svg);
-  levels.forEach((_,i)=>{const dd=document.createElement('div');dd.className='deco';dd.textContent=['🏁','🌼','🥕','🌳','🎈','🍄'][i%6];
+  nodes.forEach((_,i)=>{const dd=document.createElement('div');dd.className='deco';dd.textContent=['🏁','🌼','🥕','🌳','🎈','🍄'][i%6];
     dd.style.left=((i%4<2)?W*.82:W*.08)+'px';dd.style.top=(H-70-i*step-60)+'px';mw.appendChild(dd)});
   let cur=-1;
-  levels.forEach((l,k)=>{
-    const open=rOpen(k,m),st=rStars(k,m),c=LV_COLORS[k%LV_COLORS.length];
-    if(open&&!st&&cur<0)cur=k;
-    const b=document.createElement('button');b.className='lvl'+(open?'':' locked');b.style.setProperty('--c',c);
-    b.style.left=pos[k][0]+'px';b.style.top=pos[k][1]+'px';
-    b.setAttribute('aria-label',`第${k+1}關 ${l.title}${open?'':'（還沒解鎖）'}`);
-    b.innerHTML=`<div class="node">${open?k+1:'🔒'}${st===3?'<span class="badge">🏆</span>':st?'<span class="badge">🎀</span>':''}</div><div class="cap">${h(l.title)}</div><div class="st">${open?starsHTML(st):'&nbsp;'}</div>`;
-    b.onclick=()=>{if(!open){sfx.bad();setTimeout(()=>speak('要先通過前一關喔'),50);const n=b.querySelector('.node');n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake');return}raceStart(k,m)};
+  const nope=b=>{sfx.bad();setTimeout(()=>speak('要先通過前一關喔'),50);const n=b.querySelector('.node');n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')};
+  nodes.forEach((nd,i)=>{
+    const k=nd.k,l=levels[k],b=document.createElement('button');b.style.left=pos[i][0]+'px';b.style.top=pos[i][1]+'px';
+    if(nd.t==='l'){
+      const open=rOpen(k,m),st=rStars(k,m),c=LV_COLORS[k%LV_COLORS.length];
+      if(open&&!st&&cur<0)cur=i;
+      b.className='lvl'+(open?'':' locked');b.style.setProperty('--c',c);
+      b.setAttribute('aria-label',`第${k+1}關 ${l.title}${open?'':'（還沒解鎖）'}`);
+      b.innerHTML=`<div class="node">${open?k+1:'🔒'}${st===3?'<span class="badge">🏆</span>':st?'<span class="badge">🎀</span>':''}</div><div class="cap">${h(l.title)}</div><div class="st">${open?starsHTML(st):'&nbsp;'}</div>`;
+      b.onclick=()=>{if(!open)return nope(b);raceStart(k,m)};
+    }else{
+      const open=rStars(k,m)>0,st=rbStars(k,m);
+      if(open&&!st&&cur<0)cur=i;
+      b.className='lvl boss'+(open?'':' locked');b.style.setProperty('--c','#7C5CF0');
+      b.setAttribute('aria-label',`大魔王關${open?'':'（還沒解鎖）'}`);
+      b.innerHTML=`<div class="node">${open?'🐲':'🔒'}${st?'<span class="badge">👑</span>':''}</div><div class="cap">大魔王</div><div class="st">${open?starsHTML(st):'&nbsp;'}</div>`;
+      b.onclick=()=>{if(!open)return nope(b);raceBossStart(k,m)};
+    }
     mw.appendChild(b);
   });
   if(cur<0)cur=N-1;
@@ -1502,7 +1525,7 @@ function race(cfg){
   const cols=cfg.cols,cache=cfg.cache,TR=cfg.mode!=='self';
   const order=wbOrder({cols});const N=order.length;
   const foxGap=cfg.gap||(FOX_LV.find(x=>x[0]===cfg.lv)||FOX_LV[1])[2];
-  const LS=cfg.lesson,RL=cfg.rlv,raceBack=RL!=null?raceMap:LS?(LS.boss!=null?levelMap:()=>lessonPage(LS.k)):raceSetup;
+  const LS=cfg.lesson,RL=cfg.rlv,RB=cfg.rboss,raceBack=(RL!=null||RB!=null)?raceMap:LS?(LS.boss!=null?levelMap:()=>lessonPage(LS.k)):raceSetup;
   const fox={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0};
   const kid={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0,mistakes:0,quality:[]};
   const strokesOf=ch=>makeStrokes(DATA[ch]||cache[ch],0,99);
@@ -1651,7 +1674,7 @@ function race(cfg){
     const avg=kid.quality.reduce((a,b)=>a+b,0)/Math.max(1,kid.quality.length);
     const neat=avg<24?'超整齊 ✨':avg<34?'很整齊':'還可以更整齊';
     let stars=(win?1:0)+(kid.mistakes<=Math.max(1,Math.round(N/4))?1:0)+(avg<30?1:0);
-    let rw=null;if(RL!=null){stars=Math.max(1,stars);rw=raceRecord(RL,cfg.mode,stars)}else if(LS){stars=Math.max(1,stars);rw=recordStage(LS,stars)}else{rw={gems:stars+bumpStreak()};rw.streakBonus=rw.gems-stars;addGems(rw.gems)}
+    let rw=null;if(RB!=null){stars=Math.max(1,stars);rw=raceBossRecord(RB,cfg.mode,stars)}else if(RL!=null){stars=Math.max(1,stars);rw=raceRecord(RL,cfg.mode,stars)}else if(LS){stars=Math.max(1,stars);rw=recordStage(LS,stars)}else{rw={gems:stars+bumpStreak()};rw.streakBonus=rw.gems-stars;addGems(rw.gems)}
     sfx.win();confetti();if(win)setTimeout(confetti,700);
     speak(win?`${profile.name}贏了！又快又好！`:`寫完了！小狐狸先到，下次再加油！`);
     const ov=document.createElement('div');ov.className='over';
@@ -1660,10 +1683,11 @@ function race(cfg){
       <div class="big">${starsHTML(stars)}</div>
       <p>你花了 <b>${Math.round(kt)}</b> 秒寫完 ${N} 個字${fox.done?`，小狐狸花了 ${Math.round(fox.time)} 秒`:''}</p>
       <p>寫錯 ${kid.mistakes} 次・整齊度：${neat}</p>${rewardLine(rw)}
-      <div class="row">${RL!=null?`${RL+1<levels.length?`<button class="btn green" data-a="rnext">下一關 ›</button>`:''}<button class="btn alt" data-a="again">再比一次</button><button class="btn alt" data-a="rmap">回關卡地圖</button>`:''}${RL!=null?'':LS?(rw.lessonNow?`<button class="btn green" data-a="gift">打開禮物 🎁</button>`:rw.bossItem?`<button class="btn green" data-a="boss">拿大魔王的寶物 👑</button>`:LS.boss==null?`<button class="btn green" data-a="next">${LS.s<1?'下一關 ›':'回到這一課 ›'}</button>`:''):''}${RL!=null?'':`<button class="btn ${LS?'alt':'green'}" data-a="again">再比一次</button>`}${RL==null&&!LS&&TR&&win?`<button class="btn" data-a="up">挑戰進階 🚀</button>`:''}${RL!=null?'':LS?`<button class="btn alt" data-a="map">回地圖</button>`:`<button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button>`}</div></div>`;
+      <div class="row">${RB!=null?`${rw.bossItem?`<button class="btn green" data-a="rbitem">拿大魔王的寶物 👑</button>`:''}${RB+1<levels.length?`<button class="btn ${rw.bossItem?'alt':'green'}" data-a="rbnext">下一關 ›</button>`:''}<button class="btn alt" data-a="again">再比一次</button><button class="btn alt" data-a="rmap">回關卡地圖</button>`:''}${RL!=null?`${(RL+1<levels.length||(RL+1)%4===0)?`<button class="btn green" data-a="rnext">${(RL+1)%4===0?'挑戰大魔王 🐲':'下一關 ›'}</button>`:''}<button class="btn alt" data-a="again">再比一次</button><button class="btn alt" data-a="rmap">回關卡地圖</button>`:''}${(RL!=null||RB!=null)?'':LS?(rw.lessonNow?`<button class="btn green" data-a="gift">打開禮物 🎁</button>`:rw.bossItem?`<button class="btn green" data-a="boss">拿大魔王的寶物 👑</button>`:LS.boss==null?`<button class="btn green" data-a="next">${LS.s<1?'下一關 ›':'回到這一課 ›'}</button>`:''):''}${(RL!=null||RB!=null)?'':`<button class="btn ${LS?'alt':'green'}" data-a="again">再比一次</button>`}${RL==null&&RB==null&&!LS&&TR&&win?`<button class="btn" data-a="up">挑戰進階 🚀</button>`:''}${(RL!=null||RB!=null)?'':LS?`<button class="btn alt" data-a="map">回地圖</button>`:`<button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button>`}</div></div>`;
     document.body.appendChild(ov);
     ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;
-      if(a==='rnext')return raceStart(RL+1,cfg.mode);if(a==='rmap')return raceMap();
+      if(a==='rbitem')return giftOverlay(rw.bossItem,'打敗大魔王了！',raceMap);if(a==='rbnext')return raceStart(RB+1,cfg.mode);
+      if(a==='rnext')return(RL+1)%4===0?raceBossStart(RL,cfg.mode):raceStart(RL+1,cfg.mode);if(a==='rmap')return raceMap();
       if(a==='gift')return giftOverlay(rw.gift,`第 ${LS.k+1} 課過關！`,levelMap);
       if(a==='boss')return giftOverlay(rw.bossItem,'打敗大魔王了！',levelMap);
       if(a==='next')return lessonPage(LS.k);if(a==='map')return levelMap();
