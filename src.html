@@ -730,11 +730,11 @@ function recordStage(ref,stars){
   if(ref.boss!=null){
     const id=levels[ref.boss].id,old=bp[id]||0;
     if(!old){r.first=true;r.gems+=3;const it=nextBossItem();if(it){closet.owned.push(it);r.bossItem=it}}
-    r.gems+=Math.max(0,stars-old);bp[id]=Math.max(old,stars);store.set('bp',bp);
+    r.gems+=stars;bp[id]=Math.max(old,stars);store.set('bp',bp);
   }else{
     const l=levels[ref.k],a=[...lessonStars(l)],was=lessonDone(l),old=a[ref.s];
     if(!old){r.first=true;r.gems+=1}
-    r.gems+=Math.max(0,stars-old);a[ref.s]=Math.max(old,stars);lp[l.id]=a;store.set('lp',lp);
+    r.gems+=stars;a[ref.s]=Math.max(old,stars);lp[l.id]=a;store.set('lp',lp);
     if(!was&&lessonDone(l)){r.lessonNow=true;r.gems+=3;const g=randomGift();if(g){closet.owned.push(g);r.gift=g}}
   }
   r.streakBonus=bumpStreak();r.gems+=r.streakBonus;
@@ -869,7 +869,7 @@ function closetPage(tab='hair',back=home){
   <div class="cgrid" id="cg"></div>
   ${DOLL[tab].color?`<div class="sec">${DOLL[tab].name}的顏色</div><div class="cgrid colors" id="cc"></div>`:''}
   <div class="err" id="cer"></div></div></div>
-  <p class="note">闖關拿到星星就會得到寶石💎，可以用寶石換新的衣服和飾品。大魔王關🐲會送特別的公主裝喔！</p>`);
+  <p class="note">每寫完一次就會得到寶石💎（1～3 顆，寫得越漂亮越多，重玩同一關也有），可以用寶石換新的衣服和飾品。大魔王關🐲會送特別的公主裝喔！</p>`);
   app.classList.add('wide');
   bindBack(back);
   document.getElementById('ds').innerHTML=dollSVG(closet.wear,{label:'我的娃娃'});
@@ -1415,14 +1415,14 @@ let rprog=store.get('rprog',{}); // lessonId -> {trace:stars, self:stars}
 const rStars=(k,m)=>((rprog[levels[k].id]||{})[m])||0;
 const rOpen=(k,m)=>k===0||rStars(k-1,m)>0;
 function raceRecord(k,m,stars){
-  const id=levels[k].id,o=rprog[id]||{},old=o[m]||0;let g=old?0:1;g+=Math.max(0,stars-old);
+  const id=levels[k].id,o=rprog[id]||{},old=o[m]||0;let g=old?0:1;g+=stars;
   o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
   const sb=bumpStreak();g+=sb;addGems(g);return {gems:g,streakBonus:sb};
 }
 const rbStars=(k,m)=>((rprog['B'+levels[k].id]||{})[m])||0;
 function raceBossRecord(k,m,stars){
   const id='B'+levels[k].id,o=rprog[id]||{},old=o[m]||0,firstAny=!Object.values(o).some(x=>x>0);
-  let g=old?0:3;g+=Math.max(0,stars-old);o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
+  let g=old?0:3;g+=stars;o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
   let item=null;if(firstAny){item=nextBossItem();if(item)closet.owned.push(item)}
   const sb=bumpStreak();g+=sb;addGems(g);saveCloset();return {gems:g,streakBonus:sb,bossItem:item};
 }
