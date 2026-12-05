@@ -1043,6 +1043,73 @@ function wardrobe(hc,back){
   document.getElementById('gocl').onclick=()=>closetPage('top',()=>homePage('ward',back));
 }
 
+
+/* ---------- progress backup ---------- */
+const BK_HEAD='筆順小畫家進度備份';
+function backupText(){
+  const data={};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bishun:'))data[k.slice(7)]=localStorage.getItem(k)}}catch(e){}
+  data.levels=JSON.stringify(levels);data.book=JSON.stringify(book);
+  const c=store.get('closet',{}),d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const sum=`${ds}｜💎${(c&&c.gems)||0}｜${(c&&c.owned||[]).length}件寶物｜${levels.length}課`;
+  return {ds,sum,text:BK_HEAD+'（'+sum+'）\n'+JSON.stringify({app:'bishun',v:1,date:d.toISOString(),data})};
+}
+function parseBackup(t){
+  t=String(t||'');const i=t.indexOf('{');if(i<0)return null;
+  try{const o=JSON.parse(t.slice(i,t.lastIndexOf('}')+1));
+    if(!o||o.app!=='bishun'||!o.data||typeof o.data!=='object')return null;
+    for(const k in o.data){if(typeof o.data[k]!=='string')return null;JSON.parse(o.data[k])}
+    return o}catch(e){return null}
+}
+function copyTA(t,msg,okText){t.select();
+  const ok=()=>{msg.style.color='var(--leaf)';msg.textContent=okText};
+  const fb=()=>{try{if(document.execCommand('copy'))return ok()}catch(e){}msg.style.color='';msg.textContent='請長按文字，全選後複製'};
+  try{navigator.clipboard.writeText(t.value).then(ok,fb)}catch(e){fb()}}
+function saveBackup(){
+  const b=backupText();
+  show(`${topbar('備份進度',true)}
+  <div class="freebox">
+    <p style="margin:0;font-size:20px">這份備份裡有：<b>${h(b.sum)}</b></p>
+    <p class="note" style="margin:0"><b>步驟：</b>① 按「📋 複製」 ② 打開 LINE，貼給自己（或傳到 LINE Keep）就存好了。<br>也可以按「⬇️ 下載檔案」存成一個檔案。<br>要還原時：家長設定 →「📥 還原進度」→ 貼上這段文字。</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="cp">📋 複製</button><button class="btn alt" id="dl">⬇️ 下載檔案</button><button class="btn alt" id="bk2">回家長設定</button></div>
+    <div class="err" id="msg"></div>
+    <div class="field"><textarea id="ex" readonly style="min-height:160px;font-family:monospace;font-size:13px;letter-spacing:0">${h(b.text)}</textarea></div></div>`);
+  bindBack(parentHome);document.getElementById('bk2').onclick=parentHome;
+  const msg=document.getElementById('msg'),t=document.getElementById('ex');
+  document.getElementById('cp').onclick=()=>copyTA(t,msg,'已複製！現在打開 LINE 貼給自己就好了');
+  document.getElementById('dl').onclick=()=>{
+    try{const url=URL.createObjectURL(new Blob([b.text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
+      a.href=url;a.download='bishun-backup-'+b.ds+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+      msg.style.color='var(--leaf)';msg.textContent='檔案下載好了（在「下載」資料夾）。如果沒有出現，請改用「📋 複製」'}
+    catch(e){msg.style.color='';msg.textContent='這台不能下載檔案，請改用「📋 複製」'}};
+}
+function loadBackup(){
+  show(`${topbar('還原進度',true)}
+  <div class="freebox">
+    <div class="field"><label for="rt">把備份的文字貼在這裡</label>
+      <textarea id="rt" style="min-height:160px;font-family:monospace;font-size:13px;letter-spacing:0" placeholder="筆順小畫家進度備份（…）{…}"></textarea></div>
+    <div class="field"><label for="rf">或選備份檔案</label><input type="file" id="rf" accept=".txt,.json,text/plain"></div>
+    <div id="pv"></div><div class="err" id="er"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="go">📥 還原</button><button class="btn alt" id="bk2">回家長設定</button></div>
+    <p class="note" style="margin:0">還原會把這台現在的進度換成備份裡的進度。</p></div>`);
+  bindBack(parentHome);document.getElementById('bk2').onclick=parentHome;
+  const rt=document.getElementById('rt'),er=document.getElementById('er'),pv=document.getElementById('pv'),go=document.getElementById('go');
+  const prev=()=>{go.dataset.sure='';go.textContent='📥 還原';er.textContent='';const o=parseBackup(rt.value);
+    if(!o){pv.innerHTML='';return}
+    let c={},lv=[];try{c=JSON.parse(o.data.closet||'{}')||{}}catch(e){}try{lv=JSON.parse(o.data.levels||'[]')||[]}catch(e){}
+    pv.innerHTML=`<p class="note" style="color:var(--leaf)">讀到備份：${h((o.date||'').slice(0,10))}｜💎${c.gems||0}｜${(c.owned||[]).length}件寶物｜${lv.length}課</p>`};
+  rt.oninput=prev;
+  document.getElementById('rf').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+    const r=new FileReader();r.onload=()=>{rt.value=String(r.result||'');prev()};r.readAsText(f)};
+  go.onclick=()=>{const o=parseBackup(rt.value);
+    if(!o){er.style.color='';er.textContent='這段文字不是正確的備份，請整段重新貼上';return}
+    if(!go.dataset.sure){go.dataset.sure=1;go.textContent='會換掉現在的進度，再按一次確認';return}
+    try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bishun:'))old.push(k)}
+      old.forEach(k=>localStorage.removeItem(k));
+      for(const k in o.data)localStorage.setItem('bishun:'+k,o.data[k]);}
+    catch(e){er.style.color='';er.textContent='還原失敗，請再試一次';return}
+    er.style.color='var(--leaf)';er.textContent='還原好了！重新整理中…';setTimeout(()=>location.reload(),600)};
+}
 /* ---------- parent settings ---------- */
 function parentGate(next){
   const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);
@@ -1066,10 +1133,9 @@ function parentHome(){
     <div class="field"><label>比賽時每個詞語寫幾次</label><div class="reps">${[1,2,3].map(n=>`<button data-r="${n}" aria-pressed="${n===reps}">${n} 次</button>`).join('')}</div>
       <span class="note">「陪我寫作業」那一關，照陪我寫作業設定的次數。</span></div>
   </div>
-  <div class="freebox"><label for="bkup">備份課程</label>
-    <p class="note" style="margin:0">課程存在這支手機的瀏覽器裡。換手機或清除瀏覽器資料前，先複製這段文字存起來；之後貼回來按「還原」即可。</p>
-    <div class="field"><textarea id="bkup" style="font-family:monospace;font-size:15px;letter-spacing:0;min-height:80px">${h(JSON.stringify({book,levels}))}</textarea></div>
-    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" id="cp">複製</button><button class="sbtn" id="rs">還原</button></div>
+  <div class="freebox"><b style="font-size:20px">💾 備份潼潼的進度</b>
+    <p class="note" style="margin:0">鑽石、衣服、小公主的家、星星、關卡和課程，全部都存在這台平板的瀏覽器裡。之後改版不會不見；但清除瀏覽器資料或換平板就會不見，所以偶爾備份一下比較安心。</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="bku">💾 備份進度</button><button class="btn alt" id="rsu">📥 還原進度</button></div>
     <div class="err" id="bkmsg"></div></div>`);
   bindBack(levelMap);
   const bk=document.getElementById('bk');bk.onchange=()=>{book=bk.value.trim()||'我的國語課本';store.set('book',book)};
@@ -1094,15 +1160,8 @@ function parentHome(){
   document.getElementById('exp').onclick=bookExport;
   document.getElementById('lock').onchange=e=>{lvSettings.lock=e.target.checked;store.set('lvset',lvSettings)};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{lvSettings.reps=+b.dataset.r;store.set('lvset',lvSettings);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  const msg=document.getElementById('bkmsg');
-  document.getElementById('cp').onclick=()=>{const t=document.getElementById('bkup');t.select();
-    try{navigator.clipboard.writeText(t.value).then(()=>{msg.style.color='var(--leaf)';msg.textContent='已複製'},()=>{msg.textContent='請長按文字自行複製'})}catch(e){msg.textContent='請長按文字自行複製'}};
-  document.getElementById('rs').onclick=()=>{try{let v=JSON.parse(document.getElementById('bkup').value),bn=null;
-    if(v&&!Array.isArray(v)&&Array.isArray(v.levels)){bn=v.book;v=v.levels}
-    if(!Array.isArray(v)||!v.every(x=>x&&typeof x.title==='string'&&typeof x.chars==='string'))throw 0;
-    levels=v.map((x,i)=>({id:x.id||('l'+Date.now()+i),title:x.title.slice(0,20),chars:hanOnly(x.chars).join(''),words:typeof x.words==='string'?x.words.slice(0,400):''}));saveLevels();
-    if(typeof bn==='string'&&bn.trim()){book=bn.trim().slice(0,24);store.set('book',book)}parentHome()}
-    catch(e){msg.style.color='';msg.textContent='這段文字不是正確的備份，請重新貼上'}};
+  document.getElementById('bku').onclick=saveBackup;
+  document.getElementById('rsu').onclick=loadBackup;
 }
 function parseBook(text){
   const out=[];let cur=null;parseBook.book=null;

@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/test.html');
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('bishun:closet',JSON.stringify({gems:42,owned:['hair1','home:bed'],wear:{},hide:[]}));localStorage.setItem('bishun:rprog',JSON.stringify({l1:{trace:3,self:2}}))});
+await p.reload();await p.waitForTimeout(600);await p.click('[data-go=levels]');await p.click('#pa');
+const pg=async()=>{const q=await p.textContent('label[for=pg]');const m=q.match(/(\d+)\s*×\s*(\d+)/);await p.fill('#pg',String(m[1]*m[2]));await p.click('#ok');await p.waitForTimeout(300)};await pg();
+await p.screenshot({path:'shots/BK_parent.png',fullPage:true});
+await p.click('#bku');await p.waitForTimeout(300);await p.screenshot({path:'shots/BK_save.png',fullPage:true});
+const txt=await p.inputValue('#ex');console.log(txt.slice(0,200));
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#dl')]);console.log('dl',dl.suggestedFilename());const fp='/tmp/claude-0/-home-user/ebbcb59f-1055-5efe-b39c-b06a88cfd46d/scratchpad/bk.txt';await dl.saveAs(fp);
+await p.evaluate(()=>{localStorage.clear()});await p.reload();await p.waitForTimeout(600);await p.click('[data-go=levels]');await p.click('#pa');await pg();
+await p.click('#rsu');await p.setInputFiles('#rf',fp);await p.waitForTimeout(300);console.log(await p.textContent('#pv'));
+await p.screenshot({path:'shots/BK_load.png',fullPage:true});
+await p.click('#go');await p.click('#go');await p.waitForTimeout(2000);
+console.log(errs,await p.evaluate(()=>JSON.stringify({c:localStorage.getItem('bishun:closet'),r:localStorage.getItem('bishun:rprog'),g:closet&&closet.gems})));await b.close()})();
