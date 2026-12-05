@@ -236,6 +236,7 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .lchars span{font-family:var(--font-kai);font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--desk)}
 .world.stage.locked{opacity:.7}
 .world .stars{color:var(--sun);letter-spacing:2px}.world .stars i{font-style:normal;color:#D7DCE6}
+.nextstep{background:#F6F0FF;border-radius:14px;padding:10px 12px;text-align:left;line-height:1.9;color:var(--ink)!important;font-size:16px}
 .gemline{font-weight:700;color:#C2489B!important;font-size:19px}.gemline small{font-weight:400;color:var(--ink-soft);font-size:15px}
 .giftbox{font-size:96px;line-height:1;cursor:pointer;animation:wiggle 1s ease-in-out infinite}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
@@ -580,6 +581,7 @@ function itemName(k){const [s,id]=k.split(':'),d=DOLL[s];if(d.items){const it=d.
 function itemCost(k){const [s,id]=k.split(':'),d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[2]:99}return (d.boss||[]).includes(id)?-1:d.free.includes(id)?0:d.cost}
 function allItems(){const o=[];for(const s in DOLL){const d=DOLL[s];if(d.items)d.items.forEach(([id])=>o.push(s+':'+id));else Object.keys(d.colors).forEach(id=>o.push(s+':'+id))}return o}
 function randomGift(){const pool=allItems().filter(k=>!owns(k)&&itemCost(k)>0);return pool.length?pool[Math.random()*pool.length|0]:null}
+const bossLeft=()=>BOSS_ITEMS.filter(k=>!owns(k)).length;
 function nextBossItem(){return BOSS_ITEMS.find(k=>!owns(k))||null}
 
 function dollSVG(w,opt={}){
@@ -729,7 +731,7 @@ function recordStage(ref,stars){
   const r={gems:0,stars,first:false,lessonNow:false,gift:null,bossItem:null,streakBonus:0};
   if(ref.boss!=null){
     const id=levels[ref.boss].id,old=bp[id]||0;
-    if(!old){r.first=true;r.gems+=3;const it=nextBossItem();if(it){closet.owned.push(it);r.bossItem=it}}
+    if(!old){r.first=true;r.gems+=3}{const it=nextBossItem();if(it){closet.owned.push(it);r.bossItem=it}}
     r.gems+=stars;bp[id]=Math.max(old,stars);store.set('bp',bp);
   }else{
     const l=levels[ref.k],a=[...lessonStars(l)],was=lessonDone(l),old=a[ref.s];
@@ -749,7 +751,7 @@ function giftOverlay(item,title,after){
   document.body.appendChild(ov);
   const open=()=>{sfx.great();confetti();
     ov.querySelector('.box').innerHTML=item?`<div class="giftdoll">${dollSVG(wearWith(item))}</div><h3>得到「${h(itemName(item))}」！</h3><p>已經放進換裝小屋了</p>
-      <div class="row"><button class="btn green" data-a="wear">馬上換上 👗</button><button class="btn alt" data-a="go">繼續闖關</button></div>`
+      <div class="row"><button class="btn green" data-a="wear">馬上換上 👗</button><button class="btn alt" data-a="go">${after===raceMap?'回關卡地圖':'繼續闖關'}</button></div>${/魔王/.test(title)?`<p class="nextstep">想要更多寶物？回地圖再點一次大魔王🐲${bossLeft()?`，還有 ${bossLeft()} 件寶物等你拿！`:'！'}</p>`:''}`
       :`<div style="font-size:72px">💎</div><h3>衣服全部收集完了！</h3><p>${h(profile.name)}好厲害！</p><div class="row"><button class="btn alt" data-a="go">繼續闖關</button></div>`;
     speak(item?`得到${itemName(item)}！`:'好厲害！');
     ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();if(b.dataset.a==='wear'){closet.wear=wearWith(item);saveCloset();closetPage(item.split(':')[0],after)}else after()})};
@@ -766,7 +768,7 @@ function levelMap(){
   <div class="bookname">📚 ${h(book)}</div>
   <div class="mapbar"><button class="tool" id="cl">👗 換裝小屋 💎${closet.gems}</button>${sn?`<span class="tool fire">🔥 連續 ${sn} 天</span>`:''}<button class="tool" id="pa">⚙️ 家長設定</button></div>
   <div class="mapwrap" id="mw"></div>
-  <p class="note">每一課有三關：描寫比賽 → 自己寫比賽 → 陪我寫作業。三關都過就能打開禮物🎁！每 4 課會遇到大魔王🐲，打敗牠可以得到公主裝。</p>`);
+  <p class="note">每一課有三關：描寫比賽 → 自己寫比賽 → 陪我寫作業。三關都過就能打開禮物🎁！每 4 課會遇到大魔王🐲，每打敗一次就能拿一件公主寶物。</p>`);
   bindBack(home);
   document.getElementById('cl').onclick=()=>closetPage('hair',levelMap);
   document.getElementById('pa').onclick=()=>parentGate(parentHome);
@@ -847,7 +849,7 @@ function bossPage(k){
     <h2 style="text-align:center">第 ${from}～${k+1} 課的大魔王</h2>
     <p class="note" style="margin:0">大魔王會從這幾課的生字裡隨便挑 8 個字，要「自己寫」，和小狐狸比賽。寫完就打敗大魔王！</p>
     ${s?`<div class="stars" style="font-size:22px;text-align:center">${starsHTML(s)}</div>`:''}
-    ${!s&&prize?`<div class="prize"><div class="giftdoll sm">${dollSVG(wearWith(prize))}</div><p>打敗大魔王，就能得到<br><b>「${h(itemName(prize))}」</b></p></div>`:''}
+    ${prize?`<div class="prize"><div class="giftdoll sm">${dollSVG(wearWith(prize))}</div><p>這次打敗大魔王，就能得到<br><b>「${h(itemName(prize))}」</b></p></div>`:''}
     <button class="btn" id="go">${s?'再挑戰一次 ›':'挑戰大魔王 ›'}</button><div class="err" id="lerr"></div></div>`);
   bindBack(levelMap);
   document.getElementById('go').onclick=async()=>{
@@ -1423,7 +1425,7 @@ const rbStars=(k,m)=>((rprog['B'+levels[k].id]||{})[m])||0;
 function raceBossRecord(k,m,stars){
   const id='B'+levels[k].id,o=rprog[id]||{},old=o[m]||0,firstAny=!Object.values(o).some(x=>x>0);
   let g=old?0:3;g+=stars;o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
-  let item=null;if(firstAny){item=nextBossItem();if(item)closet.owned.push(item)}
+  let item=nextBossItem();if(item)closet.owned.push(item);
   const sb=bumpStreak();g+=sb;addGems(g);saveCloset();return {gems:g,streakBonus:sb,bossItem:item};
 }
 async function raceBossStart(k,m){
@@ -1447,7 +1449,7 @@ function raceMap(){
   <div class="mapbar"><button class="tool" id="cl">👗 換裝小屋 💎${closet.gems}</button><button class="tool" id="own">✏️ 自己打作業內容</button></div>
   <div class="err" id="rer"></div>
   <div class="mapwrap" id="mw"></div>
-  <p class="note">一關一關和小狐狸比賽，寫完就過關，才能玩下一關。每 4 關有一隻大魔王🐲，打敗牠可以得到公主裝！初階和進階各有自己的關卡進度。關卡內容由家長在「課本闖關 → 家長設定」裡設定。</p>`);
+  <p class="note">一關一關和小狐狸比賽，寫完就過關，才能玩下一關。每 4 關有一隻大魔王🐲，每打敗一次就能拿一件公主寶物！初階和進階各有自己的關卡進度。關卡內容由家長在「課本闖關 → 家長設定」裡設定。</p>`);
   bindBack(home);
   document.getElementById('cl').onclick=()=>closetPage('hair',raceMap);
   document.getElementById('own').onclick=raceSetup;
@@ -1683,10 +1685,10 @@ function race(cfg){
       <div class="big">${starsHTML(stars)}</div>
       <p>你花了 <b>${Math.round(kt)}</b> 秒寫完 ${N} 個字${fox.done?`，小狐狸花了 ${Math.round(fox.time)} 秒`:''}</p>
       <p>寫錯 ${kid.mistakes} 次・整齊度：${neat}</p>${rewardLine(rw)}
-      <div class="row">${RB!=null?`${rw.bossItem?`<button class="btn green" data-a="rbitem">拿大魔王的寶物 👑</button>`:''}${RB+1<levels.length?`<button class="btn ${rw.bossItem?'alt':'green'}" data-a="rbnext">下一關 ›</button>`:''}<button class="btn alt" data-a="again">再比一次</button><button class="btn alt" data-a="rmap">回關卡地圖</button>`:''}${RL!=null?`${(RL+1<levels.length||(RL+1)%4===0)?`<button class="btn green" data-a="rnext">${(RL+1)%4===0?'挑戰大魔王 🐲':'下一關 ›'}</button>`:''}<button class="btn alt" data-a="again">再比一次</button><button class="btn alt" data-a="rmap">回關卡地圖</button>`:''}${(RL!=null||RB!=null)?'':LS?(rw.lessonNow?`<button class="btn green" data-a="gift">打開禮物 🎁</button>`:rw.bossItem?`<button class="btn green" data-a="boss">拿大魔王的寶物 👑</button>`:LS.boss==null?`<button class="btn green" data-a="next">${LS.s<1?'下一關 ›':'回到這一課 ›'}</button>`:''):''}${(RL!=null||RB!=null)?'':`<button class="btn ${LS?'alt':'green'}" data-a="again">再比一次</button>`}${RL==null&&RB==null&&!LS&&TR&&win?`<button class="btn" data-a="up">挑戰進階 🚀</button>`:''}${(RL!=null||RB!=null)?'':LS?`<button class="btn alt" data-a="map">回地圖</button>`:`<button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button>`}</div></div>`;
+      ${RB!=null?`<p class="nextstep">${rw.bossItem?`打敗大魔王了！先拿寶物👑，然後可以：`:'大魔王的寶物都拿完了！你可以：'}<br>🐲 ${bossLeft()?`再挑戰大魔王，再拿一件寶物（還有 ${bossLeft()} 件）`:'再挑戰大魔王，拿寶石💎'}<br>👗 去換裝小屋換衣服<br>➡️ 繼續下一關</p>`:''}<div class="row">${RB!=null?`${rw.bossItem?`<button class="btn green" data-a="rbitem">拿大魔王的寶物 👑</button>`:''}<button class="btn ${rw.bossItem?'alt':'green'}" data-a="again">🐲 再挑戰大魔王</button><button class="btn alt" data-a="rbcl">👗 換裝小屋</button>${RB+1<levels.length?`<button class="btn alt" data-a="rbnext">➡️ 下一關</button>`:''}<button class="btn alt" data-a="rmap">回關卡地圖</button>`:''}${RL!=null?`${(RL+1<levels.length||(RL+1)%4===0)?`<button class="btn green" data-a="rnext">${(RL+1)%4===0?'挑戰大魔王 🐲':'下一關 ›'}</button>`:''}<button class="btn alt" data-a="again">再比一次</button><button class="btn alt" data-a="rmap">回關卡地圖</button>`:''}${(RL!=null||RB!=null)?'':LS?(rw.lessonNow?`<button class="btn green" data-a="gift">打開禮物 🎁</button>`:rw.bossItem?`<button class="btn green" data-a="boss">拿大魔王的寶物 👑</button><p class="nextstep">拿完寶物後，可以再挑戰大魔王，再拿下一件（還有 ${bossLeft()} 件）</p>`:LS.boss==null?`<button class="btn green" data-a="next">${LS.s<1?'下一關 ›':'回到這一課 ›'}</button>`:''):''}${(RL!=null||RB!=null)?'':`<button class="btn ${LS?'alt':'green'}" data-a="again">再比一次</button>`}${RL==null&&RB==null&&!LS&&TR&&win?`<button class="btn" data-a="up">挑戰進階 🚀</button>`:''}${(RL!=null||RB!=null)?'':LS?`<button class="btn alt" data-a="map">回地圖</button>`:`<button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button>`}</div></div>`;
     document.body.appendChild(ov);
     ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;
-      if(a==='rbitem')return giftOverlay(rw.bossItem,'打敗大魔王了！',raceMap);if(a==='rbnext')return raceStart(RB+1,cfg.mode);
+      if(a==='rbitem')return giftOverlay(rw.bossItem,'打敗大魔王了！',raceMap);if(a==='rbcl')return closetPage('hair',raceMap);if(a==='rbnext')return raceStart(RB+1,cfg.mode);
       if(a==='rnext')return(RL+1)%4===0?raceBossStart(RL,cfg.mode):raceStart(RL+1,cfg.mode);if(a==='rmap')return raceMap();
       if(a==='gift')return giftOverlay(rw.gift,`第 ${LS.k+1} 課過關！`,levelMap);
       if(a==='boss')return giftOverlay(rw.bossItem,'打敗大魔王了！',levelMap);
