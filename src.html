@@ -916,7 +916,8 @@ function parentHome(){
   const reps=lvSettings.reps||1;
   show(`${topbar('家長設定',true)}
   <div class="freebox"><div class="field"><label for="bk">課本名稱</label><input id="bk" maxlength="24" value="${h(book)}" placeholder="例如：康軒國語 一上"></div></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="add">＋ 新增一課</button><button class="btn alt" id="imp">📋 一次貼上整本</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="add">＋ 新增一課</button><button class="btn alt" id="imp">📋 一次貼上整本</button><button class="btn alt" id="exp">📤 匯出課程</button></div>
+  <p class="note" style="margin:0">換到別的手機或平板：在這裡按「📤 匯出課程」→「複製」，傳到另一台（例如用 LINE 傳給自己），再到那台的「📋 一次貼上整本」貼上，按「取代全部課程」。</p>
   <div id="pls" style="display:flex;flex-direction:column;gap:10px"></div>
   <div class="freebox">
     <label class="switch"><input type="checkbox" id="lock" ${lvSettings.lock?'checked':''}> 要過前一關才能玩下一關</label>
@@ -948,6 +949,7 @@ function parentHome(){
   });
   document.getElementById('add').onclick=()=>levelEdit(-1);
   document.getElementById('imp').onclick=bookImport;
+  document.getElementById('exp').onclick=bookExport;
   document.getElementById('lock').onchange=e=>{lvSettings.lock=e.target.checked;store.set('lvset',lvSettings)};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{lvSettings.reps=+b.dataset.r;store.set('lvset',lvSettings);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const msg=document.getElementById('bkmsg');
@@ -961,9 +963,10 @@ function parentHome(){
     catch(e){msg.style.color='';msg.textContent='這段文字不是正確的備份，請重新貼上'}};
 }
 function parseBook(text){
-  const out=[];let cur=null;
+  const out=[];let cur=null;parseBook.book=null;
   for(let line of String(text||'').split('\n')){
     line=line.trim();if(!line)continue;
+    const bm=line.match(/^課本\s*[：:]\s*(.+)$/);if(bm){parseBook.book=bm[1].trim().slice(0,24);continue}
     const m=line.match(/^(第\s*[0-9０-９一二三四五六七八九十百]+\s*課|[#＃]+)\s*[：:、.．]?\s*(.*)$/);
     if(m){cur={title:(m[2]||'').trim().slice(0,20)||m[1].replace(/\s/g,''),chars:'',words:[]};out.push(cur);continue}
     if(!cur){cur={title:'第'+(out.length+1)+'課',chars:'',words:[]};out.push(cur)}
@@ -972,11 +975,27 @@ function parseBook(text){
   }
   return out.map((x,i)=>({id:'l'+Date.now()+i,title:x.title,chars:hanOnly(x.chars||x.words.join('')).join(''),words:x.words.join('\n')})).filter(x=>x.chars);
 }
+function bookText(){
+  return '課本：'+book+'\n\n'+levels.map((l,k)=>`第${k+1}課 ${l.title}\n生字：${hanOnly(l.chars).join(' ')}\n${(l.words&&hanOnly(l.words).length?l.words:lessonWords(l)).split('\n').map(x=>x.trim()).filter(Boolean).join('\n')}`).join('\n\n');
+}
+function bookExport(){
+  show(`${topbar('匯出課程',true)}
+  <div class="freebox">
+    <p class="note" style="margin:0"><b>步驟：</b>① 按「複製」 ② 傳到潼潼的平板（例如用 LINE 傳給自己）③ 在平板打開這個遊戲 → 課本闖關 → ⚙️ 家長設定 → 「📋 一次貼上整本」→ 貼上 → 按「取代全部課程」。</p>
+    <div class="field"><textarea id="ex" readonly style="min-height:300px;font-size:18px">${h(bookText())}</textarea></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="cp">📋 複製</button><button class="btn alt" id="bk2">回家長設定</button></div>
+    <div class="err" id="msg"></div></div>`);
+  bindBack(parentHome);document.getElementById('bk2').onclick=parentHome;
+  const msg=document.getElementById('msg'),t=document.getElementById('ex');
+  document.getElementById('cp').onclick=()=>{t.select();
+    const ok=()=>{msg.style.color='var(--leaf)';msg.textContent='已複製！現在可以貼到 LINE 或其他地方'};
+    try{navigator.clipboard.writeText(t.value).then(ok,()=>{try{document.execCommand('copy');ok()}catch(e){msg.textContent='請長按文字，全選後複製'}})}catch(e){try{document.execCommand('copy');ok()}catch(e2){msg.textContent='請長按文字，全選後複製'}}};
+}
 function bookImport(){
   show(`${topbar('一次貼上整本',true)}
   <div class="freebox">
     <div class="field"><label for="bt">照這個格式打字或貼上</label>
-      <textarea id="bt" style="min-height:260px;font-size:20px" placeholder="第1課 拍拍手&#10;生字：拍 手 左 右 你 他&#10;拍手 左右&#10;你們 他們&#10;&#10;第2課 這是誰的&#10;生字：這 是 誰 的&#10;這是 誰的"></textarea>
+      <textarea id="bt" style="min-height:260px;font-size:20px" placeholder="課本：康軒國語 一上&#10;&#10;第1課 拍拍手&#10;生字：拍 手 左 右 你 他&#10;拍手 左右&#10;你們 他們&#10;&#10;第2課 這是誰的&#10;生字：這 是 誰 的&#10;這是 誰的"></textarea>
       <span class="note">「第幾課」那一行是課名；「生字：」那一行是要學的字；其他每一行就是作業簿的一直行（詞語用空格分開）。沒寫「生字：」就用作業裡的字。</span></div>
     <div class="err" id="er"></div><div id="pv"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="rep">取代全部課程</button><button class="btn alt" id="app2">加在後面</button></div>
@@ -991,6 +1010,7 @@ function bookImport(){
     for(const x of r)for(const c of hanOnly(x.chars+x.words)){let ok=false;try{ok=!!(await getChar(c))}catch(e){er.style.color='';er.textContent='網路不穩，等一下再試';return}if(!ok)missing.add(c)}
     r.forEach(x=>{x.chars=hanOnly(x.chars).filter(c=>!missing.has(c)).join('')});
     levels=replace?r:levels.concat(r);saveLevels();
+    if(parseBook.book){book=parseBook.book;store.set('book',book)}
     if(missing.size){parentHome();setTimeout(()=>{const m=document.getElementById('bkmsg');if(m)m.textContent=`「${[...missing].join('、')}」不在常用字表，沒有筆順資料，已經跳過`},50)}else parentHome();
   }
   document.getElementById('rep').onclick=()=>{const b=document.getElementById('rep');if(levels.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='會清掉現在的課程，再按一次確認';return}save(true)};
