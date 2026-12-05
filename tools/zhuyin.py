@@ -4,7 +4,7 @@
 import sys,re,json,glob,subprocess,os
 G,BP=sys.argv[1],sys.argv[2]
 src=open(G+'/src.html').read()
-ui=set(c for c in src if ord(c)>0x2000 and not (0x1F000<=ord(c)<=0x1FFFF) and not (0xFE00<=ord(c)<=0xFE0F))
+ui=set(c for c in src if ord(c)>0x2000 and not (0x1F000<=ord(c)<=0x1FFFF) and not (0xFE00<=ord(c)<=0xFE0F))|set(chr(c) for c in range(0x3105,0x3130))|set('ˊˇˋ˙')
 allc=set()
 for f in glob.glob(G+'/d/s*.json'): allc|=set(json.load(open(f)).keys())
 open('/tmp/zy_base.txt','w').write(''.join(sorted(ui)))
@@ -35,5 +35,7 @@ for c,(rd,ps) in ov['add'].items():
     else: print('override reading not found',c,rd)
 # keep only chars that have a non-default reading somewhere
 db={c:v for c,v in db.items() if any(i>0 for i,_ in v)}
+zyr={c:order[c] for c in (want) if c in order and '\u3400'<=c<='\u9fff'}
+json.dump(zyr,open(G+'/zyr.json','w'),ensure_ascii=False,separators=(',',':'))
 json.dump(db,open(G+'/zydb.json','w'),ensure_ascii=False,separators=(',',':'))
 print('ui',len(ui),'ext',len(allc-ui),'db chars',len(db),'db bytes',os.path.getsize(G+'/zydb.json'),'base',os.path.getsize(G+'/zy_base.woff2'),'ext',os.path.getsize(G+'/d/zyx.woff2'))

@@ -181,7 +181,11 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .wbcell{display:flex;border:3px solid #2A3F9E;background:var(--paper);position:relative}
 .wbcell .box{aspect-ratio:1;display:block}
 .wbcell .box svg{width:100%;height:100%;display:block}
-.wbcell .zy{width:22%;border-left:2px solid #2A3F9E;background:#F6F8FF}
+.wbcell .zy{width:22%;border-left:2px solid #2A3F9E;background:#F6F8FF;display:flex;align-items:center;justify-content:center;container-type:inline-size}
+.zyv{display:flex;flex-direction:column;align-items:center;font-family:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB","PingFang TC","Noto Sans TC",serif;color:#2A3F9E;font-size:22px;font-size:56cqw;line-height:1.05;position:relative;margin-right:.5em}
+.zyv b{font-weight:400;position:relative;display:block}
+.zyv .tn{position:absolute;left:92%;top:-.05em;font-style:normal;font-size:.85em}
+.zyv .lt{font-style:normal;line-height:.6}
 .wbcell.model{width:min(46%,200px)}
 .wbcell.model .box{width:78%}
 .wbcell.write{width:min(100%,62vh,460px)}
@@ -280,6 +284,16 @@ const CHUNKS = 32;
 
 /* ---------- 注音 (字嗨注音標楷 IVS) ---------- */
 const ZY_DB = /*ZYDB*/{};
+const ZYR = /*ZYR*/{};
+function zyRead(ch,word){const rs=ZYR[ch];if(!rs)return '';const a=[...(word||ch)];const i=a.indexOf(ch);if(i<0)return rs[0];return rs[zyPick(a,i)]||rs[0]}
+function zySplit(rd){const light=rd.startsWith('˙'),t=(rd.match(/[ˊˇˋ]/)||[''])[0];return {light,t,body:[...rd.replace(/[ˊˇˋ˙]/g,'')]}}
+function zyHTML(rd){if(!rd)return '';const z=zySplit(rd);
+  return `<div class="zyv" aria-label="注音 ${rd}">${z.light?'<i class="lt">˙</i>':''}${z.body.map((c,i)=>`<b>${c}${i===z.body.length-1&&z.t?`<i class="tn">${z.t}</i>`:''}</b>`).join('')}</div>`}
+function zySVG(g,rd,cx,y0,h){if(!rd)return;const z=zySplit(rd),fs=105,n=z.body.length,top=y0+h/2-n*fs*1.02/2;
+  const T=(x,y,t,f)=>{const e=el('text',{x,y,'font-size':f,'text-anchor':'middle','dominant-baseline':'central',fill:WB_BLUE,'font-family':'"LXGW WenKai TC","Kaiti TC",BiauKai,"PingFang TC","Noto Sans TC",serif'},g);e.textContent=t};
+  if(z.light)T(cx,top-fs*.35,'˙',fs);
+  z.body.forEach((c,i)=>T(cx,top+fs*1.02*(i+.5),c,fs));
+  if(z.t)T(cx+fs*.55,top+fs*1.02*(n-.5)-(n>1?fs*.15:0),z.t,fs*.8)}
 function zyPick(a,i){const c=a[i];let best=0,bl=0;
   for(const [idx,ps] of ZY_DB[c]||[])for(const p of ps){const L=[...p];
     for(let k=0;k<L.length;k++){if(L[k]!=='*')continue;let ok=true;
@@ -548,7 +562,7 @@ function freePage(msg){
 
 /* ---------- 換裝小屋: original dress-up girl ---------- */
 const SKIN='#FFE1CF',SKIN_D='#F5C3A8';
-const COLORS={pink:['粉紅','#FF8FB8'],sky:['天藍','#7CC6F2'],white:['白色','#FFFFFF'],lilac:['薰衣草紫','#B79BF5'],lemon:['檸檬黃','#FFD45C'],mint:['薄荷綠','#7FDDB5'],cherry:['櫻桃紅','#F0616D'],peach:['蜜桃橘','#FFAE70'],navy:['深藍','#4A62B8'],coco:['可可','#8A5A44'],black:['黑色','#3A3A46'],gold:['金色','#E8B83C'],rainbow:['彩虹','url(#rbw)']};
+const COLORS={pink:['粉紅','#FF8FB8'],sky:['天藍','#7CC6F2'],white:['白色','#FFFFFF'],lilac:['薰衣草紫','#B79BF5'],lemon:['檸檬黃','#FFD45C'],mint:['薄荷綠','#7FDDB5'],cherry:['櫻桃紅','#F0616D'],peach:['蜜桃橘','#FFAE70'],navy:['深藍','#4A62B8'],coco:['可可','#8A5A44'],black:['黑色','#3A3A46'],gold:['金色','#E8B83C'],rainbow:['彩虹','url(#rbw)'],galaxy:['星空','url(#gal)']};
 const HAIRC={brown:['栗子棕','#7A4A2A'],black:['黑色','#2E2A33'],blond:['金色','#F0C04E'],pinkh:['草莓粉','#FF9EC7'],purple:['葡萄紫','#A77BEA'],blue:['天空藍','#6CB8EE'],silver:['銀白','#DCDCE8'],red:['紅色','#D4554F']};
 const EYEC={brown:['咖啡','#6A4230'],blue:['藍色','#3D7FD9'],green:['綠色','#2E9E6A'],violet:['紫色','#8B5CF6'],rose:['粉紅','#E2559A'],amber:['金色','#C9962A']};
 // [id, name, cost(0 = free at start, -1 = 大魔王 reward)]
@@ -557,32 +571,36 @@ const DOLL={
   hairC:{name:'髮色',colors:HAIRC,free:['brown','black'],cost:3},
   eyes:{name:'眼睛',items:[['round','圓圓眼',0],['big','閃亮大眼',4],['lash','長睫毛',4],['smile','笑咪咪',3],['wink','眨眨眼',4],['star','星星眼',-1]]},
   eyeC:{name:'眼睛顏色',colors:EYEC,free:['brown'],cost:2},
-  top:{name:'上衣',color:'topC',items:[['tee','T恤',0],['puff','泡泡袖',4],['cami','小背心',3],['sailor','水手服',5],['sweater','毛衣',5],['lace','蕾絲上衣',6],['royal','公主上衣',-1]]},
-  skirt:{name:'裙子',color:'skirtC',items:[['aline','A字裙',0],['tutu','蓬蓬裙',5],['pleat','百褶裙',4],['dot','圓點裙',4],['long','長裙',5],['shorts','短褲',3],['gown','公主禮服裙',-1]]},
-  shoes:{name:'鞋子',color:'shoesC',items:[['mary','娃娃鞋',0],['boots','靴子',4],['sandal','涼鞋',3],['ballet','芭蕾舞鞋',4],['glass','玻璃鞋',-1]]},
-  head:{name:'頭飾',items:[['none','不戴',0],['bow','蝴蝶結',3],['band','髮箍',3],['flower','小花',3],['clip','星星髮夾',4],['cat','貓耳朵',5],['crown','皇冠',-1]]},
-  ear:{name:'耳環',items:[['none','不戴',0],['pearl','珍珠耳環',3],['heart','愛心耳環',4],['star','星星耳環',4],['drop','水滴耳環',5],['diamond','鑽石耳環',-1]]},
-  neck:{name:'項鍊',items:[['none','不戴',0],['pearl','珍珠項鍊',4],['heart','愛心項鍊',4],['ribbon','緞帶頸圈',3],['gem','寶石項鍊',6]]},
-  hand:{name:'手上拿的',items:[['none','不拿',0],['bag','小包包',4],['balloon','氣球',3],['flowers','花束',4],['bear','小熊',5],['wand','魔法棒',-1]]},
-  col:{name:'衣服顏色',colors:COLORS,free:['pink','sky','white'],cost:3,boss:['rainbow']},
+  top:{name:'上衣',color:'topC',items:[['tee','T恤',0],['puff','泡泡袖',4],['cami','小背心',3],['sailor','水手服',5],['sweater','毛衣',5],['lace','蕾絲上衣',6],['royal','公主上衣',-1],['xmas','聖誕毛衣',-1],['fairy','仙子上衣',-1],['starry','星星上衣',-1]]},
+  skirt:{name:'裙子',color:'skirtC',items:[['aline','A字裙',0],['tutu','蓬蓬裙',5],['pleat','百褶裙',4],['dot','圓點裙',4],['long','長裙',5],['shorts','短褲',3],['gown','公主禮服裙',-1],['xmas','聖誕裙',-1],['mermaid','美人魚裙',-1],['fairy','仙子紗裙',-1],['starry','星空長裙',-1]]},
+  shoes:{name:'鞋子',color:'shoesC',items:[['mary','娃娃鞋',0],['boots','靴子',4],['sandal','涼鞋',3],['ballet','芭蕾舞鞋',4],['glass','玻璃鞋',-1],['xmasb','聖誕靴',-1],['wing','小翅膀鞋',-1]]},
+  head:{name:'頭飾',items:[['none','不戴',0],['bow','蝴蝶結',3],['band','髮箍',3],['flower','小花',3],['clip','星星髮夾',4],['cat','貓耳朵',5],['crown','皇冠',-1],['tiara','鑽石后冠',-1],['santa','聖誕帽',-1],['deer','麋鹿角',-1],['wreath','花環',-1]]},
+  ear:{name:'耳環',items:[['none','不戴',0],['pearl','珍珠耳環',3],['heart','愛心耳環',4],['star','星星耳環',4],['drop','水滴耳環',5],['diamond','鑽石耳環',-1],['snow','雪花耳環',-1],['bell','鈴鐺耳環',-1]]},
+  neck:{name:'項鍊',items:[['none','不戴',0],['pearl','珍珠項鍊',4],['heart','愛心項鍊',4],['ribbon','緞帶頸圈',3],['gem','寶石項鍊',6],['crystal','水晶項鍊',-1],['starn','星星項鍊',-1]]},
+  hand:{name:'手上拿的',items:[['none','不拿',0],['bag','小包包',4],['balloon','氣球',3],['flowers','花束',4],['bear','小熊',5],['wand','魔法棒',-1],['gift','聖誕禮物',-1],['candy','拐杖糖',-1]]},
+  back:{name:'背後',items:[['none','不戴',0],['wings','仙子翅膀',-1],['cape','公主披風',-1]]},
+  col:{name:'衣服顏色',colors:COLORS,free:['pink','sky','white'],cost:3,boss:['rainbow','galaxy']},
 };
-const DOLL_SLOTS=['hair','hairC','eyes','eyeC','top','skirt','shoes','head','ear','neck','hand'];
+const DOLL_SLOTS=['hair','hairC','eyes','eyeC','top','skirt','shoes','head','ear','neck','hand','back'];
 const BOSS_ITEMS=['head:crown','skirt:gown','shoes:glass','top:royal','ear:diamond','hand:wand','hair:princess','eyes:star','col:rainbow'];
-const WEAR0={hair:'long',hairC:'brown',eyes:'round',eyeC:'brown',top:'tee',topC:'pink',skirt:'aline',skirtC:'sky',shoes:'mary',shoesC:'white',head:'none',ear:'none',neck:'none',hand:'none'};
+const BOSS_NEW=['head:santa','skirt:xmas','top:xmas','shoes:xmasb','hand:candy','ear:bell','back:wings','skirt:fairy','top:fairy','head:wreath','neck:crystal','skirt:mermaid','head:tiara','back:cape','ear:snow','top:starry','skirt:starry','col:galaxy','shoes:wing','neck:starn','hand:gift','head:deer'];
+const WEAR0={hair:'long',hairC:'brown',eyes:'round',eyeC:'brown',top:'tee',topC:'pink',skirt:'aline',skirtC:'sky',shoes:'mary',shoesC:'white',head:'none',ear:'none',neck:'none',hand:'none',back:'none'};
 function dollOwned0(){const o=[];for(const s in DOLL){const d=DOLL[s];
   if(d.items)d.items.forEach(([id,,c])=>{if(c===0)o.push(s+':'+id)});
   if(d.colors)d.free.forEach(id=>o.push(s+':'+id))}return o}
 let closet=store.get('closet',null)||{gems:0,owned:dollOwned0(),wear:{...WEAR0}};
-closet.wear={...WEAR0,...closet.wear};closet.gems=closet.gems|0;if(!Array.isArray(closet.owned))closet.owned=dollOwned0();
+closet.wear={...WEAR0,...closet.wear};closet.gems=closet.gems|0;if(!Array.isArray(closet.owned))closet.owned=dollOwned0();dollOwned0().forEach(k=>{if(!closet.owned.includes(k))closet.owned.push(k)});
 const saveCloset=()=>store.set('closet',closet);
 const owns=k=>closet.owned.includes(k);
 function addGems(n){if(n>0){closet.gems+=n;saveCloset()}}
-function itemName(k){const [s,id]=k.split(':'),d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[1]:id}return (d.colors[id]||[id])[0]+(s==='col'?'衣服':s==='hairC'?'頭髮':'眼睛')}
-function itemCost(k){const [s,id]=k.split(':'),d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[2]:99}return (d.boss||[]).includes(id)?-1:d.free.includes(id)?0:d.cost}
+function itemName(k){const [s,id]=k.split(':');if(s==='home')return (homeItem(id)||{name:id}).name;const d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[1]:id}return (d.colors[id]||[id])[0]+(s==='col'?'衣服':s==='hairC'?'頭髮':'眼睛')}
+function itemCost(k){const [s,id]=k.split(':');if(s==='home')return (homeItem(id)||{cost:99}).cost;const d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[2]:99}return (d.boss||[]).includes(id)?-1:d.free.includes(id)?0:d.cost}
 function allItems(){const o=[];for(const s in DOLL){const d=DOLL[s];if(d.items)d.items.forEach(([id])=>o.push(s+':'+id));else Object.keys(d.colors).forEach(id=>o.push(s+':'+id))}return o}
 function randomGift(){const pool=allItems().filter(k=>!owns(k)&&itemCost(k)>0);return pool.length?pool[Math.random()*pool.length|0]:null}
-const bossLeft=()=>BOSS_ITEMS.filter(k=>!owns(k)).length;
-function nextBossItem(){return BOSS_ITEMS.find(k=>!owns(k))||null}
+const HOME_BOSS=[];function homeItem(){return null}
+function bossOrder(){const a=[...BOSS_ITEMS],H=HOME_BOSS,C=BOSS_NEW;const n=Math.max(H.length,C.length);for(let i=0;i<n;i++){if(H[i])a.push('home:'+H[i]);if(C[i])a.push(C[i])}return a}
+const bossLeft=()=>bossOrder().filter(k=>!owns(k)).length;
+function nextBossItem(){return bossOrder().find(k=>!owns(k))||null}
 
 function dollSVG(w,opt={}){
   w={...WEAR0,...w};
@@ -601,7 +619,11 @@ function dollSVG(w,opt={}){
     braid:`<path d="M48 92Q48 36 100 36Q152 36 152 92Q150 122 138 122H62Q50 122 48 92Z" fill="${hc}"/>${[0,1,2,3,4].map(i=>`<ellipse cx="${46-i*1}" cy="${122+i*20}" rx="11" ry="12" fill="${hc}" ${L}/><ellipse cx="${154+i*1}" cy="${122+i*20}" rx="11" ry="12" fill="${hc}" ${L}/>`).join('')}<circle cx="42" cy="222" r="6" fill="${C(w.topC)}"/><circle cx="158" cy="222" r="6" fill="${C(w.topC)}"/>`,
     princess:`<path d="M46 92Q44 34 100 34Q156 34 154 92Q170 130 158 170Q172 200 152 226Q126 214 100 228Q74 214 48 226Q28 200 42 170Q30 130 46 92Z" fill="${hc}"/>${[[40,150],[160,150],[44,200],[156,200]].map(([x,y])=>`<path d="M${x-8} ${y}q8 -14 16 0q-8 14 -16 0" fill="none" stroke="#00000022" stroke-width="2"/>`).join('')}`,
   }[w.hair]||'';
-  s+=hairBack;
+  const back={
+    wings:`<g opacity=".85"><path d="M96 160Q40 96 22 132Q16 176 70 186Q30 206 48 232Q72 246 98 186Z" fill="#E6F4FF" stroke="#9AD0F5" stroke-width="2"/><path d="M104 160Q160 96 178 132Q184 176 130 186Q170 206 152 232Q128 246 102 186Z" fill="#E6F4FF" stroke="#9AD0F5" stroke-width="2"/></g><text x="30" y="150" font-size="10">✨</text><text x="160" y="214" font-size="10">✨</text>`,
+    cape:`<path d="M70 150Q100 140 130 150L160 290Q100 300 40 290Z" fill="#B0306A"/><path d="M40 290Q100 300 160 290" stroke="#E8B83C" stroke-width="4" fill="none"/>`,
+  }[w.back]||'';
+  s+=back+hairBack;
   // legs & shoes
   const legEnd=286;
   s+=`<path d="M89 240V${legEnd}M111 240V${legEnd}" stroke="${SKIN}" stroke-width="13" stroke-linecap="round"/>`;
@@ -611,6 +633,8 @@ function dollSVG(w,opt={}){
     sandal:`<ellipse cx="86" cy="292" rx="12" ry="5" fill="${fc}" ${L}/><ellipse cx="114" cy="292" rx="12" ry="5" fill="${fc}" ${L}/><path d="M80 286l12 0M108 286l12 0M84 280l8 6M116 280l-8 6" stroke="${fc}" stroke-width="3" stroke-linecap="round"/>`,
     ballet:`<ellipse cx="86" cy="291" rx="11" ry="7" fill="${fc}" ${L}/><ellipse cx="114" cy="291" rx="11" ry="7" fill="${fc}" ${L}/><path d="M84 286l-6-22M94 286l2-22M106 286l-2-22M116 286l6-22" stroke="${fc}" stroke-width="2.5"/>`,
     glass:`<ellipse cx="86" cy="291" rx="12" ry="7" fill="#CFF1FF" stroke="#7CC6F2" stroke-width="2" opacity=".9"/><ellipse cx="114" cy="291" rx="12" ry="7" fill="#CFF1FF" stroke="#7CC6F2" stroke-width="2" opacity=".9"/><path d="M80 288l3-3M108 288l3-3" stroke="#fff" stroke-width="2"/><text x="122" y="282" font-size="10">✨</text>`,
+    xmasb:`<path d="M81 262h16v28q0 6-6 6h-14q-6 0-4-6l4-4Z" fill="#E5484D" ${L}/><path d="M103 262h16v24l4 4q2 6-4 6h-14q-2 0-2-6Z" fill="#E5484D" ${L}/><rect x="79" y="258" width="20" height="8" rx="4" fill="#fff"/><rect x="101" y="258" width="20" height="8" rx="4" fill="#fff"/>`,
+    wing:`<ellipse cx="86" cy="291" rx="12" ry="7" fill="${fc}" ${L}/><ellipse cx="114" cy="291" rx="12" ry="7" fill="${fc}" ${L}/><path d="M74 286q-10-8-4-14q4 6 8 10Z M126 286q10-8 4-14q-4 6-8 10Z" fill="#fff" stroke="#9AD0F5" stroke-width="1.5"/>`,
   }[w.shoes]||'';
   // skirt
   const skirt={
@@ -621,8 +645,12 @@ function dollSVG(w,opt={}){
     long:`<path d="M70 198H130L152 284Q100 292 48 284Z" fill="${sc}" ${L}/><path d="M50 280Q100 290 150 280" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`,
     shorts:`<path d="M70 198H130L134 238H104L100 222L96 238H66Z" fill="${sc}" ${L}/>`,
     gown:`<path d="M70 198H130Q178 250 160 290Q100 302 40 290Q22 250 70 198Z" fill="${sc}" ${L}/><path d="M44 288Q100 300 156 288" stroke="#E8B83C" stroke-width="5" fill="none"/><path d="M60 250Q100 262 140 250" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>${[[70,236],[128,262],[96,276],[120,224]].map(([x,y])=>`<text x="${x}" y="${y}" font-size="11">✨</text>`).join('')}`,
+    xmas:`<path d="M70 198H130L148 252Q100 262 52 252Z" fill="#E5484D" ${L}/><path d="M50 250Q100 264 150 250" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M100 212l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1Z" fill="#FFD45C"/>`,
+    mermaid:`<path d="M72 198H128L120 262Q140 276 152 292Q100 296 48 292Q60 276 80 262Z" fill="${sc}" ${L}/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<path d="M${84+c*12+(r%2)*6} ${214+r*12}q6 6 12 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/>`).join('')).join('')}`,
+    fairy:`${[0,1,2,3,4,5,6].map(i=>`<path d="M${70+i*1} 200L${44+i*16} 256L${58+i*16} 244Z" fill="${sc}" opacity=".75"/>`).join('')}<path d="M70 198H130L140 240Q100 250 60 240Z" fill="${sc}" ${L}/><text x="66" y="236" font-size="10">✨</text><text x="120" y="226" font-size="10">✨</text>`,
+    starry:`<path d="M70 198H130L152 284Q100 292 48 284Z" fill="url(#gal)" ${L}/>${[[80,220],[112,236],[94,258],[128,268],[66,270],[104,212]].map(([x,y])=>`<path d="M${x} ${y-4}l1.2 2.8 3 .3-2.3 2 .7 3-2.6-1.6-2.6 1.6.7-3-2.3-2 3-.3Z" fill="#FFE88A"/>`).join('')}`,
   }[w.skirt]||'';
-  if(w.skirt==='long'||w.skirt==='gown')s+=shoes+skirt;else s+=skirt+shoes;
+  if(['long','gown','mermaid','starry'].includes(w.skirt))s+=shoes+skirt;else s+=skirt+shoes;
   // arms
   const armL=w.hand!=='none'?'M74 156L60 200':'M74 156L58 210',armR='M126 156L142 210';
   s+=`<path d="${armL}M126 156L142 210" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/>`;
@@ -636,6 +664,9 @@ function dollSVG(w,opt={}){
     sweater:`<path d="M74 156L58 210M126 156L142 210" stroke="${tc}" stroke-width="15" stroke-linecap="round"/>`+torso+`<path d="M70 198H130" stroke="#00000025" stroke-width="5"/><path d="M90 146Q100 152 110 146" stroke="#00000025" stroke-width="4" fill="none"/>`,
     lace:torso+`<path d="M73 152L61 176L72 181L80 162Z M127 152L139 176L128 181L120 162Z" fill="${tc}" ${L}/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${72+i*9.3}" cy="205" r="5" fill="#fff"/>`).join('')}<path d="M90 148Q100 156 110 148" stroke="#fff" stroke-width="3" fill="none"/>`,
     royal:torso+`<circle cx="70" cy="160" r="13" fill="${tc}" ${L}/><circle cx="130" cy="160" r="13" fill="${tc}" ${L}/><path d="M72 152Q100 142 128 152" stroke="#E8B83C" stroke-width="4" fill="none"/><path d="M69 202H131" stroke="#E8B83C" stroke-width="4"/><path d="M100 164l7 8-7 8-7-8Z" fill="#7CC6F2" stroke="#E8B83C" stroke-width="2"/>`,
+    xmas:`<path d="M74 156L58 210M126 156L142 210" stroke="#E5484D" stroke-width="15" stroke-linecap="round"/><path d="M72 152Q100 142 128 152L131 204H69Z" fill="#E5484D" ${L}/><path d="M69 200H131" stroke="#fff" stroke-width="6"/><path d="M74 176l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M100 160v10M95 165h10M96.5 161.5l7 7M103.5 161.5l-7 7" stroke="#fff" stroke-width="1.6"/>`,
+    fairy:torso+`<path d="M73 152Q56 160 60 178Q70 170 80 162Z M127 152Q144 160 140 178Q130 170 120 162Z" fill="${tc}" opacity=".7" ${L}/><path d="M86 150L100 176L114 150" stroke="#fff" stroke-width="2" fill="none"/><text x="78" y="196" font-size="9">✨</text><text x="108" y="186" font-size="9">✨</text>`,
+    starry:torso+`<path d="M73 152L61 176L72 181L80 162Z M127 152L139 176L128 181L120 162Z" fill="${tc}" ${L}/>${[[86,168],[112,178],[100,194],[80,190],[118,160]].map(([x,y])=>`<path d="M${x} ${y-5}l1.5 3.5 3.8.4-2.9 2.5.9 3.7-3.3-2-3.3 2 .9-3.7-2.9-2.5 3.8-.4Z" fill="#FFD45C"/>`).join('')}`,
   }[w.top]||'';
   s+=top;
   if(w.skirt==='shorts')s+='';
@@ -646,6 +677,8 @@ function dollSVG(w,opt={}){
     heart:`<path d="M84 145Q100 160 116 145" stroke="#E8B83C" stroke-width="1.5" fill="none"/><path d="M100 160l-5-5a3 3 0 0 1 5-4a3 3 0 0 1 5 4Z" fill="#F0616D"/>`,
     ribbon:`<path d="M92 141H108" stroke="#F0616D" stroke-width="4"/><path d="M100 143l-6 6M100 143l6 6" stroke="#F0616D" stroke-width="3"/>`,
     gem:`<path d="M84 145Q100 160 116 145" stroke="#E8B83C" stroke-width="1.5" fill="none"/><path d="M100 152l5 5-5 6-5-6Z" fill="#B79BF5" stroke="#fff" stroke-width="1"/>`,
+    crystal:`<path d="M84 145Q100 160 116 145" stroke="#C9D6E8" stroke-width="1.5" fill="none"/><path d="M100 150l6 6-6 9-6-9Z" fill="#E6F7FF" stroke="#7CC6F2" stroke-width="1.5"/>`,
+    starn:`<path d="M84 145Q100 160 116 145" stroke="#E8B83C" stroke-width="1.5" fill="none"/><path d="M100 151l2 4.5 5 .5-3.8 3.3 1.2 4.9-4.4-2.6-4.4 2.6 1.2-4.9-3.8-3.3 5-.5Z" fill="#FFD45C" stroke="#E8A800"/>`,
   }[w.neck]||'';
   s+=`<circle cx="53" cy="100" r="8" fill="${SKIN}"/><circle cx="147" cy="100" r="8" fill="${SKIN}"/>`;
   s+=`<circle cx="100" cy="92" r="49" fill="${SKIN}"/>`;
@@ -670,6 +703,8 @@ function dollSVG(w,opt={}){
     star:[52,148].map(x=>`<path d="M${x} 106l2 4.5 5 .5-3.8 3.3 1.2 4.9-4.4-2.6-4.4 2.6 1.2-4.9-3.8-3.3 5-.5Z" fill="#F5B82E"/>`).join(''),
     drop:[52,148].map(x=>`<path d="M${x} 107v4" stroke="#E8B83C" stroke-width="1.5"/><path d="M${x} 111q5 7 0 10q-5-3 0-10" fill="#7CC6F2"/>`).join(''),
     diamond:[52,148].map(x=>`<path d="M${x} 108l5 5-5 7-5-7Z" fill="#E6F7FF" stroke="#7CC6F2" stroke-width="1.5"/>`).join(''),
+    snow:[52,148].map(x=>`<path d="M${x} 106v12M${x-5} 109l10 6M${x-5} 115l10-6" stroke="#7CC6F2" stroke-width="2" stroke-linecap="round"/>`).join(''),
+    bell:[52,148].map(x=>`<path d="M${x} 106v3" stroke="#E8B83C" stroke-width="1.5"/><path d="M${x-5} 118q0-9 5-9q5 0 5 9Z" fill="#F5C842" stroke="#D49A1A"/><circle cx="${x}" cy="119" r="1.6" fill="#D49A1A"/>`).join(''),
   }[w.ear]||'';
   // bangs
   const bangs={
@@ -687,6 +722,10 @@ function dollSVG(w,opt={}){
     flower:`${[0,72,144,216,288].map(a=>`<circle cx="${138+Math.cos(a*Math.PI/180)*7}" cy="${52+Math.sin(a*Math.PI/180)*7}" r="6" fill="#FFB3D1"/>`).join('')}<circle cx="138" cy="52" r="4.5" fill="#FFD45C"/>`,
     clip:`<path d="M132 46l3 6 6.5 1-4.8 4.4 1.3 6.6-6-3.4-6 3.4 1.3-6.6-4.8-4.4 6.5-1Z" fill="#F5B82E" stroke="#fff" stroke-width="1"/>`,
     cat:`<path d="M60 56L58 24L84 42Z M140 56L142 24L116 42Z" fill="${hc}"/><path d="M63 48L62 32L76 42Z M137 48L138 32L124 42Z" fill="#FFB3D1"/>`,
+    tiara:`<path d="M70 52Q100 30 130 52L126 56Q100 40 74 56Z" fill="#E6EEF8" stroke="#A8B8D0"/><path d="M92 42l8-14 8 14Z" fill="#E6F7FF" stroke="#7CC6F2" stroke-width="1.5"/><circle cx="100" cy="38" r="3" fill="#B79BF5"/><circle cx="82" cy="47" r="2.5" fill="#7CC6F2"/><circle cx="118" cy="47" r="2.5" fill="#7CC6F2"/>`,
+    santa:`<path d="M54 64Q66 24 104 22Q138 22 150 50Q146 30 126 26Q156 34 162 70" fill="#E5484D"/><path d="M58 66Q100 44 146 66" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="160" cy="74" r="9" fill="#fff"/>`,
+    deer:`<path d="M70 52L58 22M62 34L50 30M60 28L64 16M130 52L142 22M138 34L150 30M140 28L136 16" stroke="#8A5A44" stroke-width="5" stroke-linecap="round"/><path d="M60 58q-12-4-14 6q8 4 16-2Z M140 58q12-4 14 6q-8 4-16-2Z" fill="#C08A5B"/>`,
+    wreath:`${[...Array(11)].map((_,i)=>{const a=Math.PI*(1.05+.9*i/10);return `<circle cx="${100+Math.cos(a)*50}" cy="${84+Math.sin(a)*44}" r="6" fill="${['#FF8FB8','#FFD45C','#FFFFFF','#B79BF5'][i%4]}" stroke="#7FBF6A" stroke-width="2"/>`}).join('')}`,
     crown:`<path d="M74 46L78 22L90 36L100 16L110 36L122 22L126 46Z" fill="#F5C842" stroke="#D49A1A" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="36" r="4" fill="#F0616D"/><circle cx="84" cy="40" r="3" fill="#7CC6F2"/><circle cx="116" cy="40" r="3" fill="#7CC6F2"/>`,
   }[w.head]||'';
   s+=head;
@@ -695,11 +734,13 @@ function dollSVG(w,opt={}){
     balloon:`<path d="M60 200Q50 160 46 120" stroke="#888" stroke-width="1.2" fill="none"/><ellipse cx="44" cy="106" rx="16" ry="19" fill="#FF6B8A"/><ellipse cx="38" cy="98" rx="4" ry="6" fill="#fff" opacity=".5"/>`,
     flowers:`<path d="M60 202L52 178M60 202L60 176M60 202L68 180" stroke="#3FA36B" stroke-width="2.5"/>${[[52,176,'#FF8FB8'],[60,172,'#FFD45C'],[68,178,'#B79BF5']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join('')}<path d="M54 198l12 0-4 10h-4Z" fill="#fff" stroke="#00000033"/>`,
     bear:`<circle cx="56" cy="196" r="12" fill="#C08A5B"/><circle cx="48" cy="185" r="5" fill="#C08A5B"/><circle cx="64" cy="185" r="5" fill="#C08A5B"/><circle cx="52" cy="194" r="1.6"/><circle cx="60" cy="194" r="1.6"/><ellipse cx="56" cy="199" rx="3.5" ry="2.5" fill="#F2D2B0"/>`,
+    gift:`<rect x="42" y="190" width="28" height="24" rx="3" fill="#E5484D" stroke="#00000033"/><path d="M56 190v24M42 200h28" stroke="#FFD45C" stroke-width="4"/><path d="M56 190q-10-12-12-2q4 4 12 2q10-12 12-2q-4 4-12 2" fill="#FFD45C"/>`,
+    candy:`<path d="M60 206L60 158Q60 146 50 146Q40 146 40 156" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M60 206L60 158Q60 146 50 146Q40 146 40 156" stroke="#E5484D" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="5 5"/>`,
     wand:`<path d="M60 202L50 160" stroke="#E8B83C" stroke-width="3" stroke-linecap="round"/><path d="M49 140l4 8 9 1-6.5 6 1.8 9-8.3-4.5-8.3 4.5 1.8-9-6.5-6 9-1Z" fill="#FFD45C" stroke="#F5A800"/><text x="60" y="140" font-size="10">✨</text>`,
   }[w.hand]||'';
   s+=hand;
   const vb=opt.vb||(opt.head?'26 6 148 148':'14 4 172 300');
-  return `<svg viewBox="${vb}" class="${opt.cls||'doll'}" role="img" aria-label="${opt.label||'我的娃娃'}"><defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB8"/><stop offset=".25" stop-color="#FFD45C"/><stop offset=".5" stop-color="#7FDDB5"/><stop offset=".75" stop-color="#7CC6F2"/><stop offset="1" stop-color="#B79BF5"/></linearGradient></defs>${s}</svg>`;
+  return `<svg viewBox="${vb}" class="${opt.cls||'doll'}" role="img" aria-label="${opt.label||'我的娃娃'}"><defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB8"/><stop offset=".25" stop-color="#FFD45C"/><stop offset=".5" stop-color="#7FDDB5"/><stop offset=".75" stop-color="#7CC6F2"/><stop offset="1" stop-color="#B79BF5"/></linearGradient><linearGradient id="gal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2F8C"/><stop offset=".6" stop-color="#7C5CF0"/><stop offset="1" stop-color="#E06BA8"/></linearGradient></defs>${s}</svg>`;
 }
 
 /* ---------- 課本闖關 ---------- */
@@ -1188,6 +1229,7 @@ function wbPageSVG(st,curKey){
         else if(st.written&&st.written[key]){const raw=DATA[cell.ch]||st.cache[cell.ch];if(raw)makeStrokes(raw,0,99).forEach(x=>el('path',{d:x.d,fill:'#4B5160'},g))}
         else if(st.ink[key])st.ink[key].forEach(pts=>el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#4B5160','stroke-width':26,'stroke-linecap':'round','stroke-linejoin':'round'},g));
       }
+      if(cell)zySVG(s,zyRead(cell.ch,cell.word),x0+CW+ZW/2-20,y0,CW);
       el('rect',{x:x0+CW,y:y0,width:ZW,height:CW,fill:'none',stroke:WB_BLUE,'stroke-width':3,'vector-effect':'non-scaling-stroke'},s);
       el('rect',{x:x0,y:y0,width:CW,height:CW,fill:'none',stroke:WB_BLUE,'stroke-width':3,'vector-effect':'non-scaling-stroke'},s);
     }
@@ -1335,7 +1377,7 @@ async function wbAuto(st){
     strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}${st.pos}c${i}`},defs);el('path',{d:x.d},cp)});
     const ga=el('g',{},big);
     speak(cell.word.length>1?`${cell.ch}，${cell.word}的${cell.ch}`:cell.ch);
-    setSay(`一起寫「${cell.ch}」`);
+    setSay(`一起寫「${cell.ch}」`);big.closest('.wbcell').querySelector('.zy').innerHTML=zyHTML(zyRead(cell.ch,cell.word));
     await sleep(700);
     for(let i=0;i<strokes.length;i++){
       await waitIfPaused(my);if(my!==run)return false;
@@ -1575,7 +1617,7 @@ function race(cfg){
   async function foxLoop(){
     while(alive&&fox.pos<N){
       const [ci,ri]=order[fox.pos],cell=cols[ci][ri],key=ci+'-'+ri,strokes=strokesOf(cell.ch);
-      $('fch').textContent='「'+cell.ch+'」';
+      $('fch').textContent='「'+cell.ch+'」';fbig.closest('.wbcell').querySelector('.zy').innerHTML=zyHTML(zyRead(cell.ch,cell.word));
       fbig.innerHTML='';const defs=el('defs',{},fbig),ga=el('g',{},fbig);
       drawPages();
       const pc=fpg.querySelector(`svg[data-k="${key}"]`);const pd=pc?el('defs',{},pc):null;
@@ -1630,6 +1672,7 @@ function race(cfg){
     kAnim.innerHTML='';kHint.innerHTML='';kInk.innerHTML='';kDefs.innerHTML='';kGuide.innerHTML='';kDone.innerHTML='';
     if(TR)strokes.forEach(x=>el('path',{d:x.d,fill:'var(--guide)'},kGuide));
     strokes.forEach((x,i)=>{const cp=el('clipPath',{id:`${uid}k${i}`},kDefs);el('path',{d:x.d},cp)});
+    kbig.closest('.wbcell').querySelector('.zy').innerHTML=zyHTML(zyRead(cell.ch,cell.word));
     $('kch').textContent='「'+cell.ch+'」';$('kwd').textContent=cell.word.length>1?`（${cell.word}）`:'';
     $('kpos').textContent=`第 ${kid.pos+1} / ${N} 格`;setCount();drawPages();
     if(TR&&started)cue()
