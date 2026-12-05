@@ -759,7 +759,7 @@ function lessonWords(l){
   if(l.words&&hanOnly(l.words).length)return l.words;
   const cs=hanOnly(l.chars),rows=[];for(let i=0;i<cs.length;i+=2)rows.push(cs.slice(i,i+2).join(' '));return rows.join('\n');
 }
-const STAGES=[{k:'trace',ico:'🌱',name:'描寫比賽',sub:'照著灰色的字描，和小狐狸賽跑'},{k:'self',ico:'🚀',name:'自己寫比賽',sub:'格子裡沒有字，自己寫，和小狐狸賽跑'},{k:'paper',ico:'📒',name:'陪我寫作業',sub:'在紙本作業簿寫，小雞老師陪你一起寫'}];
+const STAGES=[{k:'trace',ico:'🌱',name:'描寫比賽',sub:'照著灰色的字描，和小狐狸賽跑'},{k:'self',ico:'🚀',name:'自己寫比賽',sub:'格子裡沒有字，自己寫，和小狐狸賽跑・寶石 ×2'},{k:'paper',ico:'📒',name:'陪我寫作業',sub:'在紙本作業簿寫，小雞老師陪你一起寫'}];
 const lessonStars=l=>lp[l.id]||[0,0,0];
 const lessonDone=l=>lessonStars(l).every(x=>x>0);
 const levelDone=lessonDone;
@@ -789,10 +789,11 @@ function recordStage(ref,stars){
     r.gems+=stars;a[ref.s]=Math.max(old,stars);lp[l.id]=a;store.set('lp',lp);
     if(!was&&lessonDone(l)){r.lessonNow=true;r.gems+=3;const g=randomGift();if(g){closet.owned.push(g);r.gift=g}}
   }
+  if(ref.boss!=null||ref.s===1){r.gems*=2;r.x2=true}
   r.streakBonus=bumpStreak();r.gems+=r.streakBonus;
   addGems(r.gems);saveCloset();return r;
 }
-function rewardLine(r){return `<p class="gemline">💎 +${r.gems} 顆寶石${r.streakBonus?`<br><small>🔥 今天第一次練習，多送 ${r.streakBonus} 顆（連續 ${streak.n} 天）</small>`:''}</p>`}
+function rewardLine(r){return `<p class="gemline">💎 +${r.gems} 顆寶石${r.x2?`<br><small style="color:#7C5CF0;font-weight:700">🚀 自己寫 寶石 ×2！</small>`:''}${r.streakBonus?`<br><small>🔥 今天第一次練習，多送 ${r.streakBonus} 顆（連續 ${streak.n} 天）</small>`:''}</p>`}
 function wearWith(k){const [s,id]=k.split(':'),w={...closet.wear};
   if(s==='col'){w.topC=id;w.skirtC=id}else if(s==='hairC')w.hairC=id;else if(s==='eyeC')w.eyeC=id;else w[s]=id;return w}
 function giftOverlay(item,title,after){
@@ -1620,16 +1621,16 @@ let rprog=store.get('rprog',{}); // lessonId -> {trace:stars, self:stars}
 const rStars=(k,m)=>((rprog[levels[k].id]||{})[m])||0;
 const rOpen=(k,m)=>k===0||rStars(k-1,m)>0;
 function raceRecord(k,m,stars){
-  const id=levels[k].id,o=rprog[id]||{},old=o[m]||0;let g=old?0:1;g+=stars;
+  const id=levels[k].id,o=rprog[id]||{},old=o[m]||0,mul=m==='self'?2:1;let g=old?0:1;g+=stars;g*=mul;
   o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
-  const sb=bumpStreak();g+=sb;addGems(g);return {gems:g,streakBonus:sb};
+  const sb=bumpStreak();g+=sb;addGems(g);return {gems:g,streakBonus:sb,x2:mul>1};
 }
 const rbStars=(k,m)=>((rprog['B'+levels[k].id]||{})[m])||0;
 function raceBossRecord(k,m,stars){
   const id='B'+levels[k].id,o=rprog[id]||{},old=o[m]||0,firstAny=!Object.values(o).some(x=>x>0);
-  let g=old?0:3;g+=stars;o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
+  const mul=m==='self'?2:1;let g=old?0:3;g+=stars;g*=mul;o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
   let item=nextBossItem();if(item)closet.owned.push(item);
-  const sb=bumpStreak();g+=sb;addGems(g);saveCloset();return {gems:g,streakBonus:sb,bossItem:item};
+  const sb=bumpStreak();g+=sb;addGems(g);saveCloset();return {gems:g,streakBonus:sb,bossItem:item,x2:mul>1};
 }
 async function raceBossStart(k,m){
   const er=document.getElementById('rer');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
@@ -1648,7 +1649,7 @@ function raceMap(){
   let m=store.get('raceMode','trace');
   show(`${topbar('比賽寫作業',true)}
   <div class="bookname">🏁 ${h(book)}</div>
-  <div class="reps" style="grid-template-columns:1fr 1fr">${[['trace','🌱 初階：描寫'],['self','🚀 進階：自己寫']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===m}">${t}</button>`).join('')}</div>
+  <div class="reps" style="grid-template-columns:1fr 1fr">${[['trace','🌱 初階：描寫'],['self','🚀 進階：自己寫（💎×2）']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===m}">${t}</button>`).join('')}</div>
   <div class="mapbar"><button class="tool" id="cl">👗 換裝小屋 💎${closet.gems}</button><button class="tool" id="own">✏️ 自己打作業內容</button></div>
   <div class="err" id="rer"></div>
   <div class="mapwrap" id="mw"></div>
@@ -1702,7 +1703,7 @@ function raceSetup(){
     <div class="field"><label for="wbt">作業簿內容（一行＝一直行）</label>
       <textarea id="wbt" style="min-height:150px">${h(text)}</textarea>
       <span class="note">跟「陪我寫作業」一樣：從右邊第一行開始，一行打一行的詞語，同一行兩個詞語用空格分開。</span></div>
-    <div class="field"><label>比賽關卡</label><div class="reps">${[['trace','🌱 初階：描寫'],['self','🚀 進階：自己寫']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===rm}">${t}</button>`).join('')}</div>
+    <div class="field"><label>比賽關卡</label><div class="reps">${[['trace','🌱 初階：描寫'],['self','🚀 進階：自己寫（💎×2）']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===rm}">${t}</button>`).join('')}</div>
       <span class="note" id="rmn"></span></div>
     <div class="field"><label>每個詞語寫幾次</label><div class="reps">${[1,2,3].map(n=>`<button data-r="${n}" aria-pressed="${n===reps}">${n} 次</button>`).join('')}</div></div>
     <div class="field"><label>小狐狸跑多快</label><div class="reps">${FOX_LV.map(([k,t])=>`<button data-l="${k}" aria-pressed="${k===lv}">${t}</button>`).join('')}</div></div>
@@ -1880,7 +1881,7 @@ function race(cfg){
     const avg=kid.quality.reduce((a,b)=>a+b,0)/Math.max(1,kid.quality.length);
     const neat=avg<24?'超整齊 ✨':avg<34?'很整齊':'還可以更整齊';
     let stars=(win?1:0)+(kid.mistakes<=Math.max(1,Math.round(N/4))?1:0)+(avg<30?1:0);
-    let rw=null;if(RB!=null){stars=Math.max(1,stars);rw=raceBossRecord(RB,cfg.mode,stars)}else if(RL!=null){stars=Math.max(1,stars);rw=raceRecord(RL,cfg.mode,stars)}else if(LS){stars=Math.max(1,stars);rw=recordStage(LS,stars)}else{rw={gems:stars+bumpStreak()};rw.streakBonus=rw.gems-stars;addGems(rw.gems)}
+    let rw=null;if(RB!=null){stars=Math.max(1,stars);rw=raceBossRecord(RB,cfg.mode,stars)}else if(RL!=null){stars=Math.max(1,stars);rw=raceRecord(RL,cfg.mode,stars)}else if(LS){stars=Math.max(1,stars);rw=recordStage(LS,stars)}else{const mul=cfg.mode==='self'?2:1;rw={gems:stars*mul+bumpStreak(),x2:mul>1};rw.streakBonus=rw.gems-stars*mul;addGems(rw.gems)}
     sfx.win();confetti();if(win)setTimeout(confetti,700);
     speak(win?`${profile.name}贏了！又快又好！`:`寫完了！小狐狸先到，下次再加油！`);
     const ov=document.createElement('div');ov.className='over';

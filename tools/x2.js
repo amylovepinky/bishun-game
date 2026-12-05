@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/test.html');
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('bishun:levels',JSON.stringify([{id:'a',title:'大',chars:'大'}]));localStorage.setItem('bishun:streak',JSON.stringify({d:new Date().toDateString(),n:1}))});
+await p.reload();await p.waitForTimeout(600);
+const r=await p.evaluate(()=>{streak.d=new Date().toDateString?streak.d:streak.d;const o=[];
+ o.push(['race trace 3 first',raceRecord(0,'trace',3)]);o.push(['race self 3 first',raceRecord(0,'self',3)]);o.push(['race trace 1',raceRecord(0,'trace',1)]);o.push(['race self 1',raceRecord(0,'self',1)]);
+ o.push(['stage trace 2 first',recordStage({k:0,s:0},2)]);o.push(['stage self 2 first',recordStage({k:0,s:1},2)]);o.push(['rboss self 3',raceBossRecord(0,'self',3)]);
+ return o.map(([n,x])=>n+': '+x.gems+' (streak '+x.streakBonus+') x2='+!!x.x2)});
+console.log(errs,r.join('\n'));await b.close()})();
