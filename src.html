@@ -240,6 +240,12 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .lchars span{font-family:var(--font-kai);font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--desk)}
 .world.stage.locked{opacity:.7}
 .world .stars{color:var(--sun);letter-spacing:2px}.world .stars i{font-style:normal;color:#D7DCE6}
+.homewrap{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.homestage{border-radius:20px;overflow:hidden;box-shadow:0 4px 0 var(--line);background:#fff}
+.homescene{display:block;width:100%;height:auto}
+.hpv{width:100%;height:100%;display:block}
+.twk{animation:twk 1.2s ease-in-out infinite alternate}@keyframes twk{from{opacity:.35}to{opacity:1}}
+@media (min-width:760px){.app.wide .homewrap{display:grid;grid-template-columns:minmax(380px,1.3fr) 1fr;align-items:start}.app.wide .homestage{position:sticky;top:12px}}
 .nextstep{background:#F6F0FF;border-radius:14px;padding:10px 12px;text-align:left;line-height:1.9;color:var(--ink)!important;font-size:16px}
 .gemline{font-weight:700;color:#C2489B!important;font-size:19px}.gemline small{font-weight:400;color:var(--ink-soft);font-size:15px}
 .giftbox{font-size:96px;line-height:1;cursor:pointer;animation:wiggle 1s ease-in-out infinite}
@@ -470,6 +476,7 @@ function home(){
     <p>看筆順、描一描、自己寫，一筆一筆把字寫漂亮。</p></div></div>
   <button class="world" data-go="levels" style="--c:#E06BA8;--cbg:${tint('#E06BA8',.13)}"><div class="ico">📚</div><div><h2>課本闖關</h2><p>${h(book)}・${levels.length} 課，已過 ${levels.filter(lessonDone).length} 課${streakNow()?`・🔥 連續 ${streakNow()} 天`:''}</p></div><div class="go">›</div></button>
   <button class="world" data-go="closet" style="--c:#C2489B;--cbg:${tint('#FF8FB8',.18)}"><div class="ico dollico">${dollSVG(closet.wear,{head:1})}</div><div><h2>換裝小屋</h2><p>💎 ${closet.gems} 顆寶石・幫娃娃換漂亮衣服</p></div><div class="go">›</div></button>
+  <button class="world" data-go="house" style="--c:#2E9E6A;--cbg:${tint('#7FDDB5',.25)}"><div class="ico">🏠</div><div><h2>小公主的家</h2><p>布置臥室和聖誕院子🎄，衣櫃放所有衣服</p></div><div class="go">›</div></button>
   <button class="world" data-go="race" style="--c:#E8742A;--cbg:${tint('#E8742A',.13)}"><div class="ico">🏁</div><div><h2>比賽寫作業</h2><p>小兔子和小狐狸賽跑，看誰又快又好寫完</p></div><div class="go">›</div></button>
   <button class="world" data-go="hw" style="--c:#2B8CE6;--cbg:${tint('#2B8CE6',.13)}"><div class="ico">📒</div><div><h2>陪我寫作業</h2><p>你寫紙本作業簿，小雞老師在旁邊陪你一起寫</p></div><div class="go">›</div></button>
   <button class="world" data-go="basic" style="--c:#FF8A2A;--cbg:${tint('#FF8A2A',.13)}"><div class="ico">丿</div><div><h2>基本筆畫</h2><p>橫、豎、撇、捺、點… 共 ${BASIC.length} 種</p></div><div class="go">›</div></button>
@@ -478,7 +485,7 @@ function home(){
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
   <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！</p>`);
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
   document.getElementById('nameBtn').onclick=nameEdit;bindJudge();
 }
 function nameEdit(){
@@ -597,7 +604,6 @@ function itemName(k){const [s,id]=k.split(':');if(s==='home')return (homeItem(id
 function itemCost(k){const [s,id]=k.split(':');if(s==='home')return (homeItem(id)||{cost:99}).cost;const d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[2]:99}return (d.boss||[]).includes(id)?-1:d.free.includes(id)?0:d.cost}
 function allItems(){const o=[];for(const s in DOLL){const d=DOLL[s];if(d.items)d.items.forEach(([id])=>o.push(s+':'+id));else Object.keys(d.colors).forEach(id=>o.push(s+':'+id))}return o}
 function randomGift(){const pool=allItems().filter(k=>!owns(k)&&itemCost(k)>0);return pool.length?pool[Math.random()*pool.length|0]:null}
-const HOME_BOSS=[];function homeItem(){return null}
 function bossOrder(){const a=[...BOSS_ITEMS],H=HOME_BOSS,C=BOSS_NEW;const n=Math.max(H.length,C.length);for(let i=0;i<n;i++){if(H[i])a.push('home:'+H[i]);if(C[i])a.push(C[i])}return a}
 const bossLeft=()=>bossOrder().filter(k=>!owns(k)).length;
 function nextBossItem(){return bossOrder().find(k=>!owns(k))||null}
@@ -791,11 +797,12 @@ function giftOverlay(item,title,after){
   ov.innerHTML=`<div class="box" role="dialog" aria-label="禮物"><button class="giftbox" id="gb" aria-label="打開禮物">🎁</button><h3>${title}</h3><p>點禮物打開看看！</p></div>`;
   document.body.appendChild(ov);
   const open=()=>{sfx.great();confetti();
-    ov.querySelector('.box').innerHTML=item?`<div class="giftdoll">${dollSVG(wearWith(item))}</div><h3>得到「${h(itemName(item))}」！</h3><p>已經放進換裝小屋了</p>
-      <div class="row"><button class="btn green" data-a="wear">馬上換上 👗</button><button class="btn alt" data-a="go">${after===raceMap?'回關卡地圖':'繼續闖關'}</button></div>${/魔王/.test(title)?`<p class="nextstep">想要更多寶物？回地圖再點一次大魔王🐲${bossLeft()?`，還有 ${bossLeft()} 件寶物等你拿！`:'！'}</p>`:''}`
+    const isH=item&&item.startsWith('home:');
+    ov.querySelector('.box').innerHTML=item?`<div class="giftdoll">${isH?homePreview(item.slice(5)):dollSVG(wearWith(item))}</div><h3>得到「${h(itemName(item))}」！</h3><p>${isH?'已經放進小公主的家了🏠':'已經放進換裝小屋了'}</p>
+      <div class="row">${isH?`<button class="btn green" data-a="house">去小公主的家 🏠</button>`:`<button class="btn green" data-a="wear">馬上換上 👗</button>`}<button class="btn alt" data-a="go">${after===raceMap?'回關卡地圖':'繼續闖關'}</button></div>${/魔王/.test(title)?`<p class="nextstep">想要更多寶物？回地圖再點一次大魔王🐲${bossLeft()?`，還有 ${bossLeft()} 件寶物等你拿！`:'！'}</p>`:''}`
       :`<div style="font-size:72px">💎</div><h3>衣服全部收集完了！</h3><p>${h(profile.name)}好厲害！</p><div class="row"><button class="btn alt" data-a="go">繼續闖關</button></div>`;
     speak(item?`得到${itemName(item)}！`:'好厲害！');
-    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();if(b.dataset.a==='wear'){closet.wear=wearWith(item);saveCloset();closetPage(item.split(':')[0],after)}else after()})};
+    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();if(b.dataset.a==='house'){homePage(homeItem(item.slice(5)).scene,after);return}if(b.dataset.a==='wear'){closet.wear=wearWith(item);saveCloset();closetPage(item.split(':')[0],after)}else after()})};
   ov.querySelector('#gb').onclick=open;
 }
 
@@ -904,10 +911,9 @@ function bossPage(k){
 /* ---------- 換裝小屋 ---------- */
 function closetPage(tab='hair',back=home){
   const headTabs=['hair','hairC','eyes','eyeC','head','ear'];
-  const CROP={top:'34 120 132 112',neck:'52 96 96 84',skirt:'26 186 148 120',shoes:'60 252 80 52',hand:'16 90 120 140'};
   show(`${topbar('換裝小屋',true)}
   <div class="closet"><div class="dollstage" id="ds"></div>
-  <div class="cside"><div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石</div>
+  <div class="cside"><div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石 <button class="tool" id="tohouse" style="margin-left:8px">🏠 小公主的家</button></div>
   <div class="ctabs" role="tablist">${DOLL_SLOTS.map(s=>`<button role="tab" data-t="${s}" aria-selected="${s===tab}">${DOLL[s].name}</button>`).join('')}</div>
   <div class="cgrid" id="cg"></div>
   ${DOLL[tab].color?`<div class="sec">${DOLL[tab].name}的顏色</div><div class="cgrid colors" id="cc"></div>`:''}
@@ -917,6 +923,7 @@ function closetPage(tab='hair',back=home){
   bindBack(back);
   document.getElementById('ds').innerHTML=dollSVG(closet.wear,{label:'我的娃娃'});
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>closetPage(b.dataset.t,back));
+  document.getElementById('tohouse').onclick=()=>homePage('room',()=>closetPage(tab,back));
   const cer=document.getElementById('cer');
   function tile(k,w,isColor,cssColor){
     const cost=itemCost(k),own=owns(k),b=document.createElement('button');b.className='ct'+(own?'':' lock');
@@ -940,8 +947,98 @@ function closetPage(tab='hair',back=home){
   if(D.items)D.items.forEach(([id])=>{const k=tab+':'+id,b=tile(k);b.onclick=()=>tryBuy(k,()=>{closet.wear[tab]=id});cg.appendChild(b)});
   else Object.entries(D.colors).forEach(([id,[,col]])=>{const k=tab+':'+id,b=tile(k,closet.wear[tab]===id,true,col);b.onclick=()=>tryBuy(k,()=>{closet.wear[tab]=id});cg.appendChild(b)});
   if(D.color){const cc=document.getElementById('cc'),slot=D.color;
-    Object.entries(COLORS).forEach(([id,[,col]])=>{const k='col:'+id,b=tile(k,closet.wear[slot]===id,true,col.startsWith('url')?'linear-gradient(135deg,#FF8FB8,#FFD45C,#7FDDB5,#7CC6F2,#B79BF5)':col);
+    Object.entries(COLORS).forEach(([id,[,col]])=>{const k='col:'+id,b=tile(k,closet.wear[slot]===id,true,id==='galaxy'?'linear-gradient(180deg,#3B2F8C,#7C5CF0,#E06BA8)':col.startsWith('url')?'linear-gradient(135deg,#FF8FB8,#FFD45C,#7FDDB5,#7CC6F2,#B79BF5)':col);
       b.onclick=()=>tryBuy(k,()=>{closet.wear[slot]=id});cc.appendChild(b)})}
+}
+
+/* ---------- 小公主的家 ---------- */
+const EM=(x,y,s,e)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
+const miniDoll=(w,x,y,ww,hh)=>dollSVG(w).replace('<svg ',`<svg x="${x}" y="${y}" width="${ww}" height="${hh}" preserveAspectRatio="xMidYMax meet" `);
+function bunnyDoll(x,y,s){ // 原創粉紅兔兔「莓莓兔」
+  return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-13" cy="-44" rx="9" ry="22" fill="#FFB3D1" transform="rotate(-12 -13 -44)"/><ellipse cx="13" cy="-44" rx="9" ry="22" fill="#FFB3D1" transform="rotate(12 13 -44)"/><ellipse cx="-13" cy="-42" rx="4" ry="14" fill="#fff" transform="rotate(-12 -13 -42)"/><ellipse cx="13" cy="-42" rx="4" ry="14" fill="#fff" transform="rotate(12 13 -42)"/><ellipse cx="0" cy="14" rx="20" ry="18" fill="#FFB3D1"/><circle cx="0" cy="-14" r="22" fill="#FFB3D1"/><ellipse cx="0" cy="-10" rx="16" ry="14" fill="#fff"/><circle cx="-6" cy="-12" r="2.4" fill="#3A2A2A"/><circle cx="6" cy="-12" r="2.4" fill="#3A2A2A"/><ellipse cx="0" cy="-7" rx="2" ry="1.4" fill="#F07AA0"/><circle cx="-11" cy="-6" r="2.6" fill="#FF9EB5" opacity=".7"/><circle cx="11" cy="-6" r="2.6" fill="#FF9EB5" opacity=".7"/><path d="M14 -34l7-5v10Z M14 -34l-1 -9 9 4Z" fill="#E5484D"/></g>`;
+}
+const FDOLL={hair:'wave',hairC:'blond',eyes:'lash',eyeC:'blue',top:'royal',topC:'pink',skirt:'gown',skirtC:'pink',shoes:'glass',head:'tiara',ear:'diamond'};
+// [id, name, cost(-1 = 大魔王), preview viewBox, draw]
+const HOME={
+  room:{name:'臥室',ico:'🛏️',bg:()=>`<rect width="400" height="210" fill="#FFE6F0"/>${[...Array(9)].map((_,i)=>`<path d="M${i*50+25} 0V210" stroke="#FFD3E3" stroke-width="10"/>`).join('')}<rect y="205" width="400" height="95" fill="#E9C49A"/>${[0,1,2,3].map(i=>`<path d="M0 ${222+i*22}H400" stroke="#D9AE80" stroke-width="2"/>`).join('')}<rect x="300" y="28" width="70" height="66" rx="6" fill="#BFE6FF" stroke="#fff" stroke-width="6"/><path d="M335 28V94M300 61H370" stroke="#fff" stroke-width="4"/>`,
+    items:[
+      ['wardrobe','公主衣櫃',-1,'10 50 110 170',()=>`<rect x="18" y="62" width="96" height="148" rx="8" fill="#FFF5FA" stroke="#E7A6C4" stroke-width="3"/><path d="M66 66V206" stroke="#E7A6C4" stroke-width="3"/><circle cx="60" cy="140" r="4" fill="#E8B83C"/><circle cx="72" cy="140" r="4" fill="#E8B83C"/><path d="M40 62L48 48 56 58 66 42 76 58 84 48 92 62Z" fill="#F5C842" stroke="#D49A1A"/><text x="66" y="104" font-size="20" text-anchor="middle">👗</text>`],
+      ['bed','公主床',-1,'240 100 160 150',()=>`<rect x="292" y="104" width="100" height="98" rx="40" fill="#FF9EC7"/><rect x="250" y="176" width="146" height="52" rx="12" fill="#fff" stroke="#E7A6C4" stroke-width="2"/><rect x="250" y="190" width="146" height="40" rx="10" fill="#FFB3D1"/><ellipse cx="364" cy="176" rx="22" ry="11" fill="#fff" stroke="#F0C4D8"/><path d="M258 230v14M388 230v14" stroke="#C88AA8" stroke-width="6"/>`],
+      ['vanity','化妝台',6,'130 90 100 140',()=>`<ellipse cx="180" cy="122" rx="30" ry="36" fill="#DDF3FF" stroke="#E8B83C" stroke-width="5"/><rect x="136" y="160" width="88" height="16" rx="4" fill="#FFF5FA" stroke="#E7A6C4" stroke-width="2"/><rect x="142" y="176" width="76" height="34" fill="#FFE0EE" stroke="#E7A6C4" stroke-width="2"/><path d="M146 210v14M214 210v14" stroke="#C88AA8" stroke-width="5"/>`],
+      ['lipstick','口紅',-1,'140 140 30 30',()=>EM(155,154,18,'💄')],
+      ['nail','指甲油',2,'160 140 30 30',()=>EM(171,154,16,'💅')],
+      ['lotion','香香乳液',2,'176 140 30 30',()=>EM(190,154,16,'🧴')],
+      ['bowbox','髮飾盒',3,'192 140 30 30',()=>EM(208,154,16,'🎀')],
+      ['rug','愛心地毯',4,'110 240 180 50',()=>`<ellipse cx="200" cy="266" rx="86" ry="20" fill="#C7B5FF"/><ellipse cx="200" cy="266" rx="70" ry="14" fill="#E2D8FF"/><path d="M200 272l-7-7a4.5 4.5 0 0 1 7-5a4.5 4.5 0 0 1 7 5Z" fill="#FF6B9A"/>`],
+      ['plant','小盆栽',3,'110 210 30 40',()=>EM(124,228,30,'🪴')],
+      ['clock','時鐘',3,'240 30 40 40',()=>EM(260,52,28,'🕰️')],
+      ['books','故事書',3,'226 220 30 30',()=>EM(242,236,24,'📚')],
+      ['fdoll','時尚娃娃',-1,'96 226 40 70',()=>miniDoll(FDOLL,98,226,32,62)],
+      ['dhouse','娃娃的小屋',-1,'20 214 80 80',()=>`<path d="M26 252L60 222L94 252Z" fill="#FF8FB8"/><rect x="32" y="250" width="56" height="40" fill="#FFF5FA" stroke="#E7A6C4" stroke-width="2"/><rect x="52" y="266" width="16" height="24" fill="#FFB3D1"/><rect x="38" y="258" width="10" height="10" fill="#BFE6FF"/><rect x="72" y="258" width="10" height="10" fill="#BFE6FF"/>`],
+      ['dbag','娃娃的小包包',2,'84 270 24 24',()=>EM(96,282,14,'👜')],
+      ['bunny','莓莓兔娃娃',-1,'300 216 60 76',()=>bunnyDoll(330,266,.7)],
+      ['bbed','莓莓兔的小窩',5,'296 268 70 28',()=>`<path d="M300 272Q330 298 360 272Z" fill="#D9A066" stroke="#B57E45" stroke-width="2"/><path d="M302 274H358" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>`],
+    ]},
+  yard:{name:'聖誕院子',ico:'🎄',bg:()=>`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3F8F"/><stop offset="1" stop-color="#8FB6E8"/></linearGradient></defs><rect width="400" height="210" fill="url(#sky)"/><circle cx="350" cy="40" r="16" fill="#FFF4C2"/>${[[40,30],[120,60],[220,24],[300,80],[80,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join('')}<path d="M0 200Q100 186 200 200T400 196V300H0Z" fill="#F4F8FF"/><path d="M0 230Q120 220 240 236T400 230" stroke="#DCE6F5" stroke-width="3" fill="none"/>`,
+    items:[
+      ['tree','大聖誕樹',-1,'130 30 140 220',()=>`<rect x="190" y="210" width="20" height="30" fill="#8A5A44"/><path d="M200 50L250 120H226L264 170H234L276 218H124L166 170H136L174 120H150Z" fill="#2E9E6A"/><path d="M200 50L250 120H226L264 170H234L276 218H124L166 170H136L174 120H150Z" fill="none" stroke="#1F7A50" stroke-width="2"/>`],
+      ['topper','樹頂大星星',-1,'176 22 48 48',()=>`<path d="M200 26l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#FFD45C" stroke="#F5A800" stroke-width="2"/>`],
+      ['balls','聖誕彩球',-1,'140 90 120 130',()=>[[188,104,'#E5484D'],[214,132,'#FFD45C'],[180,150,'#7CC6F2'],[226,176,'#FF8FB8'],[166,190,'#E5484D'],[206,198,'#B79BF5'],[240,204,'#FFD45C'],[154,206,'#7CC6F2']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/>`).join('')],
+      ['lights','閃亮彩燈',-1,'140 80 120 140',()=>`<path d="M176 118Q200 130 230 116M156 168Q200 184 244 166M144 214Q200 228 262 212" stroke="#1F7A50" stroke-width="1.5" fill="none"/>${[[180,121],[192,125],[204,126],[216,123],[160,170],[176,176],[192,179],[208,179],[224,175],[240,169],[150,215],[168,220],[186,223],[204,224],[222,222],[240,218],[256,214]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${['#FFE14D','#FF6B9A','#7CF0FF','#9BFF8A'][i%4]}" class="twk" style="animation-delay:${(i%4)*.3}s"/>`).join('')}`],
+      ['gifts','禮物堆',-1,'140 220 130 50',()=>EM(160,242,30,'🎁')+EM(236,246,26,'🎁')+EM(200,256,22,'🎁')],
+      ['deer','麋鹿',-1,'310 180 70 70',()=>EM(340,214,48,'🦌')],
+      ['snowman','雪人',5,'40 170 70 80',()=>EM(72,212,58,'⛄')],
+      ['chair1','小椅子',4,'100 236 40 40',()=>EM(118,254,32,'🪑')],
+      ['chair2','另一張椅子',4,'270 240 40 40',()=>EM(290,258,32,'🪑')],
+      ['fence','白色小圍欄',3,'0 176 400 40',()=>`${[...Array(20)].map((_,i)=>i>5&&i<14?'':`<path d="M${8+i*20} 210V186l5-6 5 6V210Z" fill="#fff" stroke="#C9D6E8"/>`).join('')}<path d="M0 194H120M280 194H400M0 204H120M280 204H400" stroke="#fff" stroke-width="4"/>`],
+      ['sled','雪橇',5,'320 250 50 40',()=>EM(344,270,32,'🛷')],
+      ['lantern','小燈籠',3,'14 120 36 40',()=>EM(30,140,26,'🏮')],
+      ['snowflake','雪花',2,'0 0 400 200',()=>[[60,70],[160,40],[260,110],[330,150],[100,150],[30,180]].map(([x,y])=>EM(x,y,16,'❄️')).join('')],
+    ]},
+};
+const HOME_BOSS=['wardrobe','tree','lipstick','topper','fdoll','balls','bed','bunny','lights','dhouse','gifts','deer'];
+function homeItem(id){for(const sc in HOME){const it=HOME[sc].items.find(x=>x[0]===id);if(it)return {scene:sc,id,name:it[1],cost:it[2],box:it[3],draw:it[4]}}return null}
+const homeHidden=()=>closet.hide||(closet.hide=[]);
+function homeSceneSVG(sc){const S=HOME[sc],on=id=>owns('home:'+id)&&!homeHidden().includes(id),MK=['lipstick','nail','lotion','bowbox'];
+  const me=sc==='room'?miniDoll(closet.wear,180,168,52,112):miniDoll(closet.wear,96,176,48,104);
+  return `<svg viewBox="0 0 400 300" class="homescene" role="img" aria-label="${S.name}">${S.bg()}${S.items.filter(it=>on(it[0])).map(it=>MK.includes(it[0])&&!on('vanity')?`<g transform="translate(-30 104)">${it[4]()}</g>`:it[4]()).join('')}${me}</svg>`}
+function homePreview(id){const it=homeItem(id);return `<svg viewBox="${it.box}" class="hpv">${it.draw()}</svg>`}
+function homePage(tab='room',back=home){
+  show(`${topbar('小公主的家',true)}
+  <div class="ctabs" role="tablist">${Object.entries(HOME).map(([k,S])=>`<button role="tab" data-h="${k}" aria-selected="${k===tab}">${S.ico} ${S.name}</button>`).join('')}<button role="tab" data-h="ward" aria-selected="${tab==='ward'}">👗 衣櫃</button></div>
+  <div id="hc"></div>`);
+  app.classList.add('wide');bindBack(back);
+  app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>homePage(b.dataset.h,back));
+  const hc=document.getElementById('hc');
+  if(tab==='ward')return wardrobe(hc,back);
+  hc.innerHTML=`<div class="homewrap"><div class="homestage">${homeSceneSVG(tab)}</div>
+    <div class="cside"><div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石・大魔王寶物還有 ${bossLeft()} 件</div>
+    <div class="cgrid" id="hg"></div><div class="err" id="cer"></div>
+    <p class="note">💎 的東西用寶石換；🐲 的東西要打敗大魔王才拿得到。已經有的東西，點一下可以收起來或擺出來。</p></div></div>`;
+  const hg=document.getElementById('hg'),cer=document.getElementById('cer');
+  HOME[tab].items.forEach(([id])=>{const it=homeItem(id),k='home:'+id,own=owns(k),hid=homeHidden().includes(id);
+    const b=document.createElement('button');b.className='ct'+(own?'':' lock');b.setAttribute('aria-pressed',own&&!hid);
+    b.innerHTML=`<span class="pv">${homePreview(id)}</span><span class="nm">${h(it.name)}</span>${own?`<span class="cost">${hid?'收起來了':'✓ 擺出來'}</span>`:`<span class="cost">${it.cost<0?'🐲 大魔王':'💎 '+it.cost}</span>`}`;
+    b.onclick=()=>{
+      if(own){const H=homeHidden();if(hid)H.splice(H.indexOf(id),1);else H.push(id);saveCloset();return homePage(tab,back)}
+      if(it.cost<0){sfx.bad();cer.textContent='這是大魔王的寶物，打敗大魔王🐲就能得到！';return}
+      if(closet.gems<it.cost){sfx.bad();cer.textContent=`還差 💎${it.cost-closet.gems} 顆，去寫字拿寶石吧！`;return}
+      const ov=document.createElement('div');ov.className='over';
+      ov.innerHTML=`<div class="box" role="dialog"><div class="giftdoll sm">${homePreview(id)}</div><h3>用 💎${it.cost} 換「${h(it.name)}」？</h3><div class="row"><button class="btn green" data-a="y">換！</button><button class="btn alt" data-a="n">再想想</button></div></div>`;
+      document.body.appendChild(ov);
+      ov.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{ov.remove();if(x.dataset.a==='y'){closet.gems-=it.cost;closet.owned.push(k);saveCloset();sfx.great();confetti();homePage(tab,back)}});
+    };hg.appendChild(b)});
+}
+const CROP={top:'34 120 132 112',neck:'52 96 96 84',skirt:'26 186 148 120',shoes:'60 252 80 52',hand:'16 90 120 140',back:'14 90 172 200'};
+function wardrobe(hc,back){
+  if(!owns('home:wardrobe')){hc.innerHTML=`<div class="freebox" style="align-items:center;text-align:center"><div class="giftdoll sm">${homePreview('wardrobe')}</div><h2 style="font-size:22px">還沒有衣櫃喔</h2><p class="note">打敗大魔王🐲就能拿到公主衣櫃，把所有衣服都放進去！</p></div>`;return}
+  const slots=['top','skirt','shoes','head','ear','neck','hand','back'];
+  hc.innerHTML=`<div class="homewrap"><div class="dollstage" id="wd">${dollSVG(closet.wear)}</div><div class="cside">
+    <p class="note" style="margin:0">這是${h(profile.name)}的衣櫃，拿到的衣服和飾品都在這裡。點一下就能穿上！</p>
+    ${slots.map(s=>{const got=DOLL[s].items.filter(([id,,c])=>owns(s+':'+id)&&id!=='none');return got.length?`<div class="sec">${DOLL[s].name}（${got.length}）</div><div class="cgrid">${got.map(([id,n])=>`<button class="ct" data-w="${s}:${id}" aria-pressed="${closet.wear[s]===id}"><span class="pv">${dollSVG(wearWith(s+':'+id),{head:['head','ear'].includes(s),vb:CROP[s]})}</span><span class="nm">${h(n)}</span></button>`).join('')}</div>`:''}).join('')}
+    <button class="btn alt" id="gocl">去換裝小屋換顏色、髮型 ›</button></div></div>`;
+  hc.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [s,id]=b.dataset.w.split(':');closet.wear[s]=closet.wear[s]===id&&WEAR0[s]==='none'?'none':id;saveCloset();homePage('ward',back)});
+  document.getElementById('gocl').onclick=()=>closetPage('top',()=>homePage('ward',back));
 }
 
 /* ---------- parent settings ---------- */
