@@ -763,10 +763,11 @@ const STAGES=[{k:'trace',ico:'🌱',name:'描寫比賽',sub:'照著灰色的字�
 const lessonStars=l=>lp[l.id]||[0,0,0];
 const lessonDone=l=>lessonStars(l).every(x=>x>0);
 const levelDone=lessonDone;
-const bossAfter=k=>(k+1)%4===0||(k===levels.length-1&&k>0);
+const bossAfter=k=>k>=0&&k<levels.length;
+const bossFrom=k=>Math.max(0,k-1);
 function mapNodes(){const n=[];levels.forEach((l,k)=>{n.push({t:'l',k});if(bossAfter(k))n.push({t:'b',k})});return n}
 const nodeDone=nd=>nd.t==='l'?lessonDone(levels[nd.k]):(bp[levels[nd.k].id]||0)>0;
-const nodeOpen=(nodes,i)=>!lvSettings.lock||i===0||nodeDone(nodes[i-1]);
+const nodeOpen=(nodes,i)=>!lvSettings.lock||i===0||nodeDone(nodes[i-1])||(nodes[i].t==='l'&&lessonStars(levels[nodes[i].k]).some(x=>x>0));
 const stageOpen=(l,s)=>!lvSettings.lock||s===0||lessonStars(l)[s-1]>0;
 function lessonIsOpen(k){const nodes=mapNodes();return nodeOpen(nodes,nodes.findIndex(n=>n.t==='l'&&n.k===k))}
 const dayStr=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -818,7 +819,7 @@ function levelMap(){
   <div class="bookname">📚 ${h(book)}</div>
   <div class="mapbar"><button class="tool" id="cl">👗 換裝小屋 💎${closet.gems}</button>${sn?`<span class="tool fire">🔥 連續 ${sn} 天</span>`:''}<button class="tool" id="pa">⚙️ 家長設定</button></div>
   <div class="mapwrap" id="mw"></div>
-  <p class="note">每一課有三關：描寫比賽 → 自己寫比賽 → 陪我寫作業。三關都過就能打開禮物🎁！每 4 課會遇到大魔王🐲，每打敗一次就能拿一件公主寶物。</p>`);
+  <p class="note">每一課有三關：描寫比賽 → 自己寫比賽 → 陪我寫作業。三關都過就能打開禮物🎁！每一課後面都有大魔王🐲（會考這一課和上一課的字），每打敗一次就能拿一件公主寶物。</p>`);
   bindBack(home);
   document.getElementById('cl').onclick=()=>closetPage('hair',levelMap);
   document.getElementById('pa').onclick=()=>parentGate(parentHome);
@@ -891,12 +892,12 @@ async function startStage(k,s){
   if(s<2)race({cols,cache:r.cache,mode:STAGES[s].k,gap:foxGapFor(k,s),lesson:{k,s},title:`第${k+1}課・${STAGES[s].name}`});
   else wbAuto({cols,pos:0,ink:{},written:{},stars:0,cache:r.cache,lesson:{k,s:2}});
 }
-function bossChars(k){const cs=[];for(let j=Math.floor(k/4)*4;j<=k;j++)cs.push(...hanOnly(levels[j].chars));return [...new Set(cs)]}
+function bossChars(k){const cs=[];for(let j=bossFrom(k);j<=k;j++)cs.push(...hanOnly(levels[j].chars));return [...new Set(cs)]}
 function bossPage(k){
-  const l=levels[k],s=bp[l.id]||0,from=Math.floor(k/4)*4+1,prize=nextBossItem();
+  const l=levels[k],s=bp[l.id]||0,from=bossFrom(k)+1,prize=nextBossItem();
   show(`${topbar('大魔王關',true)}
   <div class="lvhead" style="--c:#7C5CF0"><div style="font-size:84px;line-height:1;text-align:center">🐲</div>
-    <h2 style="text-align:center">第 ${from}～${k+1} 課的大魔王</h2>
+    <h2 style="text-align:center">${from===k+1?`第 ${k+1} 課`:`第 ${from}～${k+1} 課`}的大魔王</h2>
     <p class="note" style="margin:0">大魔王會從這幾課的生字裡隨便挑 8 個字，要「自己寫」，和小狐狸比賽。寫完就打敗大魔王！</p>
     ${s?`<div class="stars" style="font-size:22px;text-align:center">${starsHTML(s)}</div>`:''}
     ${prize?`<div class="prize"><div class="giftdoll sm">${dollSVG(wearWith(prize))}</div><p>這次打敗大魔王，就能得到<br><b>「${h(itemName(prize))}」</b></p></div>`:''}
@@ -1634,7 +1635,7 @@ async function raceBossStart(k,m){
   const er=document.getElementById('rer');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
   const pick=bossChars(k).sort(()=>Math.random()-.5).slice(0,8),rows=[];for(let i=0;i<pick.length;i+=2)rows.push(pick.slice(i,i+2).join(' '));
   const r=await loadText(rows.join('\n'),er);if(!r)return;
-  race({cols:wbParse(r.text,1),cache:r.cache,mode:m,gap:Math.max(3,foxGapFor(k,m==='self'?1:0)-.5),rboss:k,title:`大魔王關・第${Math.floor(k/4)*4+1}～${k+1}關`});
+  race({cols:wbParse(r.text,1),cache:r.cache,mode:m,gap:Math.max(3,foxGapFor(k,m==='self'?1:0)-.5),rboss:k,title:`大魔王關・第${bossFrom(k)===k?k+1:(bossFrom(k)+1)+'～'+(k+1)}關`});
 }
 async function raceStart(k,m){
   const l=levels[k],er=document.getElementById('rer');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
@@ -1651,7 +1652,7 @@ function raceMap(){
   <div class="mapbar"><button class="tool" id="cl">👗 換裝小屋 💎${closet.gems}</button><button class="tool" id="own">✏️ 自己打作業內容</button></div>
   <div class="err" id="rer"></div>
   <div class="mapwrap" id="mw"></div>
-  <p class="note">一關一關和小狐狸比賽，寫完就過關，才能玩下一關。每 4 關有一隻大魔王🐲，每打敗一次就能拿一件公主寶物！初階和進階各有自己的關卡進度。關卡內容由家長在「課本闖關 → 家長設定」裡設定。</p>`);
+  <p class="note">一關一關和小狐狸比賽，寫完就過關，才能玩下一關。每一關後面都有一隻大魔王🐲，每打敗一次就能拿一件公主寶物！初階和進階各有自己的關卡進度。關卡內容由家長在「課本闖關 → 家長設定」裡設定。</p>`);
   bindBack(home);
   document.getElementById('cl').onclick=()=>closetPage('hair',raceMap);
   document.getElementById('own').onclick=raceSetup;
