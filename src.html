@@ -360,7 +360,7 @@ const UNITS = [
 ];
 const LV_COLORS=['#FF8A2A','#22A86A','#2B8CE6','#E06BA8','#7C5CF0','#F5A800','#E5484D','#3E9E8F'];
 const DECO=['🌈','🌼','☁️','🍄','🌟','🎈','🌳','🍭','🦋','🌻','🪁','🍓'];
-const DEFAULT_LEVELS=[{id:'l1',title:'拍拍手',chars:'拍手左右你他也上下'},{id:'l2',title:'這是誰的',chars:'這是誰的我分好了啊多個'}];
+const DEFAULT_LEVELS=[{id:'l1',title:'拍拍手',chars:'拍手左右你他也上下',words:"拍 手\n左 右\n你 他\n也 上\n下"},{id:'l2',title:'這是誰的',chars:'這是誰的我分好了啊多個',words:"這 是\n誰 的\n我 分\n好 了\n啊 多\n個"},{id:'l3',title:'第三課',chars:'秋千和玩陪高山到大海朋友們起',words:"秋千\n和我玩\n高山\n到大海\n朋友們\n一起"},{id:'l4',title:'第四課',chars:'大個子小',words:"大個子\n小個子\n課\n兩人\n拉拉看\n兩隻青蛙\n開心"},{id:'l5',title:'比一比',chars:'比門裡外有什麼不同早晚王主又',words:"裡外\n什麼\n早晚\n不同\n王子\n主人\n又有\n比我高"},{id:'l6',title:'小路',chars:'路長白花紅走在向說朵從頭那',words:"紅白花\n花朵\n從那頭\n路旁\n長短\n向前看"}];
 const tint = (hex,a)=>hex+Math.round(a*255).toString(16).padStart(2,'0');
 
 /* ---------- storage ---------- */
@@ -375,6 +375,7 @@ let speed = +store.get('speed',1)||1;
 if(![1,0.5,0.25].includes(speed))speed=0.25;
 const SPEEDS=[[1,'正常'],[0.5,'0.5 倍'],[0.25,'0.25 倍']];
 let levels = store.get('levels',null)||DEFAULT_LEVELS.map(l=>({...l}));
+if(levels.length===2&&levels[0].id==='l1'&&levels[1].id==='l2'&&levels[0].chars==='拍手左右你他也上下'&&levels[1].chars==='這是誰的我分好了啊多個'&&!levels[0].words&&!levels[1].words){levels=DEFAULT_LEVELS.map(l=>({...l}));store.set('levels',levels);if(store.get('book',null)==null)store.set('book','康軒國語 一上')}
 let lvSettings = store.get('lvset',{lock:true,need:2,reps:1});
 const saveLevels=()=>store.set('levels',levels);
 const hanOnly=s=>[...new Set([...(s||'')].filter(c=>/\p{Script=Han}/u.test(c)))];
@@ -750,7 +751,7 @@ function dollSVG(w,opt={}){
 }
 
 /* ---------- 課本闖關 ---------- */
-let book=store.get('book','我的國語課本');
+let book=store.get('book','康軒國語 一上');
 let lp=store.get('lp',{});   // lesson id -> [描寫, 自己寫, 陪我寫] stars
 let bp=store.get('bp',{});   // boss (id of its last lesson) -> stars
 function charStars(c){return progress['c:'+c]||0}
