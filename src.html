@@ -224,6 +224,49 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 @media (min-width:760px){.raceGrid .autoR .wbpagewrap svg{max-height:calc(50vh - 92px)}}
 .raceGrid .wbcell.kidc{align-self:center}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+
+/* 課本闖關 + 換裝小屋 */
+.bookname{font-weight:700;font-size:20px;color:var(--ink)}
+.tool.fire{color:#E5484D;box-shadow:0 3px 0 #F6C9C9}
+.lvl.boss .node{width:92px;height:92px;font-size:44px;background:linear-gradient(160deg,#9B7BFF,#5B3FD0)}
+.lvl.boss.locked .node{background:#B9C3D3;font-size:26px}
+.mapdoll{width:58px;transform:translate(-50%,-100%)}
+.mapdoll svg{width:100%;display:block}
+.lchars{display:flex;flex-wrap:wrap;gap:6px}
+.lchars span{font-family:var(--font-kai);font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--desk)}
+.world.stage.locked{opacity:.7}
+.world .stars{color:var(--sun);letter-spacing:2px}.world .stars i{font-style:normal;color:#D7DCE6}
+.gemline{font-weight:700;color:#C2489B!important;font-size:19px}.gemline small{font-weight:400;color:var(--ink-soft);font-size:15px}
+.giftbox{font-size:96px;line-height:1;cursor:pointer;animation:wiggle 1s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+.giftdoll{width:150px;margin:0 auto;background:radial-gradient(circle,#FFF0F6 0%,#FFE0EE 70%);border-radius:20px}
+.giftdoll.sm{width:110px}.giftdoll svg{display:block;width:100%}
+.prize{display:flex;gap:12px;align-items:center;background:#F6F0FF;border-radius:16px;padding:10px}.prize p{margin:0}
+.dollico{overflow:hidden;padding:0}.dollico svg{width:100%;height:100%}
+.closet{display:flex;flex-direction:column;gap:12px}
+.dollstage{background:radial-gradient(circle at 50% 40%,#FFF4F9 0%,#FFD9EA 75%);border-radius:24px;padding:8px;display:flex;justify-content:center;box-shadow:0 4px 0 #F2B8D2}
+.dollstage svg{width:min(62vw,240px);height:auto}
+.cside{display:flex;flex-direction:column;gap:10px}
+.gemrow{font-size:20px;font-weight:700;color:#C2489B}
+.ctabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.ctabs button{flex:none;background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:700;box-shadow:0 2px 0 var(--line)}
+.ctabs button[aria-selected="true"]{background:#C2489B;color:#fff;box-shadow:0 2px 0 #8E2F70}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.ct{background:var(--paper);border-radius:16px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--line);border:3px solid transparent;position:relative}
+.ct[aria-pressed="true"]{border-color:#C2489B}
+.ct .pv{width:80px;height:80px;display:block;background:#FFF0F6;border-radius:12px;overflow:hidden}.ct .pv svg{width:100%;height:100%}
+.ct .sw{width:46px;height:46px;border-radius:50%;border:2px solid #0002;display:block;margin:6px 0}
+.ct .nm{font-size:15px;font-weight:700}
+.ct .cost{font-size:14px;color:#C2489B;font-weight:700}
+.ct.lock .pv,.ct.lock .sw{opacity:.55;filter:grayscale(.35)}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.lchips button{background:var(--desk);border-radius:12px;padding:8px 12px;font-weight:700}
+.lchips button[aria-pressed="true"]{background:var(--ink);color:#fff}
+@media (min-width:760px){
+  .app.wide .closet{display:grid;grid-template-columns:minmax(260px,380px) 1fr;align-items:start}
+  .app.wide .dollstage{position:sticky;top:12px}
+  .app.wide .dollstage svg{width:100%;max-height:78vh}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -294,7 +337,6 @@ const UNITS = [
  {r:'辵',f:'辶',src:['這',-4,99],name:'辵字旁',pic:'🚶',c:'#7C5CF0',mean:'和走路有關。這個部首最後才寫喔！',chars:[['這','這裡'],['送','送禮物'],['近','很近']]},
  {r:'糸',f:'糸',src:['紅',0,6],name:'糸字旁',pic:'🧶',c:'#F2552C',mean:'和線、布有關。',chars:[['紅','紅色'],['線','線條'],['細','細細的']]},
 ];
-const STICKERS=['🐶','🐱','🐰','🦊','🐼','🐨','🦁','🐯','🐸','🐧','🦄','🐙','🦋','🐢','🐬','🦖','🐳','🦉','🐹','🐝'];
 const LV_COLORS=['#FF8A2A','#22A86A','#2B8CE6','#E06BA8','#7C5CF0','#F5A800','#E5484D','#3E9E8F'];
 const DECO=['🌈','🌼','☁️','🍄','🌟','🎈','🌳','🍭','🦋','🌻','🪁','🍓'];
 const DEFAULT_LEVELS=[{id:'l1',title:'拍拍手',chars:'拍手左右你他也上下'},{id:'l2',title:'這是誰的',chars:'這是誰的我分好了啊多個'}];
@@ -312,7 +354,7 @@ let speed = +store.get('speed',1)||1;
 if(![1,0.5,0.25].includes(speed))speed=0.25;
 const SPEEDS=[[1,'正常'],[0.5,'0.5 倍'],[0.25,'0.25 倍']];
 let levels = store.get('levels',null)||DEFAULT_LEVELS.map(l=>({...l}));
-let lvSettings = store.get('lvset',{lock:true,need:2});
+let lvSettings = store.get('lvset',{lock:true,need:2,reps:1});
 const saveLevels=()=>store.set('levels',levels);
 const hanOnly=s=>[...new Set([...(s||'')].filter(c=>/\p{Script=Han}/u.test(c)))];
 const totalStars = ()=>Object.values(progress).reduce((a,b)=>a+b,0);
@@ -411,7 +453,8 @@ function home(){
   <div class="hello"><div class="mini" id="heroMini"></div>
     <div><h1><button class="namebtn" id="nameBtn">${h(profile.name)}</button>，今天來練字吧！</h1>
     <p>看筆順、描一描、自己寫，一筆一筆把字寫漂亮。</p></div></div>
-  <button class="world" data-go="levels" style="--c:#E06BA8;--cbg:${tint('#E06BA8',.13)}"><div class="ico">🗺️</div><div><h2>闖關冒險</h2><p>${levels.length} 個關卡，已過 ${levels.filter(levelDone).length} 關・收集動物貼紙</p></div><div class="go">›</div></button>
+  <button class="world" data-go="levels" style="--c:#E06BA8;--cbg:${tint('#E06BA8',.13)}"><div class="ico">📚</div><div><h2>課本闖關</h2><p>${h(book)}・${levels.length} 課，已過 ${levels.filter(lessonDone).length} 課${streakNow()?`・🔥 連續 ${streakNow()} 天`:''}</p></div><div class="go">›</div></button>
+  <button class="world" data-go="closet" style="--c:#C2489B;--cbg:${tint('#FF8FB8',.18)}"><div class="ico dollico">${dollSVG(closet.wear,{head:1})}</div><div><h2>換裝小屋</h2><p>💎 ${closet.gems} 顆寶石・幫娃娃換漂亮衣服</p></div><div class="go">›</div></button>
   <button class="world" data-go="race" style="--c:#E8742A;--cbg:${tint('#E8742A',.13)}"><div class="ico">🏁</div><div><h2>比賽寫作業</h2><p>小兔子和小狐狸賽跑，看誰又快又好寫完</p></div><div class="go">›</div></button>
   <button class="world" data-go="hw" style="--c:#2B8CE6;--cbg:${tint('#2B8CE6',.13)}"><div class="ico">📒</div><div><h2>陪我寫作業</h2><p>你寫紙本作業簿，小雞老師在旁邊陪你一起寫</p></div><div class="go">›</div></button>
   <button class="world" data-go="basic" style="--c:#FF8A2A;--cbg:${tint('#FF8A2A',.13)}"><div class="ico">丿</div><div><h2>基本筆畫</h2><p>橫、豎、撇、捺、點… 共 ${BASIC.length} 種</p></div><div class="go">›</div></button>
@@ -420,7 +463,7 @@ function home(){
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
   <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！</p>`);
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceSetup,hw:wbSetup,levels:levelMap,basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceSetup,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
   document.getElementById('nameBtn').onclick=nameEdit;bindJudge();
 }
 function nameEdit(){
@@ -502,97 +545,360 @@ function freePage(msg){
   app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(b.textContent.replace(/[\u{E01E0}-\u{E01EF}]/gu,'')));
 }
 
-/* ---------- adventure levels ---------- */
-function charStars(c){return progress['c:'+c]||0}
-function levelStats(l){const cs=hanOnly(l.chars);const need=lvSettings.need||2;
-  const passed=cs.filter(c=>charStars(c)>=need).length;const stars=cs.reduce((a,c)=>a+charStars(c),0);
-  return {cs,passed,total:cs.length,stars,max:cs.length*3}}
-function levelDone(l){const s=levelStats(l);return s.total>0&&s.passed===s.total}
-function levelOpen(k){if(!lvSettings.lock||k===0)return true;return levelDone(levels[k-1])}
-function levelItems(l,k){
-  const cs=hanOnly(l.chars);
-  const it=cs.map(ch=>({key:'c:'+ch,kind:'char',ch,from:0,to:99,label:ch,sub:'',speak:ch,title:`第${k+1}關・${l.title}・${ch}`}));
-  return it;
+/* ---------- 換裝小屋: original dress-up girl ---------- */
+const SKIN='#FFE1CF',SKIN_D='#F5C3A8';
+const COLORS={pink:['粉紅','#FF8FB8'],sky:['天藍','#7CC6F2'],white:['白色','#FFFFFF'],lilac:['薰衣草紫','#B79BF5'],lemon:['檸檬黃','#FFD45C'],mint:['薄荷綠','#7FDDB5'],cherry:['櫻桃紅','#F0616D'],peach:['蜜桃橘','#FFAE70'],navy:['深藍','#4A62B8'],coco:['可可','#8A5A44'],black:['黑色','#3A3A46'],gold:['金色','#E8B83C'],rainbow:['彩虹','url(#rbw)']};
+const HAIRC={brown:['栗子棕','#7A4A2A'],black:['黑色','#2E2A33'],blond:['金色','#F0C04E'],pinkh:['草莓粉','#FF9EC7'],purple:['葡萄紫','#A77BEA'],blue:['天空藍','#6CB8EE'],silver:['銀白','#DCDCE8'],red:['紅色','#D4554F']};
+const EYEC={brown:['咖啡','#6A4230'],blue:['藍色','#3D7FD9'],green:['綠色','#2E9E6A'],violet:['紫色','#8B5CF6'],rose:['粉紅','#E2559A'],amber:['金色','#C9962A']};
+// [id, name, cost(0 = free at start, -1 = 大魔王 reward)]
+const DOLL={
+  hair:{name:'髮型',items:[['long','長直髮',0],['twin','雙馬尾',5],['bun','包包頭',5],['bob','短短鮑伯頭',4],['wave','大波浪',6],['pony','高馬尾',5],['braid','麻花辮',6],['princess','公主捲髮',-1]]},
+  hairC:{name:'髮色',colors:HAIRC,free:['brown','black'],cost:3},
+  eyes:{name:'眼睛',items:[['round','圓圓眼',0],['big','閃亮大眼',4],['lash','長睫毛',4],['smile','笑咪咪',3],['wink','眨眨眼',4],['star','星星眼',-1]]},
+  eyeC:{name:'眼睛顏色',colors:EYEC,free:['brown'],cost:2},
+  top:{name:'上衣',color:'topC',items:[['tee','T恤',0],['puff','泡泡袖',4],['cami','小背心',3],['sailor','水手服',5],['sweater','毛衣',5],['lace','蕾絲上衣',6],['royal','公主上衣',-1]]},
+  skirt:{name:'裙子',color:'skirtC',items:[['aline','A字裙',0],['tutu','蓬蓬裙',5],['pleat','百褶裙',4],['dot','圓點裙',4],['long','長裙',5],['shorts','短褲',3],['gown','公主禮服裙',-1]]},
+  shoes:{name:'鞋子',color:'shoesC',items:[['mary','娃娃鞋',0],['boots','靴子',4],['sandal','涼鞋',3],['ballet','芭蕾舞鞋',4],['glass','玻璃鞋',-1]]},
+  head:{name:'頭飾',items:[['none','不戴',0],['bow','蝴蝶結',3],['band','髮箍',3],['flower','小花',3],['clip','星星髮夾',4],['cat','貓耳朵',5],['crown','皇冠',-1]]},
+  ear:{name:'耳環',items:[['none','不戴',0],['pearl','珍珠耳環',3],['heart','愛心耳環',4],['star','星星耳環',4],['drop','水滴耳環',5],['diamond','鑽石耳環',-1]]},
+  neck:{name:'項鍊',items:[['none','不戴',0],['pearl','珍珠項鍊',4],['heart','愛心項鍊',4],['ribbon','緞帶頸圈',3],['gem','寶石項鍊',6]]},
+  hand:{name:'手上拿的',items:[['none','不拿',0],['bag','小包包',4],['balloon','氣球',3],['flowers','花束',4],['bear','小熊',5],['wand','魔法棒',-1]]},
+  col:{name:'衣服顏色',colors:COLORS,free:['pink','sky','white'],cost:3,boss:['rainbow']},
+};
+const DOLL_SLOTS=['hair','hairC','eyes','eyeC','top','skirt','shoes','head','ear','neck','hand'];
+const BOSS_ITEMS=['head:crown','skirt:gown','shoes:glass','top:royal','ear:diamond','hand:wand','hair:princess','eyes:star','col:rainbow'];
+const WEAR0={hair:'long',hairC:'brown',eyes:'round',eyeC:'brown',top:'tee',topC:'pink',skirt:'aline',skirtC:'sky',shoes:'mary',shoesC:'white',head:'none',ear:'none',neck:'none',hand:'none'};
+function dollOwned0(){const o=[];for(const s in DOLL){const d=DOLL[s];
+  if(d.items)d.items.forEach(([id,,c])=>{if(c===0)o.push(s+':'+id)});
+  if(d.colors)d.free.forEach(id=>o.push(s+':'+id))}return o}
+let closet=store.get('closet',null)||{gems:0,owned:dollOwned0(),wear:{...WEAR0}};
+closet.wear={...WEAR0,...closet.wear};closet.gems=closet.gems|0;if(!Array.isArray(closet.owned))closet.owned=dollOwned0();
+const saveCloset=()=>store.set('closet',closet);
+const owns=k=>closet.owned.includes(k);
+function addGems(n){if(n>0){closet.gems+=n;saveCloset()}}
+function itemName(k){const [s,id]=k.split(':'),d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[1]:id}return (d.colors[id]||[id])[0]+(s==='col'?'衣服':s==='hairC'?'頭髮':'眼睛')}
+function itemCost(k){const [s,id]=k.split(':'),d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[2]:99}return (d.boss||[]).includes(id)?-1:d.free.includes(id)?0:d.cost}
+function allItems(){const o=[];for(const s in DOLL){const d=DOLL[s];if(d.items)d.items.forEach(([id])=>o.push(s+':'+id));else Object.keys(d.colors).forEach(id=>o.push(s+':'+id))}return o}
+function randomGift(){const pool=allItems().filter(k=>!owns(k)&&itemCost(k)>0);return pool.length?pool[Math.random()*pool.length|0]:null}
+function nextBossItem(){return BOSS_ITEMS.find(k=>!owns(k))||null}
+
+function dollSVG(w,opt={}){
+  w={...WEAR0,...w};
+  const C=k=>(COLORS[k]||COLORS.pink)[1];
+  const hc=(HAIRC[w.hairC]||HAIRC.brown)[1],ec=(EYEC[w.eyeC]||EYEC.brown)[1];
+  const tc=C(w.topC),sc=C(w.skirtC),fc=C(w.shoesC);
+  const L='stroke="#00000022" stroke-width="1.5"';
+  let s='';
+  const hairBack={
+    long:`<path d="M46 92Q44 34 100 34Q156 34 154 92L158 205Q100 218 42 205Z" fill="${hc}"/>`,
+    twin:`<path d="M48 92Q48 36 100 36Q152 36 152 92Q150 122 138 122H62Q50 122 48 92Z" fill="${hc}"/><path d="M54 64Q14 92 20 170Q26 214 46 186Q40 140 62 86Z" fill="${hc}"/><path d="M146 64Q186 92 180 170Q174 214 154 186Q160 140 138 86Z" fill="${hc}"/>`,
+    bun:`<circle cx="60" cy="46" r="21" fill="${hc}"/><circle cx="140" cy="46" r="21" fill="${hc}"/><path d="M48 92Q48 36 100 36Q152 36 152 92Q150 122 138 122H62Q50 122 48 92Z" fill="${hc}"/>`,
+    bob:`<path d="M44 92Q44 32 100 32Q156 32 156 92L156 134Q132 144 100 144Q68 144 44 134Z" fill="${hc}"/>`,
+    wave:`<path d="M46 92Q44 34 100 34Q156 34 154 92Q168 120 156 150Q170 182 150 208Q128 198 116 210Q100 198 84 210Q72 198 50 208Q30 182 44 150Q32 120 46 92Z" fill="${hc}"/>`,
+    pony:`<path d="M48 92Q48 36 100 36Q152 36 152 92Q150 122 138 122H62Q50 122 48 92Z" fill="${hc}"/><path d="M118 40Q176 34 172 110Q170 170 148 196Q160 120 126 62Z" fill="${hc}"/>`,
+    braid:`<path d="M48 92Q48 36 100 36Q152 36 152 92Q150 122 138 122H62Q50 122 48 92Z" fill="${hc}"/>${[0,1,2,3,4].map(i=>`<ellipse cx="${46-i*1}" cy="${122+i*20}" rx="11" ry="12" fill="${hc}" ${L}/><ellipse cx="${154+i*1}" cy="${122+i*20}" rx="11" ry="12" fill="${hc}" ${L}/>`).join('')}<circle cx="42" cy="222" r="6" fill="${C(w.topC)}"/><circle cx="158" cy="222" r="6" fill="${C(w.topC)}"/>`,
+    princess:`<path d="M46 92Q44 34 100 34Q156 34 154 92Q170 130 158 170Q172 200 152 226Q126 214 100 228Q74 214 48 226Q28 200 42 170Q30 130 46 92Z" fill="${hc}"/>${[[40,150],[160,150],[44,200],[156,200]].map(([x,y])=>`<path d="M${x-8} ${y}q8 -14 16 0q-8 14 -16 0" fill="none" stroke="#00000022" stroke-width="2"/>`).join('')}`,
+  }[w.hair]||'';
+  s+=hairBack;
+  // legs & shoes
+  const legEnd=286;
+  s+=`<path d="M89 240V${legEnd}M111 240V${legEnd}" stroke="${SKIN}" stroke-width="13" stroke-linecap="round"/>`;
+  const shoes={
+    mary:`<ellipse cx="86" cy="291" rx="12" ry="7" fill="${fc}" ${L}/><ellipse cx="114" cy="291" rx="12" ry="7" fill="${fc}" ${L}/><path d="M83 284h10M107 284h10" stroke="${fc}" stroke-width="3"/>`,
+    boots:`<path d="M81 262h16v28q0 6-6 6h-14q-6 0-4-6l4-4Z" fill="${fc}" ${L}/><path d="M103 262h16v24l4 4q2 6-4 6h-14q-2 0-2-6Z" fill="${fc}" ${L}/>`,
+    sandal:`<ellipse cx="86" cy="292" rx="12" ry="5" fill="${fc}" ${L}/><ellipse cx="114" cy="292" rx="12" ry="5" fill="${fc}" ${L}/><path d="M80 286l12 0M108 286l12 0M84 280l8 6M116 280l-8 6" stroke="${fc}" stroke-width="3" stroke-linecap="round"/>`,
+    ballet:`<ellipse cx="86" cy="291" rx="11" ry="7" fill="${fc}" ${L}/><ellipse cx="114" cy="291" rx="11" ry="7" fill="${fc}" ${L}/><path d="M84 286l-6-22M94 286l2-22M106 286l-2-22M116 286l6-22" stroke="${fc}" stroke-width="2.5"/>`,
+    glass:`<ellipse cx="86" cy="291" rx="12" ry="7" fill="#CFF1FF" stroke="#7CC6F2" stroke-width="2" opacity=".9"/><ellipse cx="114" cy="291" rx="12" ry="7" fill="#CFF1FF" stroke="#7CC6F2" stroke-width="2" opacity=".9"/><path d="M80 288l3-3M108 288l3-3" stroke="#fff" stroke-width="2"/><text x="122" y="282" font-size="10">✨</text>`,
+  }[w.shoes]||'';
+  // skirt
+  const skirt={
+    aline:`<path d="M70 198H130L148 252Q100 262 52 252Z" fill="${sc}" ${L}/>`,
+    tutu:`<path d="M70 198H130Q176 236 156 250Q100 266 44 250Q24 236 70 198Z" fill="${sc}" opacity=".55"/><path d="M72 198H128Q162 230 148 244Q100 256 52 244Q38 230 72 198Z" fill="${sc}" ${L}/>`,
+    pleat:`<path d="M70 198H130L148 252Q100 262 52 252Z" fill="${sc}" ${L}/><path d="M82 200L74 255M94 200L91 258M106 200L109 258M118 200L126 255" stroke="#00000020" stroke-width="2"/>`,
+    dot:`<path d="M70 198H130L148 252Q100 262 52 252Z" fill="${sc}" ${L}/>${[[80,215],[100,230],[120,215],[70,240],[130,240],[100,207],[90,248],[112,248]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" opacity=".9"/>`).join('')}`,
+    long:`<path d="M70 198H130L152 284Q100 292 48 284Z" fill="${sc}" ${L}/><path d="M50 280Q100 290 150 280" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`,
+    shorts:`<path d="M70 198H130L134 238H104L100 222L96 238H66Z" fill="${sc}" ${L}/>`,
+    gown:`<path d="M70 198H130Q178 250 160 290Q100 302 40 290Q22 250 70 198Z" fill="${sc}" ${L}/><path d="M44 288Q100 300 156 288" stroke="#E8B83C" stroke-width="5" fill="none"/><path d="M60 250Q100 262 140 250" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>${[[70,236],[128,262],[96,276],[120,224]].map(([x,y])=>`<text x="${x}" y="${y}" font-size="11">✨</text>`).join('')}`,
+  }[w.skirt]||'';
+  if(w.skirt==='long'||w.skirt==='gown')s+=shoes+skirt;else s+=skirt+shoes;
+  // arms
+  const armL=w.hand!=='none'?'M74 156L60 200':'M74 156L58 210',armR='M126 156L142 210';
+  s+=`<path d="${armL}M126 156L142 210" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/>`;
+  // top
+  const torso=`<path d="M72 152Q100 142 128 152L131 204H69Z" fill="${tc}" ${L}/>`;
+  const top={
+    tee:torso+`<path d="M73 152L61 176L72 181L80 162Z M127 152L139 176L128 181L120 162Z" fill="${tc}" ${L}/>`,
+    puff:torso+`<circle cx="70" cy="160" r="12" fill="${tc}" ${L}/><circle cx="130" cy="160" r="12" fill="${tc}" ${L}/><path d="M90 148Q100 158 110 148" fill="#fff" stroke="#00000022"/>`,
+    cami:`<path d="M76 160Q100 154 124 160L130 204H70Z" fill="${tc}" ${L}/><path d="M82 160L86 146M118 160L114 146" stroke="${tc}" stroke-width="3"/>`,
+    sailor:torso+`<path d="M73 152L61 176L72 181L80 162Z M127 152L139 176L128 181L120 162Z" fill="${tc}" ${L}/><path d="M78 148L100 176L122 148Q112 156 100 156Q88 156 78 148Z" fill="#fff" stroke="#4A62B8" stroke-width="2"/><path d="M94 176l6-5 6 5-6 6Z" fill="#F0616D"/>`,
+    sweater:`<path d="M74 156L58 210M126 156L142 210" stroke="${tc}" stroke-width="15" stroke-linecap="round"/>`+torso+`<path d="M70 198H130" stroke="#00000025" stroke-width="5"/><path d="M90 146Q100 152 110 146" stroke="#00000025" stroke-width="4" fill="none"/>`,
+    lace:torso+`<path d="M73 152L61 176L72 181L80 162Z M127 152L139 176L128 181L120 162Z" fill="${tc}" ${L}/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${72+i*9.3}" cy="205" r="5" fill="#fff"/>`).join('')}<path d="M90 148Q100 156 110 148" stroke="#fff" stroke-width="3" fill="none"/>`,
+    royal:torso+`<circle cx="70" cy="160" r="13" fill="${tc}" ${L}/><circle cx="130" cy="160" r="13" fill="${tc}" ${L}/><path d="M72 152Q100 142 128 152" stroke="#E8B83C" stroke-width="4" fill="none"/><path d="M69 202H131" stroke="#E8B83C" stroke-width="4"/><path d="M100 164l7 8-7 8-7-8Z" fill="#7CC6F2" stroke="#E8B83C" stroke-width="2"/>`,
+  }[w.top]||'';
+  s+=top;
+  if(w.skirt==='shorts')s+='';
+  // neck + head
+  s+=`<rect x="93" y="134" width="14" height="14" fill="${SKIN}"/>`;
+  const neck={
+    pearl:[...Array(9)].map((_,i)=>{const a=Math.PI*(.15+.7*i/8);return `<circle cx="${100-Math.cos(a)*16}" cy="${144+Math.sin(a)*10}" r="2.8" fill="#FFFDF5" stroke="#d8d0c0" stroke-width=".8"/>`}).join(''),
+    heart:`<path d="M84 145Q100 160 116 145" stroke="#E8B83C" stroke-width="1.5" fill="none"/><path d="M100 160l-5-5a3 3 0 0 1 5-4a3 3 0 0 1 5 4Z" fill="#F0616D"/>`,
+    ribbon:`<path d="M92 141H108" stroke="#F0616D" stroke-width="4"/><path d="M100 143l-6 6M100 143l6 6" stroke="#F0616D" stroke-width="3"/>`,
+    gem:`<path d="M84 145Q100 160 116 145" stroke="#E8B83C" stroke-width="1.5" fill="none"/><path d="M100 152l5 5-5 6-5-6Z" fill="#B79BF5" stroke="#fff" stroke-width="1"/>`,
+  }[w.neck]||'';
+  s+=`<circle cx="53" cy="100" r="8" fill="${SKIN}"/><circle cx="147" cy="100" r="8" fill="${SKIN}"/>`;
+  s+=`<circle cx="100" cy="92" r="49" fill="${SKIN}"/>`;
+  s+=neck;
+  // face
+  const eye=(x,kind)=>{
+    if(kind==='smile')return `<path d="M${x-8} 103Q${x} 93 ${x+8} 103" stroke="#3A2A2A" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    if(kind==='star')return `<path d="M${x} 89l3.5 7 7.5 1-5.5 5 1.5 7.5-7-4-7 4 1.5-7.5-5.5-5 7.5-1Z" fill="${ec}"/><circle cx="${x+2}" cy="97" r="1.8" fill="#fff"/>`;
+    const big=kind==='big'||kind==='lash';const rx=big?8.5:7,ry=big?10.5:9;
+    let e=`<ellipse cx="${x}" cy="101" rx="${rx}" ry="${ry}" fill="#3A2A2A"/><ellipse cx="${x}" cy="${103}" rx="${rx-2}" ry="${ry-3}" fill="${ec}"/><circle cx="${x+2.5}" cy="97" r="${big?3.2:2.6}" fill="#fff"/>`;
+    if(big)e+=`<circle cx="${x-3}" cy="106" r="1.6" fill="#fff"/>`;
+    if(kind==='lash')e+=`<path d="M${x+(x<100?-6:6)} 92l${x<100?-5:5} -4M${x+(x<100?-8:8)} 96l${x<100?-6:6} -2" stroke="#3A2A2A" stroke-width="2.2" stroke-linecap="round"/>`;
+    return e};
+  const ek=w.eyes;
+  s+=ek==='wink'?eye(81,'round')+`<path d="M111 101Q119 95 127 101" stroke="#3A2A2A" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:eye(81,ek)+eye(119,ek);
+  s+=`<ellipse cx="72" cy="116" rx="7" ry="4" fill="#FF9EB5" opacity=".55"/><ellipse cx="128" cy="116" rx="7" ry="4" fill="#FF9EB5" opacity=".55"/>`;
+  s+=`<path d="M93 119Q100 125 107 119" stroke="#D9667A" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  // earrings
+  const ear={
+    pearl:`<circle cx="52" cy="111" r="4" fill="#FFFDF5" stroke="#d8d0c0"/><circle cx="148" cy="111" r="4" fill="#FFFDF5" stroke="#d8d0c0"/>`,
+    heart:[52,148].map(x=>`<path d="M${x} 118l-5-5a3 3 0 0 1 5-4a3 3 0 0 1 5 4Z" fill="#FF5C93"/>`).join(''),
+    star:[52,148].map(x=>`<path d="M${x} 106l2 4.5 5 .5-3.8 3.3 1.2 4.9-4.4-2.6-4.4 2.6 1.2-4.9-3.8-3.3 5-.5Z" fill="#F5B82E"/>`).join(''),
+    drop:[52,148].map(x=>`<path d="M${x} 107v4" stroke="#E8B83C" stroke-width="1.5"/><path d="M${x} 111q5 7 0 10q-5-3 0-10" fill="#7CC6F2"/>`).join(''),
+    diamond:[52,148].map(x=>`<path d="M${x} 108l5 5-5 7-5-7Z" fill="#E6F7FF" stroke="#7CC6F2" stroke-width="1.5"/>`).join(''),
+  }[w.ear]||'';
+  // bangs
+  const bangs={
+    bob:`<path d="M50 92Q48 38 100 38Q152 38 150 92L148 72Q100 62 52 72Z" fill="${hc}"/>`,
+    wave:`<path d="M50 94Q50 40 100 38Q150 40 150 94Q146 70 132 60Q110 82 72 66Q58 76 50 94Z" fill="${hc}"/>`,
+    princess:`<path d="M50 94Q50 40 100 38Q150 40 150 94Q146 70 132 60Q110 82 72 66Q58 76 50 94Z" fill="${hc}"/>`,
+  }[w.hair]||`<path d="M50 90Q52 40 100 38Q148 40 150 90Q142 66 124 62Q114 76 98 66Q84 78 64 70Q55 80 50 90Z" fill="${hc}"/>`;
+  s+=bangs;
+  if(w.hair==='twin')s+=`<circle cx="54" cy="66" r="6" fill="${C(w.topC)}"/><circle cx="146" cy="66" r="6" fill="${C(w.topC)}"/>`;
+  if(w.hair==='pony')s+=`<circle cx="124" cy="44" r="6" fill="${C(w.topC)}"/>`;
+  s+=ear;
+  const head={
+    bow:`<path d="M134 48l-16-10v20Z M134 48l16-10v20Z" fill="#FF5C93" stroke="#00000022"/><circle cx="134" cy="48" r="5" fill="#E03A7A"/>`,
+    band:`<path d="M54 70Q100 20 146 70" stroke="#FF5C93" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    flower:`${[0,72,144,216,288].map(a=>`<circle cx="${138+Math.cos(a*Math.PI/180)*7}" cy="${52+Math.sin(a*Math.PI/180)*7}" r="6" fill="#FFB3D1"/>`).join('')}<circle cx="138" cy="52" r="4.5" fill="#FFD45C"/>`,
+    clip:`<path d="M132 46l3 6 6.5 1-4.8 4.4 1.3 6.6-6-3.4-6 3.4 1.3-6.6-4.8-4.4 6.5-1Z" fill="#F5B82E" stroke="#fff" stroke-width="1"/>`,
+    cat:`<path d="M60 56L58 24L84 42Z M140 56L142 24L116 42Z" fill="${hc}"/><path d="M63 48L62 32L76 42Z M137 48L138 32L124 42Z" fill="#FFB3D1"/>`,
+    crown:`<path d="M74 46L78 22L90 36L100 16L110 36L122 22L126 46Z" fill="#F5C842" stroke="#D49A1A" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="36" r="4" fill="#F0616D"/><circle cx="84" cy="40" r="3" fill="#7CC6F2"/><circle cx="116" cy="40" r="3" fill="#7CC6F2"/>`,
+  }[w.head]||'';
+  s+=head;
+  const hand={
+    bag:`<path d="M52 204q6-14 12 0" stroke="#8A5A44" stroke-width="2.5" fill="none"/><rect x="46" y="204" width="24" height="18" rx="5" fill="${C(w.shoesC)}" stroke="#00000033"/>`,
+    balloon:`<path d="M60 200Q50 160 46 120" stroke="#888" stroke-width="1.2" fill="none"/><ellipse cx="44" cy="106" rx="16" ry="19" fill="#FF6B8A"/><ellipse cx="38" cy="98" rx="4" ry="6" fill="#fff" opacity=".5"/>`,
+    flowers:`<path d="M60 202L52 178M60 202L60 176M60 202L68 180" stroke="#3FA36B" stroke-width="2.5"/>${[[52,176,'#FF8FB8'],[60,172,'#FFD45C'],[68,178,'#B79BF5']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join('')}<path d="M54 198l12 0-4 10h-4Z" fill="#fff" stroke="#00000033"/>`,
+    bear:`<circle cx="56" cy="196" r="12" fill="#C08A5B"/><circle cx="48" cy="185" r="5" fill="#C08A5B"/><circle cx="64" cy="185" r="5" fill="#C08A5B"/><circle cx="52" cy="194" r="1.6"/><circle cx="60" cy="194" r="1.6"/><ellipse cx="56" cy="199" rx="3.5" ry="2.5" fill="#F2D2B0"/>`,
+    wand:`<path d="M60 202L50 160" stroke="#E8B83C" stroke-width="3" stroke-linecap="round"/><path d="M49 140l4 8 9 1-6.5 6 1.8 9-8.3-4.5-8.3 4.5 1.8-9-6.5-6 9-1Z" fill="#FFD45C" stroke="#F5A800"/><text x="60" y="140" font-size="10">✨</text>`,
+  }[w.hand]||'';
+  s+=hand;
+  const vb=opt.vb||(opt.head?'26 6 148 148':'14 4 172 300');
+  return `<svg viewBox="${vb}" class="${opt.cls||'doll'}" role="img" aria-label="${opt.label||'我的娃娃'}"><defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB8"/><stop offset=".25" stop-color="#FFD45C"/><stop offset=".5" stop-color="#7FDDB5"/><stop offset=".75" stop-color="#7CC6F2"/><stop offset="1" stop-color="#B79BF5"/></linearGradient></defs>${s}</svg>`;
 }
+
+/* ---------- 課本闖關 ---------- */
+let book=store.get('book','我的國語課本');
+let lp=store.get('lp',{});   // lesson id -> [描寫, 自己寫, 陪我寫] stars
+let bp=store.get('bp',{});   // boss (id of its last lesson) -> stars
+function charStars(c){return progress['c:'+c]||0}
+function lessonWords(l){
+  if(l.words&&hanOnly(l.words).length)return l.words;
+  const cs=hanOnly(l.chars),rows=[];for(let i=0;i<cs.length;i+=2)rows.push(cs.slice(i,i+2).join(' '));return rows.join('\n');
+}
+const STAGES=[{k:'trace',ico:'🌱',name:'描寫比賽',sub:'照著灰色的字描，和小狐狸賽跑'},{k:'self',ico:'🚀',name:'自己寫比賽',sub:'格子裡沒有字，自己寫，和小狐狸賽跑'},{k:'paper',ico:'📒',name:'陪我寫作業',sub:'在紙本作業簿寫，小雞老師陪你一起寫'}];
+const lessonStars=l=>lp[l.id]||[0,0,0];
+const lessonDone=l=>lessonStars(l).every(x=>x>0);
+const levelDone=lessonDone;
+function mapNodes(){const n=[];levels.forEach((l,k)=>{n.push({t:'l',k});if((k+1)%4===0)n.push({t:'b',k})});return n}
+const nodeDone=nd=>nd.t==='l'?lessonDone(levels[nd.k]):(bp[levels[nd.k].id]||0)>0;
+const nodeOpen=(nodes,i)=>!lvSettings.lock||i===0||nodeDone(nodes[i-1]);
+const stageOpen=(l,s)=>!lvSettings.lock||s===0||lessonStars(l)[s-1]>0;
+function lessonIsOpen(k){const nodes=mapNodes();return nodeOpen(nodes,nodes.findIndex(n=>n.t==='l'&&n.k===k))}
+const dayStr=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let streak=store.get('streak',{d:'',n:0});
+const streakNow=()=>(streak.d===dayStr()||streak.d===dayStr(-1))?streak.n:0;
+function bumpStreak(){const t=dayStr();if(streak.d===t)return 0;streak={d:t,n:streak.d===dayStr(-1)?streak.n+1:1};store.set('streak',streak);return 2}
+const foxGapFor=(k,s)=>Math.max(3,7.5-k*.3)+(s===1?2:0);
+
+function recordStage(ref,stars){
+  stars=Math.max(1,Math.min(3,stars|0));
+  const r={gems:0,stars,first:false,lessonNow:false,gift:null,bossItem:null,streakBonus:0};
+  if(ref.boss!=null){
+    const id=levels[ref.boss].id,old=bp[id]||0;
+    if(!old){r.first=true;r.gems+=3;const it=nextBossItem();if(it){closet.owned.push(it);r.bossItem=it}}
+    r.gems+=Math.max(0,stars-old);bp[id]=Math.max(old,stars);store.set('bp',bp);
+  }else{
+    const l=levels[ref.k],a=[...lessonStars(l)],was=lessonDone(l),old=a[ref.s];
+    if(!old){r.first=true;r.gems+=1}
+    r.gems+=Math.max(0,stars-old);a[ref.s]=Math.max(old,stars);lp[l.id]=a;store.set('lp',lp);
+    if(!was&&lessonDone(l)){r.lessonNow=true;r.gems+=3;const g=randomGift();if(g){closet.owned.push(g);r.gift=g}}
+  }
+  r.streakBonus=bumpStreak();r.gems+=r.streakBonus;
+  addGems(r.gems);saveCloset();return r;
+}
+function rewardLine(r){return `<p class="gemline">💎 +${r.gems} 顆寶石${r.streakBonus?`<br><small>🔥 今天第一次練習，多送 ${r.streakBonus} 顆（連續 ${streak.n} 天）</small>`:''}</p>`}
+function wearWith(k){const [s,id]=k.split(':'),w={...closet.wear};
+  if(s==='col'){w.topC=id;w.skirtC=id}else if(s==='hairC')w.hairC=id;else if(s==='eyeC')w.eyeC=id;else w[s]=id;return w}
+function giftOverlay(item,title,after){
+  const ov=document.createElement('div');ov.className='over';
+  ov.innerHTML=`<div class="box" role="dialog" aria-label="禮物"><button class="giftbox" id="gb" aria-label="打開禮物">🎁</button><h3>${title}</h3><p>點禮物打開看看！</p></div>`;
+  document.body.appendChild(ov);
+  const open=()=>{sfx.great();confetti();
+    ov.querySelector('.box').innerHTML=item?`<div class="giftdoll">${dollSVG(wearWith(item))}</div><h3>得到「${h(itemName(item))}」！</h3><p>已經放進換裝小屋了</p>
+      <div class="row"><button class="btn green" data-a="wear">馬上換上 👗</button><button class="btn alt" data-a="go">繼續闖關</button></div>`
+      :`<div style="font-size:72px">💎</div><h3>衣服全部收集完了！</h3><p>${h(profile.name)}好厲害！</p><div class="row"><button class="btn alt" data-a="go">繼續闖關</button></div>`;
+    speak(item?`得到${itemName(item)}！`:'好厲害！');
+    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();if(b.dataset.a==='wear'){closet.wear=wearWith(item);saveCloset();closetPage(item.split(':')[0],after)}else after()})};
+  ov.querySelector('#gb').onclick=open;
+}
+
 function levelMap(){
   if(!levels.length){
-    show(`${topbar('闖關冒險',true)}<div class="freebox"><h2 style="font-size:22px">還沒有關卡喔</h2><p class="note">請爸爸媽媽到「家長設定」新增關卡和要學的生字。</p><button class="btn" id="pa">家長設定</button></div>`);
+    show(`${topbar('課本闖關',true)}<div class="freebox"><h2 style="font-size:22px">還沒有課程喔</h2><p class="note">請爸爸媽媽到「家長設定」把課本的每一課和生字加進來。</p><button class="btn" id="pa">家長設定</button></div>`);
     bindBack(home);document.getElementById('pa').onclick=()=>parentGate(parentHome);return;
   }
-  const got=levels.filter(levelDone).length;
-  show(`${topbar('闖關冒險',true)}
-  <div class="mapbar"><button class="tool" id="bk">🐾 貼紙收集冊 ${got}/${levels.length}</button><button class="tool" id="pa">⚙️ 家長設定</button></div>
+  const nodes=mapNodes(),sn=streakNow();
+  show(`${topbar('課本闖關',true)}
+  <div class="bookname">📚 ${h(book)}</div>
+  <div class="mapbar"><button class="tool" id="cl">👗 換裝小屋 💎${closet.gems}</button>${sn?`<span class="tool fire">🔥 連續 ${sn} 天</span>`:''}<button class="tool" id="pa">⚙️ 家長設定</button></div>
   <div class="mapwrap" id="mw"></div>
-  <p class="note">每一關的生字都「自己寫」過，就能過關，拿到一張動物貼紙！</p>`);
+  <p class="note">每一課有三關：描寫比賽 → 自己寫比賽 → 陪我寫作業。三關都過就能打開禮物🎁！每 4 課會遇到大魔王🐲，打敗牠可以得到公主裝。</p>`);
   bindBack(home);
-  document.getElementById('bk').onclick=stickerBook;
+  document.getElementById('cl').onclick=()=>closetPage('hair',levelMap);
   document.getElementById('pa').onclick=()=>parentGate(parentHome);
   const mw=document.getElementById('mw');
-  const W=mw.clientWidth||360, step=150, H=levels.length*step+90;
+  const W=mw.clientWidth||360,step=150,H=nodes.length*step+90;
   mw.style.height=H+'px';
-  // node positions (bottom = level 1, climbing up like an adventure)
-  const pos=levels.map((_,k)=>{const x=[.26,.6,.76,.42][k%4]*W;return [x,H-70-k*step]});
+  const pos=nodes.map((_,i)=>{const x=[.26,.6,.76,.42][i%4]*W;return [x,H-70-i*step]});
   const svg=el('svg',{class:'road',viewBox:`0 0 ${W} ${H}`},mw);
   let d=`M${pos[0][0]} ${pos[0][1]}`;
-  for(let k=1;k<pos.length;k++){const [x0,y0]=pos[k-1],[x1,y1]=pos[k];d+=` C${x0} ${y0-step*.55} ${x1} ${y1+step*.55} ${x1} ${y1}`}
-  el('path',{d,fill:'none',stroke:'#fff',"stroke-width":26,"stroke-linecap":'round',opacity:.85},svg);
-  el('path',{d,fill:'none',stroke:'#F2C14E',"stroke-width":6,"stroke-dasharray":'2 16',"stroke-linecap":'round'},svg);
-  // decorations
-  levels.forEach((_,k)=>{const dd=document.createElement('div');dd.className='deco';dd.textContent=DECO[k%DECO.length];
-    const left=(k%4<2)?W*.82:W*.08;dd.style.left=left+'px';dd.style.top=(H-70-k*step-60)+'px';mw.appendChild(dd)});
+  for(let i=1;i<pos.length;i++){const [x0,y0]=pos[i-1],[x1,y1]=pos[i];d+=` C${x0} ${y0-step*.55} ${x1} ${y1+step*.55} ${x1} ${y1}`}
+  el('path',{d,fill:'none',stroke:'#fff','stroke-width':26,'stroke-linecap':'round',opacity:.85},svg);
+  el('path',{d,fill:'none',stroke:'#F2C14E','stroke-width':6,'stroke-dasharray':'2 16','stroke-linecap':'round'},svg);
+  nodes.forEach((_,i)=>{const dd=document.createElement('div');dd.className='deco';dd.textContent=DECO[i%DECO.length];
+    dd.style.left=((i%4<2)?W*.82:W*.08)+'px';dd.style.top=(H-70-i*step-60)+'px';mw.appendChild(dd)});
   let cur=-1;
-  levels.forEach((l,k)=>{
-    const open=levelOpen(k),done=levelDone(l),st=levelStats(l),c=LV_COLORS[k%LV_COLORS.length];
-    if(open&&!done&&cur<0)cur=k;
-    const b=document.createElement('button');b.className='lvl'+(open?'':' locked');b.style.setProperty('--c',c);
-    b.style.left=pos[k][0]+'px';b.style.top=pos[k][1]+'px';
-    b.setAttribute('aria-label',`第${k+1}關 ${l.title}${open?'':'（還沒解鎖）'}`);
-    b.innerHTML=`<div class="node">${open?k+1:'🔒'}${done?`<span class="badge">${STICKERS[k%STICKERS.length]}</span>`:''}</div><div class="cap">${h(l.title)}</div><div class="st">${open?`★ ${st.stars}/${st.max}`:'&nbsp;'}</div>`;
-    b.onclick=()=>{if(!open){sfx.bad();setTimeout(()=>speak('要先通過前一關喔'),50);const n=b.querySelector('.node');n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake');return}levelPage(k)};
+  nodes.forEach((nd,i)=>{
+    const open=nodeOpen(nodes,i),done=nodeDone(nd),l=levels[nd.k];
+    if(open&&!done&&cur<0)cur=i;
+    const b=document.createElement('button');b.style.left=pos[i][0]+'px';b.style.top=pos[i][1]+'px';
+    if(nd.t==='l'){
+      const st=lessonStars(l),sum=st.reduce((a,x)=>a+x,0),c=LV_COLORS[nd.k%LV_COLORS.length];
+      b.className='lvl'+(open?'':' locked');b.style.setProperty('--c',c);
+      b.setAttribute('aria-label',`第${nd.k+1}課 ${l.title}${open?'':'（還沒解鎖）'}`);
+      b.innerHTML=`<div class="node">${open?nd.k+1:'🔒'}${done?`<span class="badge">${sum===9?'🏆':'🎀'}</span>`:''}</div><div class="cap">${h(l.title)}</div><div class="st">${open?`★ ${sum}/9`:'&nbsp;'}</div>`;
+      b.onclick=()=>{if(!open)return nope(b);lessonPage(nd.k)};
+    }else{
+      const s=bp[l.id]||0;
+      b.className='lvl boss'+(open?'':' locked');b.style.setProperty('--c','#7C5CF0');
+      b.setAttribute('aria-label',`大魔王關${open?'':'（還沒解鎖）'}`);
+      b.innerHTML=`<div class="node">${open?'🐲':'🔒'}${s?'<span class="badge">👑</span>':''}</div><div class="cap">大魔王</div><div class="st">${s?`★ ${s}/3`:'&nbsp;'}</div>`;
+      b.onclick=()=>{if(!open)return nope(b);bossPage(nd.k)};
+    }
     mw.appendChild(b);
   });
-  if(cur<0)cur=levels.length-1;
-  if(cur>=0){const p=pos[cur];const bd=document.createElement('div');bd.className='buddy';bd.textContent='🐣';bd.style.left=(p[0]+52)+'px';bd.style.top=(p[1]-14)+'px';mw.appendChild(bd);
-    mw.querySelectorAll('.lvl')[cur].classList.add('cur');
-    requestAnimationFrame(()=>{const r=mw.querySelectorAll('.lvl')[cur].getBoundingClientRect();window.scrollTo(0,Math.max(0,window.scrollY+r.top-innerHeight*.45))});}
+  function nope(b){sfx.bad();setTimeout(()=>speak('要先通過前一關喔'),50);const n=b.querySelector('.node');n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}
+  if(cur<0)cur=nodes.length-1;
+  const p=pos[cur];const bd=document.createElement('div');bd.className='buddy mapdoll';bd.innerHTML=dollSVG(closet.wear);bd.style.left=(p[0]+58)+'px';bd.style.top=(p[1]+10)+'px';mw.appendChild(bd);
+  mw.querySelectorAll('.lvl')[cur].classList.add('cur');
+  requestAnimationFrame(()=>{const r=mw.querySelectorAll('.lvl')[cur].getBoundingClientRect();window.scrollTo(0,Math.max(0,window.scrollY+r.top-innerHeight*.45))});
 }
-function levelPage(k){
-  const l=levels[k],c=LV_COLORS[k%LV_COLORS.length],st=levelStats(l);
-  const items=levelItems(l,k);
-  items.onLast=()=>levelCheck(k);
-  const pct=st.total?Math.round(st.passed/st.total*100):0;
-  show(`${topbar('第 '+(k+1)+' 關',true)}
+function lessonPage(k){
+  const l=levels[k],c=LV_COLORS[k%LV_COLORS.length],st=lessonStars(l);
+  show(`${topbar('第 '+(k+1)+' 課',true)}
   <div class="lvhead" style="--c:${c}"><h2>「${h(l.title)}」</h2>
-    <div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
-    <p class="note" style="margin:0">已學會 ${st.passed} / ${st.total} 個字${levelDone(l)?`・已過關 ${STICKERS[k%STICKERS.length]}`:`・全部學會就能拿到 ${STICKERS[k%STICKERS.length]} 貼紙`}</p>
-    <button class="btn" id="goFirst">${st.passed?'繼續闖關 ›':'開始闖關 ›'}</button></div>
-  <div class="tiles" id="tl"></div>`);
+    <div class="lchars">${hanOnly(l.chars).map(x=>`<span>${h(x)}</span>`).join('')}</div>
+    <p class="note" style="margin:0">${lessonDone(l)?`已過關 🎀・★ ${st.reduce((a,x)=>a+x,0)}/9，可以再挑戰拿到更多星星`:'三關都過，就能打開禮物🎁'}</p></div>
+  <div id="stg" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div class="err" id="lerr"></div>
+  <div class="sec">先看筆順、練習生字（不算關卡）</div><div class="tiles" id="tl"></div>`);
   bindBack(levelMap);
-  const need=lvSettings.need||2;
-  const firstTodo=Math.max(0,items.findIndex(it=>charStars(it.ch)<need));
-  document.getElementById('goFirst').onclick=()=>practice(items,levelDone(l)?0:firstTodo,()=>levelPage(k),c);
-  tilesInto(document.getElementById('tl'),items,c,i=>practice(items,i,()=>levelPage(k),c));
+  const stg=document.getElementById('stg');
+  STAGES.forEach((S,s)=>{const open=stageOpen(l,s),b=document.createElement('button');
+    b.className='world stage'+(open?'':' locked');b.style.setProperty('--c',open?c:'#9AA6B8');b.style.setProperty('--cbg',tint(open?c:'#9AA6B8',.13));
+    b.innerHTML=`<div class="ico">${open?S.ico:'🔒'}</div><div><h2>第 ${s+1} 關・${S.name}</h2><p>${S.sub}</p><div class="stars" style="font-size:20px">${starsHTML(st[s])}</div></div><div class="go">›</div>`;
+    b.onclick=()=>{if(!open){sfx.bad();speak('先過前一關喔');return}startStage(k,s)};stg.appendChild(b)});
+  const items=hanOnly(l.chars).map(ch=>({key:'c:'+ch,kind:'char',ch,from:0,to:99,label:ch,sub:'',speak:ch,title:`第${k+1}課・${l.title}・${ch}`}));
+  tilesInto(document.getElementById('tl'),items,c,i=>practice(items,i,()=>lessonPage(k),c));
 }
-function levelCheck(k){
-  const l=levels[k];
-  if(!levelDone(l)){levelPage(k);const need=lvSettings.need||2;const left=levelStats(l).cs.filter(c=>charStars(c)<need);
-    setTimeout(()=>{const p=document.querySelector('.lvhead .note');if(p)p.innerHTML=`還差 <b style="color:var(--grid)">${left.join('、')}</b> 要「自己寫」過，加油！`},50);return}
-  const seen=store.get('seenDone',{});const first=!seen[l.id];seen[l.id]=1;store.set('seenDone',seen);
-  const sticker=STICKERS[k%STICKERS.length];const next=k+1<levels.length;
-  sfx.win();confetti();setTimeout(confetti,700);speak(`過關了！${profile.name}好棒！`);
-  const ov=document.createElement('div');ov.className='over';
-  ov.innerHTML=`<div class="box" role="dialog" aria-label="過關"><div style="font-size:84px;line-height:1">${sticker}</div><h3>第 ${k+1} 關「${h(l.title)}」過關！</h3>
-    <p>${first?`${h(profile.name)}得到一張新貼紙，放進收集冊囉！`:'這一關已經過了，再練一次也很棒！'}</p>
-    <div class="row">${next?`<button class="btn green" data-a="next">前往第 ${k+2} 關 ›</button>`:''}<button class="btn alt" data-a="map">回地圖</button></div></div>`;
-  document.body.appendChild(ov);
-  ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();b.dataset.a==='next'?levelPage(k+1):levelMap()});
+async function loadText(text,er){
+  const cache={},missing=[];
+  for(const c of hanOnly(text)){let r=null;try{r=await getChar(c)}catch(e){if(er)er.textContent='載入失敗，請檢查網路後再試一次';return null}if(r)cache[c]=r;else missing.push(c)}
+  if(missing.length)text=[...text].filter(c=>!missing.includes(c)).join('');
+  return {text,cache};
 }
-function stickerBook(){
-  show(`${topbar('貼紙收集冊',true)}<p class="note">每過一關，就會得到一位動物朋友。全部收集起來吧！</p><div class="stickers" id="sk"></div>`);
+async function startStage(k,s){
+  const l=levels[k],er=document.getElementById('lerr');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
+  const r=await loadText(lessonWords(l),er);if(!r)return;
+  const cols=wbParse(r.text,s===2?store.get('wbReps',2):(lvSettings.reps||1));
+  if(!cols.length){if(er){er.style.color='';er.textContent='這一課沒有可以寫的字，請家長檢查設定'}return}
+  if(s<2)race({cols,cache:r.cache,mode:STAGES[s].k,gap:foxGapFor(k,s),lesson:{k,s},title:`第${k+1}課・${STAGES[s].name}`});
+  else wbAuto({cols,pos:0,ink:{},written:{},stars:0,cache:r.cache,lesson:{k,s:2}});
+}
+function bossChars(k){const cs=[];for(let j=Math.max(0,k-3);j<=k;j++)cs.push(...hanOnly(levels[j].chars));return [...new Set(cs)]}
+function bossPage(k){
+  const l=levels[k],s=bp[l.id]||0,from=Math.max(0,k-3)+1,prize=nextBossItem();
+  show(`${topbar('大魔王關',true)}
+  <div class="lvhead" style="--c:#7C5CF0"><div style="font-size:84px;line-height:1;text-align:center">🐲</div>
+    <h2 style="text-align:center">第 ${from}～${k+1} 課的大魔王</h2>
+    <p class="note" style="margin:0">大魔王會從這幾課的生字裡隨便挑 8 個字，要「自己寫」，和小狐狸比賽。寫完就打敗大魔王！</p>
+    ${s?`<div class="stars" style="font-size:22px;text-align:center">${starsHTML(s)}</div>`:''}
+    ${!s&&prize?`<div class="prize"><div class="giftdoll sm">${dollSVG(wearWith(prize))}</div><p>打敗大魔王，就能得到<br><b>「${h(itemName(prize))}」</b></p></div>`:''}
+    <button class="btn" id="go">${s?'再挑戰一次 ›':'挑戰大魔王 ›'}</button><div class="err" id="lerr"></div></div>`);
   bindBack(levelMap);
-  const sk=document.getElementById('sk');
-  levels.forEach((l,k)=>{const d=document.createElement('div');const ok=levelDone(l);d.className='stk'+(ok?'':' no');
-    d.innerHTML=`${ok?STICKERS[k%STICKERS.length]:'?'}<small>${k+1}. ${h(l.title)}</small>`;sk.appendChild(d)});
+  document.getElementById('go').onclick=async()=>{
+    const er=document.getElementById('lerr');er.style.color='var(--ink-soft)';er.textContent='準備中…';
+    const pick=bossChars(k).sort(()=>Math.random()-.5).slice(0,8),rows=[];for(let i=0;i<pick.length;i+=2)rows.push(pick.slice(i,i+2).join(' '));
+    const r=await loadText(rows.join('\n'),er);if(!r)return;
+    race({cols:wbParse(r.text,1),cache:r.cache,mode:'self',gap:7,lesson:{boss:k},title:'大魔王關'});
+  };
+}
+
+/* ---------- 換裝小屋 ---------- */
+function closetPage(tab='hair',back=home){
+  const headTabs=['hair','hairC','eyes','eyeC','head','ear'];
+  const CROP={top:'34 120 132 112',neck:'52 96 96 84',skirt:'26 186 148 120',shoes:'60 252 80 52',hand:'16 90 120 140'};
+  show(`${topbar('換裝小屋',true)}
+  <div class="closet"><div class="dollstage" id="ds"></div>
+  <div class="cside"><div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石</div>
+  <div class="ctabs" role="tablist">${DOLL_SLOTS.map(s=>`<button role="tab" data-t="${s}" aria-selected="${s===tab}">${DOLL[s].name}</button>`).join('')}</div>
+  <div class="cgrid" id="cg"></div>
+  ${DOLL[tab].color?`<div class="sec">${DOLL[tab].name}的顏色</div><div class="cgrid colors" id="cc"></div>`:''}
+  <div class="err" id="cer"></div></div></div>
+  <p class="note">闖關拿到星星就會得到寶石💎，可以用寶石換新的衣服和飾品。大魔王關🐲會送特別的公主裝喔！</p>`);
+  app.classList.add('wide');
+  bindBack(back);
+  document.getElementById('ds').innerHTML=dollSVG(closet.wear,{label:'我的娃娃'});
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>closetPage(b.dataset.t,back));
+  const cer=document.getElementById('cer');
+  function tile(k,w,isColor,cssColor){
+    const cost=itemCost(k),own=owns(k),b=document.createElement('button');b.className='ct'+(own?'':' lock');
+    const on=isColor?w:closet.wear[k.split(':')[0]]===k.split(':')[1];
+    b.setAttribute('aria-pressed',!!on);
+    b.innerHTML=(isColor?`<span class="sw" style="background:${cssColor}"></span>`:`<span class="pv">${dollSVG(wearWith(k),{head:headTabs.includes(tab),vb:CROP[tab]})}</span>`)
+      +`<span class="nm">${h(itemName(k).replace(/(衣服|頭髮|眼睛)$/,''))}</span>`+(own?'':`<span class="cost">${cost<0?'🐲 大魔王':'💎 '+cost}</span>`);
+    return b;
+  }
+  function tryBuy(k,apply){
+    const cost=itemCost(k);
+    if(owns(k)){apply();saveCloset();closetPage(tab,back);return}
+    if(cost<0){sfx.bad();cer.textContent='這是大魔王的寶物，打敗大魔王🐲就能得到！';return}
+    if(closet.gems<cost){sfx.bad();cer.textContent=`還差 💎${cost-closet.gems} 顆，去闖關拿星星吧！`;return}
+    const ov=document.createElement('div');ov.className='over';
+    ov.innerHTML=`<div class="box" role="dialog"><div class="giftdoll sm">${dollSVG(wearWith(k))}</div><h3>用 💎${cost} 換「${h(itemName(k))}」？</h3><div class="row"><button class="btn green" data-a="y">換！</button><button class="btn alt" data-a="n">再想想</button></div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();if(b.dataset.a==='y'){closet.gems-=cost;closet.owned.push(k);apply();saveCloset();sfx.great();closetPage(tab,back)}});
+  }
+  const cg=document.getElementById('cg'),D=DOLL[tab];
+  if(D.items)D.items.forEach(([id])=>{const k=tab+':'+id,b=tile(k);b.onclick=()=>tryBuy(k,()=>{closet.wear[tab]=id});cg.appendChild(b)});
+  else Object.entries(D.colors).forEach(([id,[,col]])=>{const k=tab+':'+id,b=tile(k,closet.wear[tab]===id,true,col);b.onclick=()=>tryBuy(k,()=>{closet.wear[tab]=id});cg.appendChild(b)});
+  if(D.color){const cc=document.getElementById('cc'),slot=D.color;
+    Object.entries(COLORS).forEach(([id,[,col]])=>{const k='col:'+id,b=tile(k,closet.wear[slot]===id,true,col.startsWith('url')?'linear-gradient(135deg,#FF8FB8,#FFD45C,#7FDDB5,#7CC6F2,#B79BF5)':col);
+      b.onclick=()=>tryBuy(k,()=>{closet.wear[slot]=id});cc.appendChild(b)})}
 }
 
 /* ---------- parent settings ---------- */
@@ -601,31 +907,35 @@ function parentGate(next){
   show(`${topbar('家長專區',true)}
   <div class="freebox"><label for="pg">請爸爸媽媽回答：${a} × ${b} = ?</label>
   <div class="freerow"><input id="pg" inputmode="numeric" autocomplete="off" style="font-family:var(--font-ui)"><button class="btn" id="ok">進入</button></div>
-  <div class="err" id="er"></div><p class="note">這一步是為了避免小朋友不小心改到關卡。</p></div>`);
+  <div class="err" id="er"></div><p class="note">這一步是為了避免小朋友不小心改到課程。</p></div>`);
   bindBack(levelMap);
   const go=()=>{if(+document.getElementById('pg').value===a*b)next();else document.getElementById('er').textContent='答案不對，再試一次'};
   document.getElementById('ok').onclick=go;document.getElementById('pg').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 function parentHome(){
+  const reps=lvSettings.reps||1;
   show(`${topbar('家長設定',true)}
-  <button class="btn" id="add">＋ 新增一關</button>
+  <div class="freebox"><div class="field"><label for="bk">課本名稱</label><input id="bk" maxlength="24" value="${h(book)}" placeholder="例如：康軒國語 一上"></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="add">＋ 新增一課</button><button class="btn alt" id="imp">📋 一次貼上整本</button></div>
   <div id="pls" style="display:flex;flex-direction:column;gap:10px"></div>
   <div class="freebox">
     <label class="switch"><input type="checkbox" id="lock" ${lvSettings.lock?'checked':''}> 要過前一關才能玩下一關</label>
-    <label class="switch"><input type="checkbox" id="need3" ${lvSettings.need===3?'checked':''}> 嚴格模式：每個字「自己寫」要拿到 3 顆星才算學會</label>
-    <p class="note">一般模式下，每個字「自己寫」完成一次（2 顆星）就算學會。</p>
+    <div class="field"><label>比賽時每個詞語寫幾次</label><div class="reps">${[1,2,3].map(n=>`<button data-r="${n}" aria-pressed="${n===reps}">${n} 次</button>`).join('')}</div>
+      <span class="note">「陪我寫作業」那一關，照陪我寫作業設定的次數。</span></div>
   </div>
-  <div class="freebox"><label for="bkup">備份關卡</label>
-    <p class="note" style="margin:0">關卡存在這支手機的瀏覽器裡。換手機或清除瀏覽器資料前，先複製這段文字存起來；之後貼回來按「還原」即可。</p>
-    <div class="field"><textarea id="bkup" style="font-family:monospace;font-size:15px;letter-spacing:0;min-height:80px">${h(JSON.stringify(levels))}</textarea></div>
+  <div class="freebox"><label for="bkup">備份課程</label>
+    <p class="note" style="margin:0">課程存在這支手機的瀏覽器裡。換手機或清除瀏覽器資料前，先複製這段文字存起來；之後貼回來按「還原」即可。</p>
+    <div class="field"><textarea id="bkup" style="font-family:monospace;font-size:15px;letter-spacing:0;min-height:80px">${h(JSON.stringify({book,levels}))}</textarea></div>
     <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" id="cp">複製</button><button class="sbtn" id="rs">還原</button></div>
     <div class="err" id="bkmsg"></div></div>`);
   bindBack(levelMap);
+  const bk=document.getElementById('bk');bk.onchange=()=>{book=bk.value.trim()||'我的國語課本';store.set('book',book)};
   const pls=document.getElementById('pls');
   levels.forEach((l,k)=>{
     const d=document.createElement('div');d.className='pl';
-    d.innerHTML=`<div class="t"><b>第 ${k+1} 關「${h(l.title)}」</b><span class="note">${hanOnly(l.chars).length} 個字</span></div>
+    d.innerHTML=`<div class="t"><b>第 ${k+1} 課「${h(l.title)}」</b><span class="note">${hanOnly(l.chars).length} 個生字</span></div>
       <div class="chars">${h(hanOnly(l.chars).join(''))}</div>
+      <div class="note" style="white-space:pre-line">${l.words&&hanOnly(l.words).length?'作業：'+h(l.words.replace(/\n+/g,' ／ ')):'（作業簿沒填，會用生字）'}</div>
       <div class="acts"><button class="sbtn" data-a="ed">編輯</button><button class="sbtn" data-a="up" ${k?'':'disabled'}>↑ 上移</button><button class="sbtn" data-a="dn" ${k<levels.length-1?'':'disabled'}>↓ 下移</button><button class="sbtn danger" data-a="del">刪除</button></div>`;
     d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
       const a=b.dataset.a;
@@ -637,24 +947,66 @@ function parentHome(){
     pls.appendChild(d);
   });
   document.getElementById('add').onclick=()=>levelEdit(-1);
+  document.getElementById('imp').onclick=bookImport;
   document.getElementById('lock').onchange=e=>{lvSettings.lock=e.target.checked;store.set('lvset',lvSettings)};
-  document.getElementById('need3').onchange=e=>{lvSettings.need=e.target.checked?3:2;store.set('lvset',lvSettings)};
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{lvSettings.reps=+b.dataset.r;store.set('lvset',lvSettings);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const msg=document.getElementById('bkmsg');
   document.getElementById('cp').onclick=()=>{const t=document.getElementById('bkup');t.select();
     try{navigator.clipboard.writeText(t.value).then(()=>{msg.style.color='var(--leaf)';msg.textContent='已複製'},()=>{msg.textContent='請長按文字自行複製'})}catch(e){msg.textContent='請長按文字自行複製'}};
-  document.getElementById('rs').onclick=()=>{try{const v=JSON.parse(document.getElementById('bkup').value);
+  document.getElementById('rs').onclick=()=>{try{let v=JSON.parse(document.getElementById('bkup').value),bn=null;
+    if(v&&!Array.isArray(v)&&Array.isArray(v.levels)){bn=v.book;v=v.levels}
     if(!Array.isArray(v)||!v.every(x=>x&&typeof x.title==='string'&&typeof x.chars==='string'))throw 0;
-    levels=v.map((x,i)=>({id:x.id||('l'+Date.now()+i),title:x.title.slice(0,20),chars:hanOnly(x.chars).join('')}));saveLevels();parentHome()}
+    levels=v.map((x,i)=>({id:x.id||('l'+Date.now()+i),title:x.title.slice(0,20),chars:hanOnly(x.chars).join(''),words:typeof x.words==='string'?x.words.slice(0,400):''}));saveLevels();
+    if(typeof bn==='string'&&bn.trim()){book=bn.trim().slice(0,24);store.set('book',book)}parentHome()}
     catch(e){msg.style.color='';msg.textContent='這段文字不是正確的備份，請重新貼上'}};
 }
-function levelEdit(k){
-  const l=k>=0?levels[k]:{id:'l'+Date.now(),title:'',chars:''};
-  show(`${topbar(k>=0?`編輯第 ${k+1} 關`:'新增關卡',true)}
+function parseBook(text){
+  const out=[];let cur=null;
+  for(let line of String(text||'').split('\n')){
+    line=line.trim();if(!line)continue;
+    const m=line.match(/^(第\s*[0-9０-９一二三四五六七八九十百]+\s*課|[#＃]+)\s*[：:、.．]?\s*(.*)$/);
+    if(m){cur={title:(m[2]||'').trim().slice(0,20)||m[1].replace(/\s/g,''),chars:'',words:[]};out.push(cur);continue}
+    if(!cur){cur={title:'第'+(out.length+1)+'課',chars:'',words:[]};out.push(cur)}
+    const g=line.match(/^(生字|生詞|國字)\s*[：:]?\s*(.*)$/);if(g){cur.chars+=hanOnly(g[2]).join('');continue}
+    const w=line.replace(/^(詞語|語詞|作業|習字)\s*[：:]?\s*/,'');if(hanOnly(w).length)cur.words.push(w);
+  }
+  return out.map((x,i)=>({id:'l'+Date.now()+i,title:x.title,chars:hanOnly(x.chars||x.words.join('')).join(''),words:x.words.join('\n')})).filter(x=>x.chars);
+}
+function bookImport(){
+  show(`${topbar('一次貼上整本',true)}
   <div class="freebox">
-    <div class="field"><label for="lt">關卡名稱（例如課文名稱）</label><input id="lt" maxlength="20" value="${h(l.title)}" placeholder="例如：拍拍手"></div>
+    <div class="field"><label for="bt">照這個格式打字或貼上</label>
+      <textarea id="bt" style="min-height:260px;font-size:20px" placeholder="第1課 拍拍手&#10;生字：拍 手 左 右 你 他&#10;拍手 左右&#10;你們 他們&#10;&#10;第2課 這是誰的&#10;生字：這 是 誰 的&#10;這是 誰的"></textarea>
+      <span class="note">「第幾課」那一行是課名；「生字：」那一行是要學的字；其他每一行就是作業簿的一直行（詞語用空格分開）。沒寫「生字：」就用作業裡的字。</span></div>
+    <div class="err" id="er"></div><div id="pv"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="rep">取代全部課程</button><button class="btn alt" id="app2">加在後面</button></div>
+  </div>`);
+  bindBack(parentHome);
+  const bt=document.getElementById('bt'),er=document.getElementById('er'),pv=document.getElementById('pv');
+  const prev=()=>{const r=parseBook(bt.value);pv.innerHTML=r.length?`<p class="note">會建立 ${r.length} 課：${r.map((x,i)=>`第${i+1}課「${h(x.title)}」${hanOnly(x.chars).length}字`).join('、')}</p>`:''};
+  bt.oninput=prev;
+  async function save(replace){
+    const r=parseBook(bt.value);if(!r.length){er.textContent='沒有讀到課程，請照上面的格式輸入';return}
+    er.style.color='var(--ink-soft)';er.textContent='檢查生字中…';const missing=new Set();
+    for(const x of r)for(const c of hanOnly(x.chars+x.words)){let ok=false;try{ok=!!(await getChar(c))}catch(e){er.style.color='';er.textContent='網路不穩，等一下再試';return}if(!ok)missing.add(c)}
+    r.forEach(x=>{x.chars=hanOnly(x.chars).filter(c=>!missing.has(c)).join('')});
+    levels=replace?r:levels.concat(r);saveLevels();
+    if(missing.size){parentHome();setTimeout(()=>{const m=document.getElementById('bkmsg');if(m)m.textContent=`「${[...missing].join('、')}」不在常用字表，沒有筆順資料，已經跳過`},50)}else parentHome();
+  }
+  document.getElementById('rep').onclick=()=>{const b=document.getElementById('rep');if(levels.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='會清掉現在的課程，再按一次確認';return}save(true)};
+  document.getElementById('app2').onclick=()=>save(false);
+}
+function levelEdit(k){
+  const l=k>=0?levels[k]:{id:'l'+Date.now(),title:'',chars:'',words:''};
+  show(`${topbar(k>=0?`編輯第 ${k+1} 課`:'新增一課',true)}
+  <div class="freebox">
+    <div class="field"><label for="lt">課名</label><input id="lt" maxlength="20" value="${h(l.title)}" placeholder="例如：拍拍手"></div>
     <div class="field"><label for="lc">要學的生字</label><textarea id="lc" placeholder="例如：拍手左右你他">${h(l.chars)}</textarea>
       <span class="note">直接打字就好，空格、逗號都沒關係，重複的字會自動去掉。</span></div>
-    <div class="prev" id="pv"></div><div class="err" id="er"></div>
+    <div class="prev" id="pv"></div>
+    <div class="field"><label for="lw">作業簿內容（一行＝一直行，可以不填）</label><textarea id="lw" style="min-height:120px" placeholder="拍手 左右&#10;你們 他們">${h(l.words||'')}</textarea>
+      <span class="note">比賽寫作業和陪我寫作業會照這裡寫。不填的話，就用上面的生字。</span></div>
+    <div class="err" id="er"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="sv">儲存</button><button class="btn alt" id="cc">取消</button></div>
   </div>`);
   bindBack(parentHome);
@@ -673,13 +1025,20 @@ function levelEdit(k){
   document.getElementById('sv').onclick=async()=>{
     const title=document.getElementById('lt').value.trim();
     await preview();
-    const cs=hanOnly(lc.value).filter(c=>!missing.includes(c));
-    if(!title){er.textContent='請幫這一關取個名字';return}
+    const words=document.getElementById('lw').value.trim().slice(0,400);
+    let cs=hanOnly(lc.value).filter(c=>!missing.includes(c));
+    if(!cs.length&&hanOnly(words).length)cs=hanOnly(words);
+    if(!title){er.textContent='請幫這一課取個名字';return}
     if(!cs.length){er.textContent='請至少輸入一個生字';return}
-    const nl={id:l.id,title,chars:cs.join('')};
+    const nl={id:l.id,title,chars:cs.join(''),words};
     if(k>=0)levels[k]=nl;else levels.push(nl);saveLevels();parentHome();
   };
 }
+function lessonPicker(){
+  return levels.length?`<div class="field"><label>直接選一課（${h(book)}）</label><div class="lchips">${levels.map((l,k)=>`<button data-lk="${k}">第${k+1}課 ${h(l.title)}</button>`).join('')}</div></div>`:'';
+}
+function bindLessonPicker(ta){app.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{ta.value=lessonWords(levels[+b.dataset.lk]);app.querySelectorAll('[data-lk]').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
+
 
 /* ---------- homework mode ---------- */
 function hwParse(text){ // keep order and duplicates; words split by non-Han
@@ -767,6 +1126,7 @@ function wbSetup(){
   const text=store.get('wbText',WB_DEFAULT);let reps=store.get('wbReps',2);
   show(`${topbar('陪我寫作業',true)}
   <div class="freebox">
+    ${lessonPicker()}
     <div class="field"><label for="wbt">作業簿內容（一行＝一直行）</label>
       <textarea id="wbt" style="min-height:150px">${h(text)}</textarea>
       <span class="note">照作業簿從右邊第一行開始，一行打一行的詞語；同一行有兩個詞語就用空格分開，例如「秋千 陪伴」。</span></div>
@@ -775,7 +1135,7 @@ function wbSetup(){
     <button class="btn" id="go">開始陪寫 ›</button>
   </div>
   <p class="note">孩子拿自己的紙本作業簿寫，小雞老師在螢幕上同一格一筆一筆寫給你看。寫完一個字會等幾秒讓孩子寫，然後自動接下一個字，不用按任何按鈕。</p>`);
-  bindBack(home);
+  bindBack(home);bindLessonPicker(document.getElementById('wbt'));
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reps=+b.dataset.r;store.set('wbReps',reps);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   document.getElementById('go').onclick=async()=>{
     const er=document.getElementById('er'),t=document.getElementById('wbt').value;
@@ -915,6 +1275,7 @@ function wbDone(st){
 const GAPS=[[3,'3 秒'],[5,'5 秒'],[8,'8 秒'],[12,'12 秒']];
 async function wbAuto(st){
   st.cache=st.cache||{};st.written=st.written||{};
+  const lessonBack=st.lesson?()=>lessonPage(st.lesson.k):wbSetup;
   for(const c of hanOnly(st.cols.flat().map(x=>x.ch).join('')))if(!DATA[c]&&!st.cache[c])st.cache[c]=await getChar(c);
   const order=wbOrder(st);
   let gap=store.get('wbGap',5);
@@ -931,7 +1292,7 @@ async function wbAuto(st){
   <div class="speed gaps" role="group" aria-label="每個字寫完等幾秒"><span>⏳ 寫完一個字，等你幾秒</span>${GAPS.map(([v,t])=>`<button data-g="${v}" aria-pressed="${v===gap}">${t}</button>`).join('')}</div>
   </div><div class="autoR"><div class="sec">作業簿・小雞老師寫到這裡</div><div class="wbpagewrap" id="pg"></div></div></div>`);
   app.classList.add('wide');
-  bindBack(wbSetup);
+  bindBack(lessonBack);
   const big=document.getElementById('big'),say=document.getElementById('say'),cnt=document.getElementById('cnt'),pg=document.getElementById('pg');
   const setSay=(t,c='')=>{say.textContent=t;say.className='say '+c};
   const uid='a'+Math.random().toString(36).slice(2,7);
@@ -1006,11 +1367,24 @@ function wbAutoDone(st){
   <div class="hello"><div style="font-size:64px;line-height:1">🏅</div><div><h1>${h(profile.name)}和小雞老師一起寫完了！</h1><p>今天一起寫了 ${order.length} 個字，你的作業簿也寫完了嗎？</p></div></div>
   <div class="wbpagewrap" id="pg"></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="again">再陪我寫一次</button><button class="btn alt" id="new">換作業內容</button><button class="btn alt" id="hm">回首頁</button></div>`);
-  bindBack(wbSetup);
+  bindBack(st.lesson?()=>lessonPage(st.lesson.k):wbSetup);
   document.getElementById('pg').appendChild(wbPageSVG(st,null));
   sfx.win();confetti();setTimeout(confetti,800);speak(`寫完了！${profile.name}好棒！`);
-  document.getElementById('again').onclick=()=>wbAuto({cols:st.cols,pos:0,ink:{},written:{},stars:0,cache:st.cache});
+  document.getElementById('again').onclick=()=>wbAuto({cols:st.cols,pos:0,ink:{},written:{},stars:0,cache:st.cache,lesson:st.lesson});
   document.getElementById('new').onclick=wbSetup;document.getElementById('hm').onclick=home;
+  if(st.lesson){const k=st.lesson.k;document.getElementById('new').hidden=true;
+    const pb=document.createElement('button');pb.className='btn green';pb.textContent='✅ 我的紙本作業也寫完了';
+    document.getElementById('again').before(pb);
+    pb.onclick=()=>{const r=recordStage({k,s:2},3);stageResult(r,k,'📒','陪我寫作業過關！',()=>wbAuto({cols:st.cols,pos:0,ink:{},written:{},stars:0,cache:st.cache,lesson:st.lesson}))}}
+}
+
+function stageResult(r,k,ico,title,again){
+  sfx.win();confetti();
+  const ov=document.createElement('div');ov.className='over';
+  ov.innerHTML=`<div class="box" role="dialog" aria-label="過關"><div style="font-size:72px;line-height:1">${ico}</div><h3>${title}</h3><div class="big">${starsHTML(r.stars)}</div>${rewardLine(r)}
+    <div class="row">${r.lessonNow?`<button class="btn green" data-a="gift">打開禮物 🎁</button>`:`<button class="btn green" data-a="next">回到這一課 ›</button>`}<button class="btn alt" data-a="map">回地圖</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;if(a==='gift')giftOverlay(r.gift,`第 ${k+1} 課過關！`,levelMap);else if(a==='next')lessonPage(k);else levelMap()});
 }
 
 /* ---------- 比賽寫作業: fox (computer) vs bunny (child) ---------- */
@@ -1019,6 +1393,7 @@ function raceSetup(){
   const text=store.get('wbText',WB_DEFAULT);let reps=store.get('wbReps',2),lv=store.get('raceLv','mid'),rm=store.get('raceMode','trace');
   show(`${topbar('比賽寫作業',true)}
   <div class="freebox">
+    ${lessonPicker()}
     <div class="field"><label for="wbt">作業簿內容（一行＝一直行）</label>
       <textarea id="wbt" style="min-height:150px">${h(text)}</textarea>
       <span class="note">跟「陪我寫作業」一樣：從右邊第一行開始，一行打一行的詞語，同一行兩個詞語用空格分開。</span></div>
@@ -1030,7 +1405,7 @@ function raceSetup(){
     <button class="btn" id="go">開始比賽 ›</button>
   </div>
   <p class="note">小兔子是你，小狐狸是電腦。你在下面的格子寫，每一筆都要寫對才算數。寫得又快又整齊，就能贏過小狐狸！</p>`);
-  bindBack(home);
+  bindBack(home);bindLessonPicker(document.getElementById('wbt'));
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reps=+b.dataset.r;store.set('wbReps',reps);app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const rmNote=()=>document.getElementById('rmn').textContent=rm==='trace'?'初階：格子裡有灰色的字，照著一筆一筆描，紫色點告訴你從哪裡開始。':'進階：格子裡沒有字，要自己記得字的樣子和筆順寫出來。';rmNote();
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{rm=b.dataset.m;store.set('raceMode',rm);rmNote();app.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -1049,11 +1424,12 @@ function raceSetup(){
 function race(cfg){
   const cols=cfg.cols,cache=cfg.cache,TR=cfg.mode!=='self';
   const order=wbOrder({cols});const N=order.length;
-  const foxGap=(FOX_LV.find(x=>x[0]===cfg.lv)||FOX_LV[1])[2];
+  const foxGap=cfg.gap||(FOX_LV.find(x=>x[0]===cfg.lv)||FOX_LV[1])[2];
+  const LS=cfg.lesson,raceBack=LS?(LS.boss!=null?levelMap:()=>lessonPage(LS.k)):raceSetup;
   const fox={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0};
   const kid={cols,cache,ink:{},written:{},pos:0,frac:0,done:false,time:0,mistakes:0,quality:[]};
   const strokesOf=ch=>makeStrokes(DATA[ch]||cache[ch],0,99);
-  show(`${topbar(TR?'比賽寫作業・初階描寫':'比賽寫作業・進階',true)}
+  show(`${topbar(cfg.title?h(cfg.title):TR?'比賽寫作業・初階描寫':'比賽寫作業・進階',true)}
   <div class="autoGrid raceGrid"><div class="autoL">
     <div class="raceTop">
       <div class="rcol"><div class="rlab">🦊 小狐狸在寫 <b id="fch"></b></div>
@@ -1072,7 +1448,7 @@ function race(cfg){
   </div></div>
   <div class="over" id="cd"><div class="box"><div style="font-size:84px;line-height:1" id="cdn">3</div><h3>🦊 和 🐰 準備好了嗎？</h3></div></div>`);
   app.classList.add('wide');
-  bindBack(raceSetup);
+  bindBack(raceBack);
   const $=id=>document.getElementById(id);
   const say=$('say'),cnt=$('cnt'),fpg=$('fpg'),kpg=$('kpg'),fbig=$('fbig'),kbig=$('kbig');
   lockTouch(kbig,kbig.closest('.wbcell'));
@@ -1197,7 +1573,8 @@ function race(cfg){
     await sleep(500);if(!alive)return;
     const avg=kid.quality.reduce((a,b)=>a+b,0)/Math.max(1,kid.quality.length);
     const neat=avg<24?'超整齊 ✨':avg<34?'很整齊':'還可以更整齊';
-    const stars=(win?1:0)+(kid.mistakes<=Math.max(1,Math.round(N/4))?1:0)+(avg<30?1:0);
+    let stars=(win?1:0)+(kid.mistakes<=Math.max(1,Math.round(N/4))?1:0)+(avg<30?1:0);
+    let rw=null;if(LS){stars=Math.max(1,stars);rw=recordStage(LS,stars)}else{rw={gems:stars+bumpStreak()};rw.streakBonus=rw.gems-stars;addGems(rw.gems)}
     sfx.win();confetti();if(win)setTimeout(confetti,700);
     speak(win?`${profile.name}贏了！又快又好！`:`寫完了！小狐狸先到，下次再加油！`);
     const ov=document.createElement('div');ov.className='over';
@@ -1205,10 +1582,14 @@ function race(cfg){
       <h3>${win?`${h(profile.name)}贏了！`:'小狐狸先到終點'}</h3>
       <div class="big">${starsHTML(stars)}</div>
       <p>你花了 <b>${Math.round(kt)}</b> 秒寫完 ${N} 個字${fox.done?`，小狐狸花了 ${Math.round(fox.time)} 秒`:''}</p>
-      <p>寫錯 ${kid.mistakes} 次・整齊度：${neat}</p>
-      <div class="row"><button class="btn green" data-a="again">再比一次</button>${TR&&win?`<button class="btn" data-a="up">挑戰進階 🚀</button>`:''}<button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button></div></div>`;
+      <p>寫錯 ${kid.mistakes} 次・整齊度：${neat}</p>${rewardLine(rw)}
+      <div class="row">${LS?(rw.lessonNow?`<button class="btn green" data-a="gift">打開禮物 🎁</button>`:rw.bossItem?`<button class="btn green" data-a="boss">拿大魔王的寶物 👑</button>`:LS.boss==null?`<button class="btn green" data-a="next">${LS.s<1?'下一關 ›':'回到這一課 ›'}</button>`:''):''}<button class="btn ${LS?'alt':'green'}" data-a="again">再比一次</button>${!LS&&TR&&win?`<button class="btn" data-a="up">挑戰進階 🚀</button>`:''}${LS?`<button class="btn alt" data-a="map">回地圖</button>`:`<button class="btn alt" data-a="setup">換作業</button><button class="btn alt" data-a="home">回首頁</button>`}</div></div>`;
     document.body.appendChild(ov);
-    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;a==='up'?(store.set('raceMode','self'),race({...cfg,mode:'self'})):a==='again'?race(cfg):a==='setup'?raceSetup():home()});
+    ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ov.remove();const a=b.dataset.a;
+      if(a==='gift')return giftOverlay(rw.gift,`第 ${LS.k+1} 課過關！`,levelMap);
+      if(a==='boss')return giftOverlay(rw.bossItem,'打敗大魔王了！',levelMap);
+      if(a==='next')return lessonPage(LS.k);if(a==='map')return levelMap();
+      a==='up'?(store.set('raceMode','self'),race({...cfg,mode:'self'})):a==='again'?race(cfg):a==='setup'?raceSetup():home()});
     cleanupOv=()=>ov.remove();
   }
   let cleanupOv=null;
