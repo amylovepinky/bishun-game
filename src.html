@@ -1046,6 +1046,7 @@ function wardrobe(hc,back){
 
 /* ---------- progress backup ---------- */
 const BK_HEAD='筆順小畫家進度備份';
+let DLNS=null;try{if(window.claude&&claude.use)claude.use('downloads').then(x=>{DLNS=x},()=>{})}catch(e){}
 function backupText(){
   const data={};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bishun:'))data[k.slice(7)]=localStorage.getItem(k)}}catch(e){}
@@ -1077,11 +1078,12 @@ function saveBackup(){
   bindBack(parentHome);document.getElementById('bk2').onclick=parentHome;
   const msg=document.getElementById('msg'),t=document.getElementById('ex');
   document.getElementById('cp').onclick=()=>copyTA(t,msg,'已複製！現在打開 LINE 貼給自己就好了');
+  const fn='bishun-backup-'+b.ds+'.txt',okd=()=>{msg.style.color='var(--leaf)';msg.textContent='檔案存好了（通常在「下載」資料夾）'},bad=()=>{msg.style.color='';msg.textContent='這台不能下載檔案，請改用「📋 複製」'};
   document.getElementById('dl').onclick=()=>{
+    if(DLNS){DLNS.save({filename:fn,data:b.text}).then(okd,e=>{if(e&&e.code==='declined'){msg.style.color='';msg.textContent='沒有存檔。可以再按一次，或改用「📋 複製」'}else bad()});return}
     try{const url=URL.createObjectURL(new Blob([b.text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
-      a.href=url;a.download='bishun-backup-'+b.ds+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
-      msg.style.color='var(--leaf)';msg.textContent='檔案下載好了（在「下載」資料夾）。如果沒有出現，請改用「📋 複製」'}
-    catch(e){msg.style.color='';msg.textContent='這台不能下載檔案，請改用「📋 複製」'}};
+      a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);okd()}
+    catch(e){bad()}};
 }
 function loadBackup(){
   show(`${topbar('還原進度',true)}
