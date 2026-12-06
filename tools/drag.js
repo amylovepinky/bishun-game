@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1180,height:820}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/test.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('bishun:fix1','true');localStorage.setItem('bishun:closet',JSON.stringify({gems:5,owned:['home:bed','home:wardrobe','home:vanity','home:fence','home:tree'],wear:{}}))});
+await p.reload();await p.waitForTimeout(500);await p.click('[data-go=house]');await p.waitForTimeout(400);await p.screenshot({path:'shots/H0.png'});
+const g=await p.$('.hi[data-id=bed]');const bb=await g.boundingBox();console.log('bed',bb);
+await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+bb.width/2-150,bb.y+bb.height/2-40,{steps:8});await p.mouse.up();
+await p.click('[data-t=p]');await p.click('[data-t=p]');
+const m=await (await p.$('.hi[data-id=_me]')).boundingBox();await p.mouse.move(m.x+m.width/2,m.y+m.height/2);await p.mouse.down();await p.mouse.move(m.x+m.width/2+120,m.y+m.height/2,{steps:6});await p.mouse.up();
+await p.screenshot({path:'shots/H1.png'});
+await p.reload();await p.waitForTimeout(500);await p.click('[data-go=house]');await p.waitForTimeout(400);
+console.log(await p.evaluate(()=>JSON.stringify(closet.lay)),await p.textContent('#htool'));await p.screenshot({path:'shots/H2.png'});
+console.log(errs);await b.close()})();

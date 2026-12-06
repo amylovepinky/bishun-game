@@ -242,7 +242,9 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 .world .stars{color:var(--sun);letter-spacing:2px}.world .stars i{font-style:normal;color:#D7DCE6}
 .homewrap{display:flex;flex-direction:column;gap:12px;margin-top:10px}
 .homestage{border-radius:20px;overflow:hidden;box-shadow:0 4px 0 var(--line);background:#fff}
-.homescene{display:block;width:100%;height:auto}
+.homescene{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.homescene .hi{cursor:grab}.homescene .hi.sel{filter:drop-shadow(0 0 3px #FF5FA2) drop-shadow(0 0 2px #fff)}
+.htool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 2px}.htool .note{flex:1;min-width:200px;margin:0}
 .hpv{width:100%;height:100%;display:block}
 .twk{animation:twk 1.2s ease-in-out infinite alternate}@keyframes twk{from{opacity:.35}to{opacity:1}}
 @media (min-width:760px){.app.wide .homewrap{display:grid;grid-template-columns:minmax(380px,1.3fr) 1fr;align-items:start}.app.wide .homestage{position:sticky;top:12px}}
@@ -484,7 +486,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/06-e</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/06-f</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1008,11 +1010,43 @@ const HOME={
 const HOME_BOSS=['wardrobe','tree','lipstick','topper','fdoll','balls','bed','bunny','lights','dhouse','gifts','deer'];
 function homeItem(id){for(const sc in HOME){const it=HOME[sc].items.find(x=>x[0]===id);if(it)return {scene:sc,id,name:it[1],cost:it[2],box:it[3],draw:it[4]}}return null}
 const homeHidden=()=>closet.hide||(closet.hide=[]);
-function homeSceneSVG(sc){const S=HOME[sc],on=id=>owns('home:'+id)&&!homeHidden().includes(id),MK=['lipstick','nail','lotion','bowbox'];
-  const me=sc==='room'?miniDoll(closet.wear,180,168,52,112):miniDoll(closet.wear,96,176,48,104);
-  return `<svg viewBox="0 0 400 300" class="homescene" role="img" aria-label="${S.name}">${S.bg()}${S.items.filter(it=>on(it[0])).map(it=>MK.includes(it[0])&&!on('vanity')?`<g transform="translate(-30 104)">${it[4]()}</g>`:it[4]()).join('')}${me}</svg>`}
+const homeLay=sc=>{const L=closet.lay||(closet.lay={});return L[sc]||(L[sc]={})};
+const ME_BOX={room:[168,140,76,152],yard:[84,150,72,140]};
+function homeCenter(sc,id){if(id==='_me'){const b=ME_BOX[sc];return [b[0]+b[2]/2,b[1]+b[3]]}const b=homeItem(id).box.split(/\s+/).map(Number);return [b[0]+b[2]/2,b[1]+b[3]/2]}
+function homeTF(sc,id){const o=homeLay(sc)[id]||{},[cx,cy]=homeCenter(sc,id),sz=o.s||1;return `translate(${(cx+(o.x||0)).toFixed(1)} ${(cy+(o.y||0)).toFixed(1)}) scale(${sz.toFixed(3)}) translate(${-cx} ${-cy})`}
+function homeSceneSVG(sc){const S=HOME[sc],on=id=>owns('home:'+id)&&!homeHidden().includes(id),MK=['lipstick','nail','lotion','bowbox'],L=homeLay(sc);
+  const b=ME_BOX[sc],parts=S.items.filter(it=>on(it[0])).map((it,i)=>({id:it[0],z:L[it[0]]&&L[it[0]].z!=null?L[it[0]].z:i*.001,svg:MK.includes(it[0])&&!on('vanity')?`<g transform="translate(-30 104)">${it[4]()}</g>`:it[4]()}));
+  parts.push({id:'_me',z:L._me&&L._me.z!=null?L._me.z:1,svg:miniDoll(closet.wear,b[0],b[1],b[2],b[3])});
+  parts.sort((a,b)=>a.z-b.z);
+  return `<svg viewBox="0 0 400 300" class="homescene" role="img" aria-label="${S.name}">${S.bg()}${parts.map(p=>`<g class="hi" data-id="${p.id}" transform="${homeTF(sc,p.id)}">${p.svg}</g>`).join('')}</svg>`}
+function bindHomeScene(sc,stage,tool){
+  const svg=stage.querySelector('svg'),L=homeLay(sc);let sel=null;const ptr=new Map();let drag=null,pinch=null,changed=false;
+  const nameOf=id=>id==='_me'?h(profile.name):h(homeItem(id).name);
+  const get=id=>L[id]||(L[id]={});
+  const apply=id=>{const g=svg.querySelector(`.hi[data-id="${id}"]`);if(g)g.setAttribute('transform',homeTF(sc,id))};
+  const unit=()=>400/svg.getBoundingClientRect().width;
+  const drawTool=()=>{tool.innerHTML=sel?`<b>✋ ${nameOf(sel)}</b><button class="sbtn" data-t="m">－ 變小</button><button class="sbtn" data-t="p">＋ 變大</button><button class="sbtn" data-t="r">↺ 回原位</button>`:`<span class="note">👆 用手指按住東西或小女孩，就可以拖到想放的地方；兩隻手指張開、合起來可以變大變小。</span><button class="sbtn" data-t="all">↺ 全部回原位</button>`;
+    tool.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
+      if(t==='all'){if(b.dataset.sure){closet.lay[sc]={};saveCloset();return homePage(sc,homePage.back)}b.dataset.sure=1;b.textContent='再按一次確認';return}
+      const o=get(sel);if(t==='r'){delete o.x;delete o.y;delete o.s}else{o.s=Math.max(.4,Math.min(3,(o.s||1)*(t==='p'?1.15:1/1.15)))}apply(sel);saveCloset()})};
+  const select=id=>{sel=id;svg.querySelectorAll('.hi').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));
+    if(id){const g=svg.querySelector(`.hi[data-id="${id}"]`);let mz=1;Object.values(L).forEach(o=>{if(o&&o.z>mz)mz=o.z});get(id).z=mz+1;svg.appendChild(g)}drawTool()};
+  svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.hi');ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptr.size===1){if(!g){select(null);return}if(g.dataset.id!==sel)select(g.dataset.id);const o=get(sel);drag={x0:e.clientX,y0:e.clientY,ox:o.x||0,oy:o.y||0,id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(err){}}
+    else if(ptr.size===2&&sel){const [a,b]=[...ptr.values()];pinch={d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,s0:get(sel).s||1};drag=null}
+    e.preventDefault()});
+  svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(!sel)return;const o=get(sel);
+    if(pinch&&ptr.size>=2){const [a,b]=[...ptr.values()];o.s=Math.max(.4,Math.min(3,pinch.s0*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d0));changed=true;apply(sel)}
+    else if(drag&&drag.id===e.pointerId){const u=unit(),[cx,cy]=homeCenter(sc,sel);o.x=Math.max(-cx,Math.min(400-cx,drag.ox+(e.clientX-drag.x0)*u));o.y=Math.max(-cy,Math.min(300-cy,drag.oy+(e.clientY-drag.y0)*u));changed=true;apply(sel)}
+    e.preventDefault()});
+  const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&drag.id===e.pointerId)drag=null;if(!ptr.size&&(changed||sel)){changed=false;saveCloset()}};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('wheel',e=>{if(!sel)return;e.preventDefault();const o=get(sel);o.s=Math.max(.4,Math.min(3,(o.s||1)*(e.deltaY<0?1.08:1/1.08)));apply(sel);saveCloset()},{passive:false});
+  drawTool();
+}
 function homePreview(id){const it=homeItem(id);return `<svg viewBox="${it.box}" class="hpv">${it.draw()}</svg>`}
 function homePage(tab='room',back=home){
+  homePage.back=back;
   show(`${topbar('小公主的家',true)}
   <div class="ctabs" role="tablist">${Object.entries(HOME).map(([k,S])=>`<button role="tab" data-h="${k}" aria-selected="${k===tab}">${S.ico} ${S.name}</button>`).join('')}<button role="tab" data-h="ward" aria-selected="${tab==='ward'}">👗 衣櫃</button></div>
   <div id="hc"></div>`);
@@ -1020,10 +1054,11 @@ function homePage(tab='room',back=home){
   app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>homePage(b.dataset.h,back));
   const hc=document.getElementById('hc');
   if(tab==='ward')return wardrobe(hc,back);
-  hc.innerHTML=`<div class="homewrap"><div class="homestage">${homeSceneSVG(tab)}</div>
+  hc.innerHTML=`<div class="homewrap"><div><div class="homestage" id="hstage">${homeSceneSVG(tab)}</div><div class="htool" id="htool"></div></div>
     <div class="cside"><div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石・大魔王寶物還有 ${bossLeft()} 件</div>
     <div class="cgrid" id="hg"></div><div class="err" id="cer"></div>
     <p class="note">💎 的東西用寶石換；🐲 的東西要打敗大魔王才拿得到。已經有的東西，點一下可以收起來或擺出來。</p></div></div>`;
+  bindHomeScene(tab,document.getElementById('hstage'),document.getElementById('htool'));
   const hg=document.getElementById('hg'),cer=document.getElementById('cer');
   HOME[tab].items.forEach(([id])=>{const it=homeItem(id),k='home:'+id,own=owns(k),hid=homeHidden().includes(id);
     const b=document.createElement('button');b.className='ct'+(own?'':' lock');b.setAttribute('aria-pressed',own&&!hid);
