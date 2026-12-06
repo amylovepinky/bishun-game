@@ -598,7 +598,10 @@ function dollOwned0(){const o=[];for(const s in DOLL){const d=DOLL[s];
   if(d.colors)d.free.forEach(id=>o.push(s+':'+id))}return o}
 let closet=store.get('closet',null)||{gems:0,owned:dollOwned0(),wear:{...WEAR0}};
 closet.wear={...WEAR0,...closet.wear};closet.gems=closet.gems|0;if(!Array.isArray(closet.owned))closet.owned=dollOwned0();dollOwned0().forEach(k=>{if(!closet.owned.includes(k))closet.owned.push(k)});
-const saveCloset=()=>store.set('closet',closet);
+// never lose an item: merge with what another tab/version may have saved
+const saveCloset=()=>{const st=store.get('closet',null);if(st&&Array.isArray(st.owned))st.owned.forEach(k=>{if(!closet.owned.includes(k))closet.owned.push(k)});store.set('closet',closet)};
+// 2026-12-06 bug fix: give back the glass shoes and the fence gems that went missing
+if(!store.get('fix1',false)&&store.get('closet',null)){if(!closet.owned.includes('shoes:glass'))closet.owned.push('shoes:glass');closet.gems+=3;store.set('closet',closet);store.set('fix1',true)}
 const owns=k=>closet.owned.includes(k);
 function addGems(n){if(n>0){closet.gems+=n;saveCloset()}}
 function itemName(k){const [s,id]=k.split(':');if(s==='home')return (homeItem(id)||{name:id}).name;const d=DOLL[s];if(d.items){const it=d.items.find(x=>x[0]===id);return it?it[1]:id}return (d.colors[id]||[id])[0]+(s==='col'?'衣服':s==='hairC'?'頭髮':'眼睛')}
@@ -1046,6 +1049,11 @@ function wardrobe(hc,back){
 }
 
 
+/* ---------- keep open tabs in sync (an old tab must not overwrite newer progress) ---------- */
+window.addEventListener('storage',e=>{try{if(!e.key||!e.key.startsWith('bishun:')||e.newValue==null)return;const k=e.key.slice(7),v=JSON.parse(e.newValue);
+  if(k==='closet'&&v&&Array.isArray(v.owned)){const own=[...new Set([...v.owned,...closet.owned])];closet={...closet,...v,owned:own}}
+  else if(k==='rprog')rprog=v;else if(k==='lp')lp=v;else if(k==='bp')bp=v;else if(k==='streak')streak=v;else if(k==='levels'&&Array.isArray(v))levels=v;
+}catch(err){}});
 /* ---------- progress backup ---------- */
 const BK_HEAD='筆順小畫家進度備份';
 let DLNS=null;try{if(window.claude&&claude.use)claude.use('downloads').then(x=>{DLNS=x},()=>{})}catch(e){}
@@ -1110,7 +1118,7 @@ function loadBackup(){
     if(!go.dataset.sure){go.dataset.sure=1;go.textContent='會換掉現在的進度，再按一次確認';return}
     try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bishun:'))old.push(k)}
       old.forEach(k=>localStorage.removeItem(k));
-      for(const k in o.data)localStorage.setItem('bishun:'+k,o.data[k]);}
+      for(const k in o.data)localStorage.setItem('bishun:'+k,o.data[k]);localStorage.setItem('bishun:fix1','true');}
     catch(e){er.style.color='';er.textContent='還原失敗，請再試一次';return}
     er.style.color='var(--leaf)';er.textContent='還原好了！重新整理中…';setTimeout(()=>location.reload(),600)};
 }

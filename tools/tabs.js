@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});const errs=[];
+const A=await ctx.newPage(),B=await ctx.newPage();[A,B].forEach(p=>p.on('pageerror',e=>errs.push(e.message)));
+await A.goto('http://localhost:8765/test.html');await A.evaluate(()=>{localStorage.clear();localStorage.setItem('bishun:closet',JSON.stringify({gems:10,owned:['home:fence'],wear:{}}))});
+await A.reload();await A.waitForTimeout(500);await B.goto('http://localhost:8765/test.html');await B.waitForTimeout(500);
+console.log('after fix',await A.evaluate(()=>localStorage.getItem('bishun:closet')));
+await A.evaluate(()=>{closet.owned.push('home:bed');closet.gems-=5;saveCloset()});await B.waitForTimeout(300);
+await B.evaluate(()=>{addGems(2)});
+console.log('final',await A.evaluate(()=>localStorage.getItem('bishun:closet')));
+await A.reload();await A.waitForTimeout(400);console.log('reload',await A.evaluate(()=>closet.gems+' '+closet.owned.join(',')));
+console.log(errs);await b.close()})();
