@@ -494,7 +494,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-f</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-g</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1323,7 +1323,7 @@ function loadBackup(){
   go.onclick=()=>{const gf=parseGift(rt.value);
     if(gf){const used=store.get('gifts',[]),again=used.includes(gf.gift);
       const add=gf.owned.filter(k=>!closet.owned.includes(k));add.forEach(k=>closet.owned.push(k));const gg=again?0:Math.max(0,Math.min(99,gf.gems|0));closet.gems+=gg;saveCloset();if(!again)used.push(gf.gift);store.set('gifts',used);
-      er.style.color='var(--leaf)';er.textContent=(add.length||gg)?`補好了！加回 ${add.length} 樣東西${gg?`和 ${gg} 顆鑽石💎`:''}，原本的進度都還在。`:'這些東西本來就有了，原本的進度都還在。';sfx.great();confetti();return}
+      er.style.color='var(--leaf)';const nC=closet.owned.filter(k=>!k.startsWith('home:')&&itemCost(k)!==0).length,nH=closet.owned.filter(k=>k.startsWith('home:')).length;er.textContent=((add.length||gg)?`補好了！加回 ${add.length} 樣東西${gg?`和 ${gg} 顆鑽石💎`:''}。`:'這些東西本來就有了。')+`現在共有衣服飾品 ${nC} 件、家具 ${nH} 件。重新整理中…`;sfx.great();confetti();setTimeout(()=>location.reload(),1800);return}
     const o=parseBackup(rt.value);
     if(!o){er.style.color='';er.textContent='這段文字不是正確的備份，請整段重新貼上';return}
     if(!go.dataset.sure){go.dataset.sure=1;go.textContent='會換掉現在的進度，再按一次確認';return}
