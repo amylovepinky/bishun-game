@@ -15,7 +15,7 @@ for(let n=0;n<6;n++){const q=await p.evaluate(()=>MATH_Q[mState().i%100][1]);for
 await p.click('.pk[data-k="1"]');await p.click('.pk[data-k="✔"]');await p.waitForTimeout(200);console.log(await p.textContent('#mer'));
 console.log('stars',await p.evaluate(()=>JSON.stringify(mState())));
 await p.click('#todh');await p.waitForTimeout(400);
-await p.evaluate(()=>{[...document.querySelectorAll('#hg .ct')].find(b=>b.textContent.includes('小沙發')).click()});await p.waitForTimeout(200);await p.click('.over [data-a=y]');await p.waitForTimeout(400);
-await p.screenshot({path:'shots/DH.png'});console.log('after buy',await p.evaluate(()=>JSON.stringify([mState().star,owns('home:msofa')])));
+await p.evaluate(()=>{[...document.querySelectorAll('#hg .ct')].find(b=>b.textContent.includes('圓圓地毯')).click()});await p.waitForTimeout(200);await p.click('.over [data-a=y]');await p.waitForTimeout(400);
+await p.screenshot({path:'shots/DH.png'});console.log('after buy',await p.evaluate(()=>JSON.stringify([mState().star,owns('home:mrug')])));
 console.log(await p.evaluate(()=>MATH_Q.slice(0,100).map(x=>x[0]).join(' | ')));
 console.log(errs);await b.close()})();
