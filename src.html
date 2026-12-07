@@ -488,7 +488,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-b</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-c</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -800,7 +800,7 @@ function recordStage(ref,stars){
   }
   if(ref.boss!=null||ref.s===1){r.gems*=2;r.x2=true}
   r.streakBonus=bumpStreak();r.gems+=r.streakBonus;
-  addGems(r.gems);saveCloset();return r;
+  addGems(r.gems);saveCloset();cloudPoint(ref.boss!=null?`課本闖關 大魔王（第${ref.boss+1}課後）`:`課本闖關 第${ref.k+1}課 ${STAGES[ref.s].name}`);return r;
 }
 function rewardLine(r){return `<p class="gemline">💎 +${r.gems} 顆寶石${r.x2?`<br><small style="color:#7C5CF0;font-weight:700">🚀 自己寫 寶石 ×2！</small>`:''}${r.streakBonus?`<br><small>🔥 今天第一次練習，多送 ${r.streakBonus} 顆（連續 ${streak.n} 天）</small>`:''}</p>`}
 function wearWith(k){const [s,id]=k.split(':'),w={...closet.wear};
@@ -1128,6 +1128,10 @@ async function cloudInit(){
 async function cloudPush(){if(!CLOUD.ready)return;clearTimeout(CLOUD.timer);
   try{const t=+(localStorage.getItem('bishun:savedAt')||0),loc=localSnap();if(!loc.closet||!t)return;
     const data=CLOUD.last?mergeSnap(loc,CLOUD.last,false,false):loc;await CLOUD.doc.set({t,data});CLOUD.last=data;CLOUD.at=Date.now();CLOUD.state='已開啟'}catch(e){CLOUD.state='雲端存檔暫時連不上，進度先存在這台機器'}}
+function cloudPoint(label){if(!CLOUD.ready)return;setTimeout(async()=>{try{await cloudPush();
+  const col=CLOUD.doc.collection('points'),t=Date.now();await col.doc('p'+t).set({t,label:String(label).slice(0,60),data:localSnap()});
+  const q=await col.orderBy('t','desc').get();for(const d of q.docs.slice(12)){try{await col.doc(d.id).delete()}catch(e){}}}catch(e){}},300)}
+async function cloudPoints(){if(!CLOUD.ready)return null;try{const q=await CLOUD.doc.collection('points').orderBy('t','desc').limit(12).get();return q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){return null}}
 window.cloudDirty=()=>{if(!CLOUD.ready)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,2500)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD.ready)cloudPush()});
 setTimeout(cloudInit,0);
@@ -1189,7 +1193,18 @@ function loadBackup(){
     <div class="field"><label for="rf">或選備份檔案</label><input type="file" id="rf" accept=".txt,.json,text/plain"></div>
     <div id="pv"></div><div class="err" id="er"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="go">📥 還原</button><button class="btn alt" id="bk2">回家長設定</button></div>
-    <p class="note" style="margin:0">還原會把這台現在的進度換成備份裡的進度。</p></div>`);
+    <p class="note" style="margin:0">還原會把這台現在的進度換成備份裡的進度。</p></div>
+  <div class="freebox"><b style="font-size:20px">☁️ 雲端還原點</b><p class="note" style="margin:0">每完成一課（或一關、一隻大魔王）就自動存一個，留最近 12 個。還原時只會把東西「加回來」，不會讓現在有的不見。</p><div id="cpl" class="note">讀取中…</div></div>`);
+  cloudPoints().then(list=>{const el=document.getElementById('cpl');if(!el)return;
+    if(!list){el.innerHTML=h(CLOUD.on?'雲端暫時連不上，等一下再試':CLOUD.state);return}
+    if(!list.length){el.textContent='還沒有還原點，完成一課後就會有。';return}
+    el.innerHTML=list.map((p,i)=>{let c={};try{c=JSON.parse(p.data.closet||'{}')}catch(e){}const d=new Date(p.t);
+      return `<div class="pl" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span style="flex:1;min-width:180px"><b>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</b>　${h(p.label||'')}<br>💎${c.gems|0}・${(c.owned||[]).length} 件東西</span><button class="sbtn" data-cp="${i}">還原到這裡</button></div>`}).join('');
+    el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確認';return}
+      const p=list[+b.dataset.cp],loc=localSnap(),res=mergeSnap(loc,p.data,false,false);
+      try{const a=JSON.parse(res.closet||'{}'),pc=JSON.parse(p.data.closet||'{}');a.gems=Math.max(a.gems|0,pc.gems|0);res.closet=JSON.stringify(a)}catch(e){}
+      try{for(const k in res)localStorage.setItem('bishun:'+k,res[k]);localStorage.setItem('bishun:savedAt',String(Date.now()))}catch(e){return}
+      CLOUD.last=null;cloudPush().finally(()=>{er.style.color='var(--leaf)';er.textContent='還原好了！重新整理中…';setTimeout(()=>location.reload(),500)})})});
   bindBack(parentHome);document.getElementById('bk2').onclick=parentHome;
   const rt=document.getElementById('rt'),er=document.getElementById('er'),pv=document.getElementById('pv'),go=document.getElementById('go');
   const prev=()=>{go.dataset.sure='';go.textContent='📥 還原';er.textContent='';if(parseGift(rt.value)){pv.innerHTML='<p class="note" style="color:var(--leaf)">讀到補發：會把東西加進去，不會蓋掉現在的進度</p>';return}const o=parseBackup(rt.value);
@@ -1722,14 +1737,14 @@ const rOpen=(k,m)=>k===0||rStars(k-1,m)>0;
 function raceRecord(k,m,stars){
   const id=levels[k].id,o=rprog[id]||{},old=o[m]||0,mul=m==='self'?2:1;let g=old?0:1;g+=stars;g*=mul;
   o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
-  const sb=bumpStreak();g+=sb;addGems(g);return {gems:g,streakBonus:sb,x2:mul>1};
+  const sb=bumpStreak();g+=sb;addGems(g);cloudPoint(`比賽寫作業 第${k+1}關`);return {gems:g,streakBonus:sb,x2:mul>1};
 }
 const rbStars=(k,m)=>((rprog['B'+levels[k].id]||{})[m])||0;
 function raceBossRecord(k,m,stars){
   const id='B'+levels[k].id,o=rprog[id]||{},old=o[m]||0,firstAny=!Object.values(o).some(x=>x>0);
   const mul=m==='self'?2:1;let g=old?0:3;g+=stars;g*=mul;o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
   let item=nextBossItem();if(item)closet.owned.push(item);
-  const sb=bumpStreak();g+=sb;addGems(g);saveCloset();return {gems:g,streakBonus:sb,bossItem:item,x2:mul>1};
+  const sb=bumpStreak();g+=sb;addGems(g);saveCloset();cloudPoint(`比賽寫作業 大魔王（第${k+1}關後）`);return {gems:g,streakBonus:sb,bossItem:item,x2:mul>1};
 }
 async function raceBossStart(k,m){
   const er=document.getElementById('rer');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
