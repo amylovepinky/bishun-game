@@ -368,8 +368,10 @@ const tint = (hex,a)=>hex+Math.round(a*255).toString(16).padStart(2,'0');
 /* ---------- storage ---------- */
 const store = {
   get(k,d){try{const v=localStorage.getItem('bishun:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('bishun:'+k,JSON.stringify(v))}catch(e){}}
+  set(k,v){try{localStorage.setItem('bishun:'+k,JSON.stringify(v));localStorage.setItem('bishun:savedAt',String(Date.now()))}catch(e){}if(window.cloudDirty)cloudDirty()}
 };
+// remember when this browser's save was first created (to spot a wiped save)
+try{if(!localStorage.getItem('bishun:born')){let any=false;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bishun:')&&k!=='bishun:fix1'){any=true;break}}localStorage.setItem('bishun:born',any?'0':String(Date.now()))}}catch(e){}
 let profile = store.get('profile',{name:'潼潼'});
 let progress = store.get('progress',{});
 let gridType = store.get('grid','tian');
@@ -486,7 +488,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/06-f</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-a</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1091,6 +1093,45 @@ window.addEventListener('storage',e=>{try{if(!e.key||!e.key.startsWith('bishun:'
   if(k==='closet'&&v&&Array.isArray(v.owned)){const own=[...new Set([...v.owned,...closet.owned])];closet={...closet,...v,owned:own}}
   else if(k==='rprog')rprog=v;else if(k==='lp')lp=v;else if(k==='bp')bp=v;else if(k==='streak')streak=v;else if(k==='levels'&&Array.isArray(v))levels=v;
 }catch(err){}});
+/* ---------- cloud save (claude.ai sign-in): survives a wiped browser ---------- */
+const CLOUD={on:false,state:'檢查中…',at:0,ready:false,doc:null,timer:0};
+function localSnap(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bishun:')&&!['bishun:savedAt','bishun:born'].includes(k))d[k.slice(7)]=localStorage.getItem(k)}}catch(e){}return d}
+function mergeSnap(newer,older,freshLocal,localIsOlder){
+  const out={...older,...newer},J=(x,d)=>{try{return x==null?d:JSON.parse(x)}catch(e){return d}};
+  const A=J(newer.closet,null),B=J(older.closet,null);
+  if(A&&B){const c={...A,owned:[...new Set([...(A.owned||[]),...(B.owned||[])])]};
+    if(freshLocal){const loc=localIsOlder?B:A,cl=localIsOlder?A:B;c.gems=(cl.gems|0)+(loc.gems|0)}out.closet=JSON.stringify(c)}
+  const maxMap=(a,b,deep)=>{const r={...b};for(const k in a){const x=a[k],y=b[k];if(deep&&x&&y&&typeof x==='object'){r[k]=Array.isArray(x)?x.map((v,i)=>Math.max(v||0,(y||[])[i]||0)):maxMap(x,y,false)}else r[k]=typeof x==='number'&&typeof y==='number'?Math.max(x,y):(x!==undefined?x:y)}return r};
+  for(const k of ['rprog','lp','bp']){const a=J(newer[k],null),b=J(older[k],null);if(a&&b)out[k]=JSON.stringify(maxMap(a,b,true))}
+  for(const k of ['gifts']){const a=J(newer[k],[]),b=J(older[k],[]);out[k]=JSON.stringify([...new Set([...b,...a])])}
+  return out}
+async function cloudInit(){
+  try{if(!window.claude||!claude.use){CLOUD.state='這裡沒有雲端存檔';return}
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const id=db&&user?await user.id():null;
+    if(!db||!id){CLOUD.state='沒有登入 claude.ai，進度只存在這台機器';return}
+    CLOUD.doc=db.doc('data/users/'+id+'/save');
+    const snap=await CLOUD.doc.get(),cd=snap.exists?snap.data():null;
+    if(!localStorage.getItem('bishun:savedAt')&&localStorage.getItem('bishun:closet'))localStorage.setItem('bishun:savedAt',String(Date.now()));
+    const lt=+(localStorage.getItem('bishun:savedAt')||0),born=+(localStorage.getItem('bishun:born')||0),loc=localSnap();
+    let res=loc,t=Math.max(lt,Date.now());
+    if(cd&&cd.data&&typeof cd.data==='object'){const ct=+cd.t||0,fresh=born>0&&born>ct;
+      res=(ct>lt||fresh)?mergeSnap(cd.data,loc,fresh,true):mergeSnap(loc,cd.data,false,false);
+      const changed=Object.keys(res).some(k=>res[k]!==loc[k]);
+      if(changed){for(const k in res)localStorage.setItem('bishun:'+k,res[k]);localStorage.setItem('bishun:born','0');localStorage.setItem('bishun:savedAt',String(t));
+        let n=0;try{n=+(sessionStorage.getItem('bishun-cloud-rl')||0)}catch(e){}
+        if(n<2){try{sessionStorage.setItem('bishun-cloud-rl',String(n+1))}catch(e){}await CLOUD.doc.set({t,data:res});location.reload();return}}CLOUD.last=res}
+    try{localStorage.setItem('bishun:born','0')}catch(e){}
+    CLOUD.on=true;CLOUD.ready=true;await cloudPush();
+  }catch(e){CLOUD.state='雲端存檔暫時連不上，進度先存在這台機器'}
+}
+async function cloudPush(){if(!CLOUD.ready)return;clearTimeout(CLOUD.timer);
+  try{const t=+(localStorage.getItem('bishun:savedAt')||0),loc=localSnap();if(!loc.closet||!t)return;
+    const data=CLOUD.last?mergeSnap(loc,CLOUD.last,false,false):loc;await CLOUD.doc.set({t,data});CLOUD.last=data;CLOUD.at=Date.now();CLOUD.state='已開啟'}catch(e){CLOUD.state='雲端存檔暫時連不上，進度先存在這台機器'}}
+window.cloudDirty=()=>{if(!CLOUD.ready)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,2500)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD.ready)cloudPush()});
+setTimeout(cloudInit,0);
+function cloudLine(){return CLOUD.on?`☁️ 雲端存檔：<b>已開啟</b>${CLOUD.at?`（${new Date(CLOUD.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} 存好）`:''}。換機器或瀏覽器資料被清掉，登入同一個帳號打開就會自動拿回來。`:`☁️ 雲端存檔：${h(CLOUD.state)}`}
 /* ---------- progress backup ---------- */
 const BK_HEAD='筆順小畫家進度備份';
 let DLNS=null;try{if(window.claude&&claude.use)claude.use('downloads').then(x=>{DLNS=x},()=>{})}catch(e){}
@@ -1102,7 +1143,8 @@ function backupText(){
   const sum=`${ds}｜💎${(c&&c.gems)||0}｜${(c&&c.owned||[]).length}件寶物｜${levels.length}課`;
   return {ds,sum,text:BK_HEAD+'（'+sum+'）\n'+JSON.stringify({app:'bishun',v:1,date:d.toISOString(),data})};
 }
-const GIFT_CODES={'1206':{app:'bishun',gift:'g1206',gems:21,owned:['shoes:glass','home:fence','skirt:gown','top:royal','head:crown']}};
+const GIFT_CODES={'1206':{app:'bishun',gift:'g1206',gems:21,owned:['shoes:glass','home:fence','skirt:gown','top:royal','head:crown']},
+  '1207':{app:'bishun',gift:'g1207',gems:0,owned:['wardrobe','bed','vanity','lipstick','nail','bowbox','rug','fdoll','dhouse','dbag','bunny','bbed','tree','topper','balls','lights','gifts','deer','snowman','chair1','chair2','fence','snowflake'].map(x=>'home:'+x)}};
 const normQ=t=>String(t||'').replace(/[\u201C\u201D\u201E\u201F\u2033\u300C\u300D\uFF02]/g,'"').replace(/[\u2018\u2019\uFF07]/g,"'").replace(/\uFF1A/g,':').replace(/\uFF0C/g,',').replace(/[\uFF5B]/g,'{').replace(/[\uFF5D]/g,'}').replace(/[\uFF3B]/g,'[').replace(/[\uFF3D]/g,']');
 function parseGift(t){t=normQ(t).trim();const c=t.replace(/[^0-9A-Za-z]/g,'');if(GIFT_CODES[c]&&!/[{]/.test(t))return GIFT_CODES[c];
   t=t.replace(/\s+/g,'');const i=t.indexOf('{');if(i<0)return null;
@@ -1193,7 +1235,8 @@ function parentHome(){
       <span class="note">「陪我寫作業」那一關，照陪我寫作業設定的次數。</span></div>
   </div>
   <div class="freebox"><b style="font-size:20px">💾 備份潼潼的進度</b>
-    <p class="note" style="margin:0">鑽石、衣服、小公主的家、星星、關卡和課程，全部都存在這台平板的瀏覽器裡。之後改版不會不見；但清除瀏覽器資料或換平板就會不見，所以偶爾備份一下比較安心。</p>
+    <p class="note" style="margin:0;color:#2E7D5B">${cloudLine()}</p>
+    <p class="note" style="margin:0">鑽石、衣服、小公主的家、星星、關卡和課程，都存在這台平板的瀏覽器裡。之後改版不會不見；但清除瀏覽器資料或換平板就會不見，所以偶爾備份一下比較安心。</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="bku">💾 備份進度</button><button class="btn alt" id="rsu">📥 還原進度</button></div>
     <div class="err" id="bkmsg"></div></div>`);
   bindBack(levelMap);
