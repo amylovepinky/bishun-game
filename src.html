@@ -488,7 +488,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-c</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-d</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1149,7 +1149,7 @@ function backupText(){
 }
 const GIFT_CODES={'1206':{app:'bishun',gift:'g1206',gems:21,owned:['shoes:glass','home:fence','skirt:gown','top:royal','head:crown']},
   '1208':{app:'bishun',gift:'g1208',gems:0,owned:['hair:long','hair:wave','hair:bob','hair:princess','hairC:pinkh','hairC:blond','eyes:star','eyes:lash','eyeC:rose','top:puff','top:cami','top:royal','top:xmas','top:fairy','skirt:tutu','skirt:mermaid','skirt:xmas','skirt:long','skirt:gown','shoes:xmasb','shoes:glass','shoes:ballet','head:bow','head:flower','head:crown','head:tiara','head:santa','head:wreath','ear:heart','ear:diamond','ear:snow','neck:pearl','neck:heart','hand:bag','hand:flowers','hand:wand','hand:candy','back:wings','back:cape']},
-  '1207':{app:'bishun',gift:'g1207',gems:0,owned:['wardrobe','bed','vanity','lipstick','nail','bowbox','rug','fdoll','dhouse','dbag','bunny','bbed','tree','topper','balls','lights','gifts','deer','snowman','chair1','chair2','fence','snowflake'].map(x=>'home:'+x)}};
+  '1207':{app:'bishun',gift:'g1207',gems:0,owned:['wardrobe','bed','vanity','lipstick','nail','lotion','bowbox','rug','fdoll','dhouse','dbag','bunny','bbed','tree','topper','balls','lights','gifts','deer','snowman','chair1','chair2','fence','snowflake'].map(x=>'home:'+x)}};
 const normQ=t=>String(t||'').replace(/[\u201C\u201D\u201E\u201F\u2033\u300C\u300D\uFF02]/g,'"').replace(/[\u2018\u2019\uFF07]/g,"'").replace(/\uFF1A/g,':').replace(/\uFF0C/g,',').replace(/[\uFF5B]/g,'{').replace(/[\uFF5D]/g,'}').replace(/[\uFF3B]/g,'[').replace(/[\uFF3D]/g,']');
 function parseGift(t){t=normQ(t).trim();const c=t.replace(/[^0-9A-Za-z]/g,'');if(GIFT_CODES[c]&&!/[{]/.test(t))return GIFT_CODES[c];
   t=t.replace(/\s+/g,'');const i=t.indexOf('{');if(i<0)return null;
@@ -1215,8 +1215,8 @@ function loadBackup(){
   document.getElementById('rf').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
     const r=new FileReader();r.onload=()=>{rt.value=String(r.result||'');prev()};r.readAsText(f)};
   go.onclick=()=>{const gf=parseGift(rt.value);
-    if(gf){const used=store.get('gifts',[]);if(used.includes(gf.gift)){er.style.color='';er.textContent='這個補發已經用過了喔';return}
-      const add=gf.owned.filter(k=>!closet.owned.includes(k));add.forEach(k=>closet.owned.push(k));const gg=Math.max(0,Math.min(99,gf.gems|0));closet.gems+=gg;saveCloset();used.push(gf.gift);store.set('gifts',used);
+    if(gf){const used=store.get('gifts',[]),again=used.includes(gf.gift);
+      const add=gf.owned.filter(k=>!closet.owned.includes(k));add.forEach(k=>closet.owned.push(k));const gg=again?0:Math.max(0,Math.min(99,gf.gems|0));closet.gems+=gg;saveCloset();if(!again)used.push(gf.gift);store.set('gifts',used);
       er.style.color='var(--leaf)';er.textContent=(add.length||gg)?`補好了！加回 ${add.length} 樣東西${gg?`和 ${gg} 顆鑽石💎`:''}，原本的進度都還在。`:'這些東西本來就有了，原本的進度都還在。';sfx.great();confetti();return}
     const o=parseBackup(rt.value);
     if(!o){er.style.color='';er.textContent='這段文字不是正確的備份，請整段重新貼上';return}
