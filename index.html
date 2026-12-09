@@ -494,7 +494,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/07-g</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/09-a</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1158,7 +1158,10 @@ async function cloudInit(){
 }
 async function cloudPush(){if(!CLOUD.ready)return;clearTimeout(CLOUD.timer);
   try{const t=+(localStorage.getItem('bishun:savedAt')||0),loc=localSnap();if(!loc.closet||!t)return;
-    const data=CLOUD.last?mergeSnap(loc,CLOUD.last,false,false):loc;await CLOUD.doc.set({t,data});CLOUD.last=data;CLOUD.at=Date.now();CLOUD.state='已開啟'}catch(e){CLOUD.state='雲端存檔暫時連不上，進度先存在這台機器'}}
+    let rd=CLOUD.last;try{const sn=await CLOUD.doc.get(),v=sn.exists?sn.data():null;if(v&&v.data&&typeof v.data==='object')rd=v.data}catch(e){}
+    const data=rd?mergeSnap(loc,rd,false,false):loc;
+    try{const rc=JSON.parse(data.closet||'{}'),add=(rc.owned||[]).filter(k=>!closet.owned.includes(k));if(add.length){add.forEach(k=>closet.owned.push(k));localStorage.setItem('bishun:closet',JSON.stringify(closet))}}catch(e){}
+    await CLOUD.doc.set({t,data});CLOUD.last=data;CLOUD.at=Date.now();CLOUD.state='已開啟'}catch(e){CLOUD.state='雲端存檔暫時連不上，進度先存在這台機器'}}
 function cloudPoint(label){if(!CLOUD.ready)return;setTimeout(async()=>{try{await cloudPush();
   const col=CLOUD.doc.collection('points'),t=Date.now();await col.doc('p'+t).set({t,label:String(label).slice(0,60),data:localSnap()});
   const q=await col.orderBy('t','desc').get();for(const d of q.docs.slice(12)){try{await col.doc(d.id).delete()}catch(e){}}}catch(e){}},300)}
