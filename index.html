@@ -496,7 +496,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/12-b</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/12-c</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -2002,6 +2002,15 @@ const FOX_LV=[['easy','🐢 慢慢的',8],['mid','🦊 普通',5],['hard','⚡ �
 let rprog=store.get('rprog',{}); // lessonId -> {trace:stars, self:stars}
 const rStars=(k,m)=>((rprog[levels[k].id]||{})[m])||0;
 const rOpen=(k,m)=>k===0||rStars(k-1,m)>0;
+
+/* ---------- 2026-12-12: 唐詩〈夢李白〉其二, one line per level (inserted once, after the last level with progress) ---------- */
+const POEM_MLB={flag:'poem:mlb2',title:'夢李白',lines:['浮雲終日行','遊子久不至','三夜頻夢君','情親見君意','告歸常局促','苦道來不易','江湖多風波','舟即恐失墜','出門搔白首','若負平生志','冠蓋滿京華','斯人獨憔悴','孰云網恢恢','將老身反累','千秋萬歲名','寂寞身後事']};
+function addPoemLevels(){try{const P=POEM_MLB,used=store.get('gifts',[]);if(used.includes(P.flag))return false;
+  const ids=P.lines.map((_,i)=>'mlb2_'+(i+1));if(levels.some(l=>ids.includes(l.id))){used.push(P.flag);store.set('gifts',used);return false}
+  let at=-1;const rp=l=>Object.values(rprog[l.id]||{}).some(x=>x>0)||Object.values(rprog['B'+l.id]||{}).some(x=>x>0);levels.forEach((l,k)=>{if(rp(l))at=k+1});if(at<0){at=0;levels.forEach((l,k)=>{if((lp[l.id]||[]).some(x=>x>0)||(bp[l.id]||0)>0)at=k+1})}
+  const add=P.lines.map((t,i)=>({id:ids[i],title:`${P.title} 第${i+1}句`,chars:hanOnly(t).join(''),words:t}));
+  levels.splice(at,0,...add);saveLevels();used.push(P.flag);store.set('gifts',used);return true}catch(e){return false}}
+addPoemLevels();
 function raceRecord(k,m,stars){
   const id=levels[k].id,o=rprog[id]||{},old=o[m]||0,mul=m==='self'?2:1;let g=old?0:1;g+=stars;g*=mul;
   o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
