@@ -496,7 +496,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/13-c</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/14-a</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -927,7 +927,7 @@ async function loadText(text,er){
 async function startStage(k,s){
   const l=levels[k],er=document.getElementById('lerr');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
   const r=await loadText(lessonWords(l),er);if(!r)return;
-  const cols=wbParse(r.text,s===2?store.get('wbReps',2):(lvSettings.reps||1));
+  const cols=s===2?wbParse(r.text,store.get('wbReps',2)):raceCols(l,r.text);
   if(!cols.length){if(er){er.style.color='';er.textContent='這一課沒有可以寫的字，請家長檢查設定'}return}
   if(s<2)race({cols,cache:r.cache,mode:STAGES[s].k,gap:foxGapFor(k,s),lesson:{k,s},title:`第${k+1}課・${STAGES[s].name}`});
   else wbAuto({cols,pos:0,ink:{},written:{},stars:0,cache:r.cache,lesson:{k,s:2}});
@@ -2016,6 +2016,14 @@ const POEM_QW={flag:'poem:qw1',title:'送綦毋潛',lines:['聖代無隱者','�
 addPoemLevels(POEM_QW,'qw1_');
 const POEM_QX={flag:'poem:qx1',title:'青溪',lines:['言入黃花川','每逐清溪水','隨山將萬轉','趣途無百里','聲喧亂石中','色靜深松裡','漾漾泛菱荇','澄澄映葭葦','我心素已閒','清川澹如此','請留盤石上','垂釣將已矣']};
 addPoemLevels(POEM_QX,'qx1_');
+/* 2026-12-14 (Amy): poem lines are short, so each poem level writes its line 3 times (each char 3x).
+   Long columns are split so the workbook view stays readable: [example + 1st] [2nd + 3rd]. */
+const isPoemLevel=l=>!!l&&/^(mlb2|sb1|qw1|qx1)_\d+$/.test(l.id);
+function raceCols(l,text){
+  const reps=isPoemLevel(l)?Math.max(3,lvSettings.reps||1):(lvSettings.reps||1),cols=wbParse(text,reps),out=[];
+  for(const c of cols){const n=c.filter(x=>x.model).length;if(!n||c.length<=12){out.push(c);continue}
+    for(let i=0;i<c.length;i+=2*n)out.push(c.slice(i,i+2*n))}
+  return out}
 function raceRecord(k,m,stars){
   const id=levels[k].id,o=rprog[id]||{},old=o[m]||0,mul=m==='self'?2:1;let g=old?0:1;g+=stars;g*=mul;
   o[m]=Math.max(old,stars);rprog[id]=o;store.set('rprog',rprog);
@@ -2037,7 +2045,7 @@ async function raceBossStart(k,m){
 async function raceStart(k,m){
   const l=levels[k],er=document.getElementById('rer');if(er){er.style.color='var(--ink-soft)';er.textContent='準備中…'}
   const r=await loadText(lessonWords(l),er);if(!r)return;
-  const cols=wbParse(r.text,lvSettings.reps||1);if(!cols.length){if(er)er.textContent='這一關沒有可以寫的字，請家長檢查設定';return}
+  const cols=raceCols(l,r.text);if(!cols.length){if(er)er.textContent='這一關沒有可以寫的字，請家長檢查設定';return}
   race({cols,cache:r.cache,mode:m,gap:foxGapFor(k,m==='self'?1:0),rlv:k,title:`第${k+1}關・${l.title}`});
 }
 function raceMap(){
