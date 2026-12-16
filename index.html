@@ -286,6 +286,27 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
   .app.wide .dollstage{position:sticky;top:12px}
   .app.wide .dollstage svg{width:100%;max-height:78vh}
 }
+
+/* ---------- 2026-12-16 創作區滿版 + 可收合物件欄 ---------- */
+.app.studio{max-width:none;padding-inline:12px}
+.app.studio .homewrap,.app.studio .closet{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.app.studio .homestage{position:static;width:min(100%,calc((100vh - 170px)*4/3));margin:0 auto}
+.app.studio .dollstage{position:static}
+.app.studio .dollstage svg{width:auto;height:calc(100vh - 200px);min-height:300px;max-width:100%}
+.app.studio:not(.dopen) .cside{display:none}
+.app.studio .cside>*{flex-shrink:0}
+.app.studio .cside{background:var(--bg,#FFF8FB);border-radius:20px;padding:12px;box-shadow:0 4px 18px #0002;overflow:auto;-webkit-overflow-scrolling:touch}
+@media (min-width:760px){
+  .app.studio.dopen .homewrap,.app.studio.dopen .closet{grid-template-columns:minmax(0,1fr) minmax(300px,400px)}
+  .app.studio .cside{position:sticky;top:8px;max-height:calc(100vh - 24px)}
+  .app.studio.dopen .homestage{width:min(100%,calc((100vh - 170px)*4/3))}
+}
+@media (max-width:759px){
+  .app.studio .cside{position:fixed;left:0;right:0;bottom:0;max-height:46vh;z-index:40;border-radius:22px 22px 0 0;padding:14px 12px calc(76px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 22px #0003}
+  .app.studio .dollstage svg{height:calc(100vh - 230px)}
+}
+.drawbtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:41;background:#C2489B;color:#fff;border-radius:999px;padding:12px 18px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #8E2F70,0 6px 16px #0003}
+.app.studio.dopen .drawbtn{background:#fff;color:#C2489B;box-shadow:0 4px 0 #E6B3D3,0 6px 16px #0002}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -473,7 +494,7 @@ function confetti(){
 /* ---------- screens ---------- */
 const app=document.getElementById('app');
 let cleanup=null;
-function show(html){if(cleanup){cleanup();cleanup=null}app.classList.remove('wide');app.innerHTML=html;window.scrollTo(0,0);return app}
+function show(html){if(cleanup){cleanup();cleanup=null}app.classList.remove('wide','studio','dopen');app.innerHTML=html;window.scrollTo(0,0);return app}
 const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function topbar(title,back){
@@ -496,7 +517,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/14-a</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/16-a</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -962,7 +983,7 @@ function closetPage(tab='hair',back=home){
   ${DOLL[tab].color?`<div class="sec">${DOLL[tab].name}的顏色</div><div class="cgrid colors" id="cc"></div>`:''}
   <div class="err" id="cer"></div></div></div>
   <p class="note">每寫完一次就會得到寶石💎（1～3 顆，寫得越漂亮越多，重玩同一關也有），可以用寶石換新的衣服和飾品。大魔王關🐲會送特別的公主裝喔！</p>`);
-  app.classList.add('wide');
+  studio();
   bindBack(back);
   document.getElementById('ds').innerHTML=dollSVG(closet.wear,{label:'我的娃娃'});
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>closetPage(b.dataset.t,back));
@@ -1235,7 +1256,7 @@ function homePage(tab='room',back=home){
   show(`${topbar('小公主的家',true)}
   <div class="ctabs" role="tablist">${Object.entries(HOME).map(([k,S])=>`<button role="tab" data-h="${k}" aria-selected="${k===tab}">${S.ico} ${S.name}</button>`).join('')}<button role="tab" data-h="ward" aria-selected="${tab==='ward'}">👗 衣櫃</button><button role="tab" data-h="math" aria-selected="false">🧮 娃娃學算術</button></div>
   <div id="hc"></div>`);
-  app.classList.add('wide');bindBack(back);
+  studio();bindBack(back);
   app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>b.dataset.h==='math'?mathPage(()=>homePage(tab,back)):homePage(b.dataset.h,back));
   const hc=document.getElementById('hc');
   if(tab==='ward')return wardrobe(hc,back);
@@ -1265,6 +1286,14 @@ function homePage(tab='room',back=home){
     };hg.appendChild(b)});
 }
 const CROP={top:'34 120 132 112',neck:'52 96 96 84',skirt:'26 186 148 120',shoes:'60 252 80 52',hand:'16 90 120 140',back:'14 90 172 200'};
+
+/* ---------- 創作區滿版：物件欄可收合 (UI only, not part of the save) ---------- */
+const DRAW_KEY='bishunui:drawer';
+const drawerOpen=()=>{try{return localStorage.getItem(DRAW_KEY)!=='0'}catch(e){return true}};
+function studio(){app.classList.add('wide','studio');app.classList.toggle('dopen',drawerOpen());
+  let b=document.getElementById('drawbtn');if(!b){b=document.createElement('button');b.id='drawbtn';b.className='drawbtn';app.appendChild(b)}
+  const lab=()=>{const o=app.classList.contains('dopen');b.textContent=o?'✕ 收起物品':'🧺 打開物品';b.setAttribute('aria-expanded',o)};lab();
+  b.onclick=()=>{const o=!app.classList.contains('dopen');app.classList.toggle('dopen',o);try{localStorage.setItem(DRAW_KEY,o?'1':'0')}catch(e){}lab()}}
 function wardrobe(hc,back){
   if(!owns('home:wardrobe')){hc.innerHTML=`<div class="freebox" style="align-items:center;text-align:center"><div class="giftdoll sm">${homePreview('wardrobe')}</div><h2 style="font-size:22px">還沒有衣櫃喔</h2><p class="note">打敗大魔王🐲就能拿到公主衣櫃，把所有衣服都放進去！</p></div>`;return}
   const slots=['top','skirt','shoes','head','ear','neck','hand','back'];
