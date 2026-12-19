@@ -517,7 +517,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/19-b</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/19-c</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1067,16 +1067,16 @@ const HOME={
 /* ---------- 2026-12-12 rules (approved by parent): prices x3, boss treasure first win only, 拼讀小島 gem transfer ---------- */
 const PRICE_X=3;
 function pgChk(s){let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36).slice(0,4).toUpperCase()}
-function parsePG(t){const m=String(t||'').replace(/\s+/g,'').match(/PG1-([0-9a-z]+)-(\d+)-([0-9A-Z]{1,4})/);if(!m)return null;const n=+m[2];if(!(n>=1&&n<=9999))return null;if(pgChk('pg1|'+m[1]+'|'+m[2])!==m[3])return {bad:true};return {id:m[1],n}}
-function claimPG(t){const c=parsePG(t);if(!c)return {err:'找不到鑽石碼，請把拼讀小島給的整段文字貼上。'};if(c.bad)return {err:'這個鑽石碼不對，請重新複製一次。'};
-  const used=store.get('gifts',[]),key='pg1:'+c.id;if(used.includes(key))return {err:'這個鑽石碼已經領過了喔！'};
-  used.push(key);store.set('gifts',used);closet.gems+=c.n;saveCloset();try{cloudPoint('領拼讀小島的鑽石')}catch(e){}return {n:c.n}}
+function parsePG(t){const m=String(t||'').replace(/\s+/g,'').match(/P([GS])1-([0-9a-z]+)-(\d+)-([0-9A-Z]{1,4})/);if(!m)return null;const kind=m[1]==='S'?'ps1':'pg1',n=+m[3];if(!(n>=1&&n<=9999))return null;if(pgChk(kind+'|'+m[2]+'|'+m[3])!==m[4])return {bad:true};return {id:m[2],n,kind}}
+function claimPG(t){const c=parsePG(t);if(!c)return {err:'找不到鑽石碼或星星碼，請把拼讀小島給的整段文字貼上。'};if(c.bad)return {err:'這個碼不對，請重新複製一次。'};
+  const used=store.get('gifts',[]),key=c.kind+':'+c.id,st=c.kind==='ps1';if(used.includes(key))return {err:st?'這個星星碼已經領過了喔！':'這個鑽石碼已經領過了喔！'};
+  used.push(key);store.set('gifts',used);if(st)mState().star+=c.n;else closet.gems+=c.n;saveCloset();try{cloudPoint(st?'領拼讀小島的星星':'領拼讀小島的鑽石')}catch(e){}return {n:c.n,star:st}}
 function pgOverlay(after){const ov=document.createElement('div');ov.className='over';
-  ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:56px;line-height:1">💎</div><h3>領拼讀小島的鑽石</h3><p class="note" style="margin:0">在拼讀小島按「送出鑽石」，把出現的鑽石碼整段複製，貼在下面。</p><textarea id="pgt" rows="3" style="width:100%;font-size:16px;border-radius:12px;border:2px solid var(--line);padding:8px;box-sizing:border-box" placeholder="貼上：拼讀小島送來 … PG1-…"></textarea><div class="err" id="pge"></div><div class="row"><button class="btn green" id="pgo">領鑽石</button><button class="btn alt" id="pgx">關掉</button></div></div>`;
+  ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:56px;line-height:1">💎</div><h3>領拼讀小島的禮物</h3><p class="note" style="margin:0">在拼讀小島送出鑽石💎或星星⭐，把出現的碼整段複製，貼在下面。鑽石會加到小公主的家，星星會加到娃娃屋。</p><textarea id="pgt" rows="3" style="width:100%;font-size:16px;border-radius:12px;border:2px solid var(--line);padding:8px;box-sizing:border-box" placeholder="貼上：拼讀小島送來 … PG1-… 或 PS1-…"></textarea><div class="err" id="pge"></div><div class="row"><button class="btn green" id="pgo">領鑽石</button><button class="btn alt" id="pgx">關掉</button></div></div>`;
   document.body.appendChild(ov);const e=ov.querySelector('#pge');
   ov.querySelector('#pgx').onclick=()=>{ov.remove();if(after)after()};
   ov.querySelector('#pgo').onclick=()=>{const r=claimPG(ov.querySelector('#pgt').value);if(r.err){sfx.bad();e.style.color='';e.textContent=r.err;return}
-    sfx.great();confetti();e.style.color='var(--leaf)';e.textContent=`領到 ${r.n} 顆鑽石💎！現在有 ${closet.gems} 顆。`;ov.querySelector('#pgo').disabled=true}}
+    sfx.great();confetti();e.style.color='var(--leaf)';e.textContent=r.star?`領到 ${r.n} 顆小星星⭐！娃娃屋現在有 ${mState().star} 顆。`:`領到 ${r.n} 顆鑽石💎！現在有 ${closet.gems} 顆。`;ov.querySelector('#pgo').disabled=true}}
 const HOME_BOSS=['wardrobe','tree','lipstick','topper','fdoll','balls','bed','bunny','lights','dhouse','gifts','deer'];
 function homeItem(id){for(const sc in HOME){const it=HOME[sc].items.find(x=>x[0]===id);if(it)return {scene:sc,id,name:it[1],cost:it[2]>0&&it[5]!=='star'?it[2]*PRICE_X:it[2],box:it[3],draw:it[4],star:it[5]==='star'}}return null}
 const homeHidden=()=>closet.hide||(closet.hide=[]);
@@ -1261,7 +1261,7 @@ function homePage(tab='room',back=home){
   const hc=document.getElementById('hc');
   if(tab==='ward')return wardrobe(hc,back);
   hc.innerHTML=`<div class="homewrap"><div><div class="homestage" id="hstage">${homeSceneSVG(tab)}</div><div class="htool" id="htool"></div></div>
-    <div class="cside">${tab==='dh'?`<div class="gemrow">⭐ <b>${mState().star}</b> 顆小星星 <button class="tool" id="tomath" style="margin-left:8px">🧮 去學算術拿星星</button></div><p class="note" style="margin:0">這是小娃娃的家！在「娃娃學算術」答對一題得一顆星星，每件家具要的星星不一樣，全部加起來剛好 100 顆，答完 100 題就能全部買齊！</p>`:`<div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石・大魔王寶物還有 ${bossLeft()} 件 <button class="tool" id="pgbtn" style="margin-left:8px">💎 領拼讀小島的鑽石</button></div>`}
+    <div class="cside">${tab==='dh'?`<div class="gemrow">⭐ <b>${mState().star}</b> 顆小星星 <button class="tool" id="tomath" style="margin-left:8px">🧮 去學算術拿星星</button><button class="tool" id="pgbtn" style="margin-left:8px">⭐ 領拼讀小島的星星</button></div><p class="note" style="margin:0">這是小娃娃的家！在「娃娃學算術」答對一題得一顆星星，每件家具要的星星不一樣，全部加起來剛好 100 顆，答完 100 題就能全部買齊！</p>`:`<div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石・大魔王寶物還有 ${bossLeft()} 件 <button class="tool" id="pgbtn" style="margin-left:8px">💎 領拼讀小島的鑽石</button></div>`}
     <div class="cgrid" id="hg"></div><div class="err" id="cer"></div>
     <p class="note">💎 的東西用寶石換；🐲 的東西要打敗大魔王才拿得到。已經有的東西，點一下可以收起來或擺出來。</p></div></div>`;
   bindHomeScene(tab,document.getElementById('hstage'),document.getElementById('htool'));
@@ -1510,7 +1510,7 @@ function loadBackup(){
   rt.oninput=prev;
   document.getElementById('rf').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
     const r=new FileReader();r.onload=()=>{rt.value=String(r.result||'');prev()};r.readAsText(f)};
-  go.onclick=()=>{if(parsePG(rt.value)){const r=claimPG(rt.value);er.style.color=r.err?'':'var(--leaf)';er.textContent=r.err||`領到拼讀小島的 ${r.n} 顆鑽石💎！現在有 ${closet.gems} 顆。`;return}
+  go.onclick=()=>{if(parsePG(rt.value)){const r=claimPG(rt.value);er.style.color=r.err?'':'var(--leaf)';er.textContent=r.err||(r.star?`領到拼讀小島的 ${r.n} 顆小星星⭐！娃娃屋現在有 ${mState().star} 顆。`:`領到拼讀小島的 ${r.n} 顆鑽石💎！現在有 ${closet.gems} 顆。`);return}
     const gf=parseGift(rt.value);
     if(gf){const used=store.get('gifts',[]),again=used.includes(gf.gift);
       const add=gf.owned.filter(k=>!closet.owned.includes(k));add.forEach(k=>closet.owned.push(k));const gg=again?0:Math.max(0,Math.min(99,gf.gems|0));closet.gems+=gg;saveCloset();if(!again)used.push(gf.gift);store.set('gifts',used);
