@@ -311,6 +311,7 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
+<div id="wallet" title="寶物錢包" style="max-width:560px;margin:0 auto;padding:12px 12px 0"></div>
 <div class="app" id="app"></div>
 <canvas id="confetti"></canvas>
 
@@ -518,7 +519,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/20-c</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/20-d</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -2660,4 +2661,50 @@ function practice(items,idx,onBack,color='#FF8A2A'){
 
 zyWalk(document.body);
 home();
+/* ---------- 潼潼的寶物錢包 (shared wallet, parent-approved 2026-12-20) ----------
+   The wallet is its own artifact, shown here as a live embed. Games send their one-time codes
+   (same PG1/PS1/AB1 formats as before) into it; 筆順小畫家 collects them. If embeds or sign-in
+   are not available, nothing changes and the old copy-a-code way still works. */
+const WALLET_SLUG='https://claude.ai/artifact/2oT3r9MKyFPJvWAhUKtQUm';
+const WAL={h:null,ready:false,bal:null,input:null};
+async function walletMount(el,input,onMsg){
+  WAL.input=input;
+  try{for(let i=0;i<40&&!window.claude;i++)await new Promise(r=>setTimeout(r,250));if(!window.claude||!claude.use)return;
+    const em=await claude.use('embed');if(!em||!em.render)return;
+    const h=await em.render(el,{server:'Artifacts',tool:'render_artifact',input:{slug:WALLET_SLUG,input}});if(!h)return;
+    WAL.h=h;
+    if(h.onMessage)h.onMessage(m=>{let d=m;try{if(typeof d==='string')d=JSON.parse(d);if(d&&!d.type&&d.data)d=d.data;if(typeof d==='string')d=JSON.parse(d)}catch(e){return}
+      if(!d||typeof d!=='object')return;
+      if(d.type==='ready')WAL.ready=true;else if(d.type==='off')WAL.ready=false;
+      else if(d.type==='bal')WAL.bal={gems:Math.max(0,+d.gems||0),stars:Math.max(0,+d.stars||0),boss:Math.max(0,+d.boss||0),bossTotal:Math.max(0,+d.bossTotal||0),pend:Math.max(0,+d.pend||0)};
+      try{onMsg&&onMsg(d)}catch(e){}});
+  }catch(e){}
+}
+function walletSend(input){if(JSON.stringify(input)===JSON.stringify(WAL.input))return;WAL.input=input;
+  if(WAL.h&&WAL.h.update)try{WAL.h.update({server:'Artifacts',tool:'render_artifact',input:{slug:WALLET_SLUG,input}})}catch(e){}}
+/* show the wallet only on the home screen (marker = a home-only element inside #app) */
+function walletAutoShow(el,app,marker){const f=()=>{el.style.display=app.querySelector(marker)?'':'none'};new MutationObserver(f).observe(app,{childList:true});f()}
+
+/* 筆順小畫家 is the wallet's shop: it collects the codes that 拼讀小島 / 英文小畫家 put in the wallet with the same
+   claimPG() as pasting by hand (bishun:gifts remembers used codes, so nothing counts twice), and tells the wallet its balance. */
+function walletBal(){const o=bossOrder();return {gems:closet.gems|0,stars:mState().star|0,boss:o.filter(k=>owns(k)).length,bossTotal:o.length}}
+let walletUsed=[];
+function walletSync(){walletSend({app:'bishun',bal:walletBal(),used:walletUsed})}
+async function walletCodes(list){
+  for(let i=0;i<60&&!CLOUD.ready;i++)await new Promise(r=>setTimeout(r,500));if(!CLOUD.ready)return; // only after the cloud save is merged
+  const got=[],used=[];
+  for(const code of list.slice(0,50)){const c=parsePG(code);if(!c||c.bad)continue;const key=c.kind+':'+c.id;
+    const r=claimPG(code);used.push(key);if(!r.err)got.push(r)}
+  walletUsed=used;walletSync();
+  if(!got.length)return;
+  const gem=got.filter(r=>!r.star).reduce((a,r)=>a+r.n,0),st=got.filter(r=>r.star).reduce((a,r)=>a+r.n,0);
+  const from=[...new Set(got.map(r=>r.from))].join('和');
+  if(document.querySelector('.hello'))home();
+  const ov=document.createElement('div');ov.className='over';
+  ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:56px;line-height:1">🎁</div><h3>收到${from}的禮物！</h3><p>${gem?`鑽石💎 ${gem} 顆`:''}${gem&&st?'、':''}${st?`星星⭐ ${st} 顆`:''}</p><p class="note" style="margin:0">鑽石可以買小公主的家和衣服，星星可以買娃娃屋的家具。</p><div class="row"><button class="btn green" id="wok">好耶！</button></div></div>`;
+  zyWalk(ov);document.body.appendChild(ov);sfx.great();confetti();ov.querySelector('#wok').onclick=()=>ov.remove()}
+function walletMsg(d){if(d.type==='ready')walletSync();else if(d.type==='codes'&&Array.isArray(d.codes))walletCodes(d.codes.map(String))}
+(()=>{const w=document.getElementById('wallet');walletAutoShow(w,app,'.hello');
+  new MutationObserver(()=>{if(app.querySelector('.hello'))walletSync()}).observe(app,{childList:true});
+  walletMount(w,{app:'bishun',bal:walletBal(),used:[]},walletMsg)})();
 </script>
