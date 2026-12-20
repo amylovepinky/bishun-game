@@ -519,7 +519,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/20-d</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/20-e</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -2673,6 +2673,7 @@ async function walletMount(el,input,onMsg){
     const em=await claude.use('embed');if(!em||!em.render)return;
     const h=await em.render(el,{server:'Artifacts',tool:'render_artifact',input:{slug:WALLET_SLUG,input}});if(!h)return;
     WAL.h=h;
+    const st=x=>{const v=x&&x.status||x;if(v==='blocked'||v==='fallback'){el.dataset.off='1';el.style.display='none'}else if(v==='live'){delete el.dataset.off;if(WAL.show)WAL.show()}};st(h.status);if(h.onStatus)h.onStatus(st);
     if(h.onMessage)h.onMessage(m=>{let d=m;try{if(typeof d==='string')d=JSON.parse(d);if(d&&!d.type&&d.data)d=d.data;if(typeof d==='string')d=JSON.parse(d)}catch(e){return}
       if(!d||typeof d!=='object')return;
       if(d.type==='ready')WAL.ready=true;else if(d.type==='off')WAL.ready=false;
@@ -2683,7 +2684,7 @@ async function walletMount(el,input,onMsg){
 function walletSend(input){if(JSON.stringify(input)===JSON.stringify(WAL.input))return;WAL.input=input;
   if(WAL.h&&WAL.h.update)try{WAL.h.update({server:'Artifacts',tool:'render_artifact',input:{slug:WALLET_SLUG,input}})}catch(e){}}
 /* show the wallet only on the home screen (marker = a home-only element inside #app) */
-function walletAutoShow(el,app,marker){const f=()=>{el.style.display=app.querySelector(marker)?'':'none'};new MutationObserver(f).observe(app,{childList:true});f()}
+function walletAutoShow(el,app,marker){const f=()=>{el.style.display=!el.dataset.off&&app.querySelector(marker)?'':'none'};WAL.show=f;new MutationObserver(f).observe(app,{childList:true});f()}
 
 /* 筆順小畫家 is the wallet's shop: it collects the codes that 拼讀小島 / 英文小畫家 put in the wallet with the same
    claimPG() as pasting by hand (bishun:gifts remembers used codes, so nothing counts twice), and tells the wallet its balance. */
