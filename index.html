@@ -532,7 +532,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/25-c</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/25-d</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1094,7 +1094,9 @@ function pgOverlay(after){const ov=document.createElement('div');ov.className='o
   ov.querySelector('#pgo').onclick=()=>{const r=claimPG(ov.querySelector('#pgt').value);if(r.err){sfx.bad();e.style.color='';e.textContent=r.err;return}
     sfx.great();confetti();e.style.color='var(--leaf)';e.textContent=r.star?`領到${r.from}的 ${r.n} 顆小星星⭐！娃娃屋現在有 ${mState().star} 顆。`:`領到 ${r.n} 顆鑽石💎！現在有 ${closet.gems} 顆。`;ov.querySelector('#pgo').disabled=true}}
 const HOME_BOSS=['wardrobe','tree','lipstick','topper','fdoll','balls','bed','bunny','lights','dhouse','gifts','deer'];
-function homeItem(id){for(const sc in HOME){const it=HOME[sc].items.find(x=>x[0]===id);if(it)return {scene:sc,id,name:it[1],cost:it[2]>0?it[2]*(it[5]==='star'?STAR_X:PRICE_X):it[2],box:it[3],draw:it[4],star:it[5]==='star'}}return null}
+const hb=id=>String(id).split('~')[0],homeCopies=id=>closet.owned.filter(k=>k.startsWith('home:'+id+'~')).map(k=>k.slice(5));
+/* 同一個物件可以重複換：複製品記成 home:<id>~2、~3…，放在 owned 裡，雲端合併時一起保留 */
+function homeItem(id){id=hb(id);for(const sc in HOME){const it=HOME[sc].items.find(x=>x[0]===id);if(it)return {scene:sc,id,name:it[1],cost:it[2]>0?it[2]*(it[5]==='star'?STAR_X:PRICE_X):it[2],box:it[3],draw:it[4],star:it[5]==='star'}}return null}
 const homeHidden=()=>closet.hide||(closet.hide=[]);
 const homeLay=sc=>{const L=closet.lay||(closet.lay={});return L[sc]||(L[sc]={})};
 const ME_BOX={room:[168,140,76,152],yard:[84,150,72,140]};
@@ -1272,12 +1274,12 @@ const HW=5,HUW=400*HW;/* 場景有 5 個畫面寬，第 1 個畫面就是原本�
 const PAN_KEY='bishunui:pan',homeView={sc:'',l:0,r:400};
 const panGet=sc=>{try{return +(JSON.parse(localStorage.getItem(PAN_KEY)||'{}')[sc])||0}catch(e){return 0}};
 const panSet=(sc,u)=>{try{const o=JSON.parse(localStorage.getItem(PAN_KEY)||'{}');o[sc]=Math.round(u);localStorage.setItem(PAN_KEY,JSON.stringify(o))}catch(e){}};
-function homeDrop(sc,id){const L=homeLay(sc),o=L[id]||(L[id]={});if(typeof o.x==='number'||homeView.sc!==sc)return;const [cx]=homeCenter(sc,id);if(cx>homeView.l+20&&cx<homeView.r-20)return;o.x=Math.round((homeView.l+homeView.r)/2-cx);homeClamp(sc,id,o)}
+function homeDrop(sc,id){const L=homeLay(sc),o=L[id]||(L[id]={}),cp=String(id).includes('~');if(typeof o.x==='number'||homeView.sc!==sc)return;const [cx]=homeCenter(sc,id);if(!cp&&cx>homeView.l+20&&cx<homeView.r-20)return;o.x=Math.round((homeView.l+homeView.r)/2-cx+(cp?(Math.random()-.5)*90:0));if(cp)o.y=Math.round((Math.random()-.5)*30);homeClamp(sc,id,o)}
 function homeClamp(sc,id,o){const [cx,cy]=homeCenter(sc,id),lo=id==='_me'?90:30;if(typeof o.x==='number')o.x=Math.max(30-cx,Math.min(HUW-30-cx,o.x));if(typeof o.y==='number')o.y=Math.max(lo-cy,Math.min(295-cy,o.y));if(typeof o.s==='number'&&!(o.s>=.4&&o.s<=3))o.s=1;return o}
 function homeTF(sc,id){const o=homeClamp(sc,id,homeLay(sc)[id]||{}),[cx,cy]=homeCenter(sc,id),sz=o.s||1;return `translate(${(cx+(o.x||0)).toFixed(1)} ${(cy+(o.y||0)).toFixed(1)}) scale(${sz.toFixed(3)}) translate(${-cx} ${-cy})`}
 const BACKS={mtv:()=>`<rect x="66" y="54" width="68" height="46" rx="8" fill="#5B6FC4" stroke="#4A62B8" stroke-width="4"/><rect x="82" y="62" width="36" height="28" rx="5" fill="#4A62B8"/>${[66,71,76,81].map(y=>`<path d="M88 ${y}h24" stroke="#7F90DA" stroke-width="2" stroke-linecap="round"/>`).join('')}<circle cx="100" cy="86" r="2.4" fill="#FFD45C"/><path d="M90 100l-8 10M110 100l8 10" stroke="#4A62B8" stroke-width="3"/><path d="M86 46l14 8 14-8" stroke="#4A62B8" stroke-width="2" fill="none"/>`};
 function homeSceneSVG(sc){const S=HOME[sc],on=id=>owns('home:'+id)&&!homeHidden().includes(id),MK=['lipstick','nail','lotion','bowbox'],L=homeLay(sc);
-  const b=ME_BOX[sc],parts=S.items.filter(it=>on(it[0])).map((it,i)=>({id:it[0],z:L[it[0]]&&L[it[0]].z!=null?L[it[0]].z:i*.001,svg:L[it[0]]&&L[it[0]].f&&BACKS[it[0]]?BACKS[it[0]]():MK.includes(it[0])&&!on('vanity')?`<g transform="translate(-30 104)">${it[4]()}</g>`:it[4]()}));
+  const b=ME_BOX[sc],parts=S.items.filter(it=>on(it[0])).flatMap(it=>[[it[0],it],...homeCopies(it[0]).map(c=>[c,it])]).map(([pid,it],i)=>({id:pid,z:L[pid]&&L[pid].z!=null?L[pid].z:i*.001,svg:L[pid]&&L[pid].f&&BACKS[it[0]]?BACKS[it[0]]():MK.includes(it[0])&&!on('vanity')?`<g transform="translate(-30 104)">${it[4]()}</g>`:it[4]()}));
   parts.push({id:'_me',z:L._me&&L._me.z!=null?L._me.z:1,svg:miniDoll(sc==='dh'?FDOLL:closet.wear,b[0],b[1],b[2],b[3])});
   parts.sort((a,b)=>a.z-b.z);
   const bg=S.bg(),bg2=bg.replace(/<[a-z]+ data-one="1"[^>]*\/>/g,'');/* 太陽、月亮只畫在第 1 間 */return `<svg viewBox="0 0 ${HUW} 300" class="homescene" role="img" aria-label="${S.name}">${[...Array(HW)].map((_,i)=>`<g transform="${i%2&&['yard','pet','beach','snow','spring'].includes(sc)?`translate(${400*(i+1)} 0) scale(-1 1)`:`translate(${400*i} 0)`}">${i?bg2:bg}</g>`).join('')}${parts.map(p=>`<g class="hi" data-id="${p.id}" transform="${homeTF(sc,p.id)}">${p.svg}</g>`).join('')}</svg>`}
@@ -1302,11 +1304,11 @@ function bindHomeScene(sc,stage,tool){
   cleanup=()=>{window.removeEventListener('resize',onRs);cancelAnimationFrame(edge&&edge.raf)};
   const stopEdge=()=>{if(edge)cancelAnimationFrame(edge.raf);edge=null};
   const edgeRun=()=>{if(!edge||!drag)return stopEdge();const before=pan;setPan(pan+edge.dir*9,false);const d=pan-before;if(d){drag.x0-=d;const o=get(sel);o.x=drag.ox+(edge.cx-drag.x0)*unit();homeClamp(sc,sel,o);apply(sel)}edge.raf=requestAnimationFrame(edgeRun)};
-  const drawTool=()=>{tool.innerHTML=sel?`<b>✋ ${nameOf(sel)}</b><button class="sbtn" data-t="m">－ 變小</button><button class="sbtn" data-t="p">＋ 變大</button><button class="sbtn" data-t="r">↺ 回原位</button>${BACKS[sel]?`<button class="sbtn" data-t="f">🔄 ${get(sel).f?'翻回正面':'翻到背面'}</button>`:''}`:`<span class="note">👆 按住東西拖到想放的地方・👉 空白的地方左右滑，看其他房間</span><button class="sbtn" data-t="me">👧 找回娃娃</button><button class="sbtn" data-t="all">↺ 全部回原位</button>`;
+  const drawTool=()=>{tool.innerHTML=sel?`<b>✋ ${nameOf(sel)}</b><button class="sbtn" data-t="m">－ 變小</button><button class="sbtn" data-t="p">＋ 變大</button><button class="sbtn" data-t="r">↺ 回原位</button>${BACKS[hb(sel)]?`<button class="sbtn" data-t="f">🔄 ${get(sel).f?'翻回正面':'翻到背面'}</button>`:''}`:`<span class="note">👆 按住東西拖到想放的地方・👉 空白的地方左右滑，看其他房間</span><button class="sbtn" data-t="me">👧 找回娃娃</button><button class="sbtn" data-t="all">↺ 全部回原位</button>`;
     tool.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
       if(t==='me'){const o=get('_me');delete o.x;delete o.y;delete o.s;homeDrop(sc,'_me');saveCloset();return homePage(sc,homePage.back)}
       if(t==='all'){if(b.dataset.sure){closet.lay[sc]={};saveCloset();return homePage(sc,homePage.back)}b.dataset.sure=1;b.textContent='再按一次確認';return}
-      const o=get(sel);if(t==='f'){if(o.f)delete o.f;else o.f=1;const g=svg.querySelector(`.hi[data-id="${sel}"]`);if(g)g.innerHTML=o.f?BACKS[sel]():homeItem(sel).draw();saveCloset();drawTool();return}if(t==='r'){delete o.x;delete o.y;delete o.s}else{o.s=Math.max(.4,Math.min(3,(o.s||1)*(t==='p'?1.15:1/1.15)))}apply(sel);saveCloset()})};
+      const o=get(sel);if(t==='f'){if(o.f)delete o.f;else o.f=1;const g=svg.querySelector(`.hi[data-id="${sel}"]`);if(g)g.innerHTML=o.f?BACKS[hb(sel)]():homeItem(sel).draw();saveCloset();drawTool();return}if(t==='r'){delete o.x;delete o.y;delete o.s}else{o.s=Math.max(.4,Math.min(3,(o.s||1)*(t==='p'?1.15:1/1.15)))}apply(sel);saveCloset()})};
   const select=id=>{sel=id;svg.querySelectorAll('.hi').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));
     if(id){const g=svg.querySelector(`.hi[data-id="${id}"]`);let mz=1;Object.values(L).forEach(o=>{if(o&&o.z>mz)mz=o.z});get(id).z=mz+1;svg.appendChild(g)}drawTool()};
   svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.hi');ptr.set(e.pointerId,[e.clientX,e.clientY]);
@@ -1338,19 +1340,27 @@ function homePage(tab='room',back=home){
   app.classList.add('hfull');hc.innerHTML=`<div class="homewrap"><div class="hleft"><div class="homestage" id="hstage">${homeSceneSVG(tab)}<div class="htool" id="htool"></div></div></div>
     <div class="cside">${tab==='dh'?`<div class="gemrow">⭐ <b>${mState().star}</b> 顆小星星 <button class="tool" id="tomath" style="margin-left:8px">🧮 去學算術拿星星</button><button class="tool" id="pgbtn" style="margin-left:8px">⭐ 領星星（拼讀小島・英文小畫家）</button></div><p class="note" style="margin:0">這是小娃娃的家！在「娃娃學算術」答對一題得一顆星星，每件家具要的星星不一樣。拼讀小島和英文小畫家的星星也可以拿來這裡換喔！</p>`:`<div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石・大魔王寶物還有 ${bossLeft()} 件 <button class="tool" id="pgbtn" style="margin-left:8px">💎 領拼讀小島的鑽石</button></div>`}
     <div class="cgrid" id="hg"></div><div class="err" id="cer"></div>
-    <p class="note">💎 的東西用寶石換；🐲 的東西要打敗大魔王才拿得到。已經有的東西，點一下可以收起來或擺出來。</p></div></div>`;
+    <p class="note">💎 的東西用寶石換；🐲 的東西要打敗大魔王才拿得到。已經有的東西點一下，可以再換一個，或收起來、擺出來。</p></div></div>`;
   bindHomeScene(tab,document.getElementById('hstage'),document.getElementById('htool'));
   const tm=document.getElementById('tomath');if(tm)tm.onclick=()=>mathPage(()=>homePage(tab,back));{const pb=document.getElementById('pgbtn');if(pb)pb.onclick=()=>pgOverlay(()=>homePage(tab,back))}
   const hg=document.getElementById('hg'),cer=document.getElementById('cer');
   HOME[tab].items.forEach(([id])=>{const it=homeItem(id),k='home:'+id,own=owns(k),hid=homeHidden().includes(id);
     const b=document.createElement('button');b.className='ct'+(own?'':' lock');b.setAttribute('aria-pressed',own&&!hid);
-    b.innerHTML=`<span class="pv">${homePreview(id)}</span><span class="nm">${h(it.name)}</span>${own?`<span class="cost">${hid?'收起來了':'✓ 擺出來'}</span>`:`<span class="cost">${it.star?'⭐ '+it.cost:it.cost<0?'🐲 大魔王':'💎 '+it.cost}</span>`}`;
+    b.innerHTML=`<span class="pv">${homePreview(id)}</span><span class="nm">${h(it.name)}</span>${own?`<span class="cost">${hid?'收起來了':'✓ 擺出來'}${homeCopies(id).length?` ×${homeCopies(id).length+1}`:''}</span>`:`<span class="cost">${it.star?'⭐ '+it.cost:it.cost<0?'🐲 大魔王':'💎 '+it.cost}</span>`}`;
     b.onclick=()=>{
       if(!own&&it.star){const M=mState();if(M.star<it.cost){sfx.bad();cer.textContent=`還差 ⭐${it.cost-M.star} 顆，去「娃娃學算術」答題拿星星吧！`;return}
         const ov=document.createElement('div');ov.className='over';
         ov.innerHTML=`<div class="box" role="dialog"><div class="giftdoll sm">${homePreview(id)}</div><h3>用 ⭐${it.cost} 換「${h(it.name)}」？</h3><div class="row"><button class="btn green" data-a="y">換！</button><button class="btn alt" data-a="n">再想想</button></div></div>`;
         document.body.appendChild(ov);
         ov.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{ov.remove();if(x.dataset.a==='y'){M.star-=it.cost;closet.owned.push(k);homeDrop(tab,id);saveCloset();sfx.great();confetti();homePage(tab,back)}});return}
+      if(own&&it.cost>0){const n=homeCopies(id).length+1,ic=it.star?'⭐':'💎',ov=document.createElement('div');ov.className='over';
+        ov.innerHTML=`<div class="box" role="dialog"><div class="giftdoll sm">${homePreview(id)}</div><h3>「${h(it.name)}」已經有 ${n} 個</h3><p class="note" style="margin:0">想要再一個嗎？</p><div class="row" style="flex-wrap:wrap"><button class="btn green" data-a="buy">再換一個 ${ic}${it.cost}</button><button class="btn alt" data-a="tog">${hid?'擺出來':'全部收起來'}</button><button class="btn alt" data-a="n">再想想</button></div><div class="err" id="cpe"></div></div>`;
+        document.body.appendChild(ov);
+        ov.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='n')return ov.remove();
+          if(a==='tog'){ov.remove();const H=homeHidden();if(hid){H.splice(H.indexOf(id),1);homeDrop(tab,id)}else H.push(id);saveCloset();return homePage(tab,back)}
+          const M=mState(),have=it.star?M.star:closet.gems;if(have<it.cost){sfx.bad();ov.querySelector('#cpe').textContent=it.star?`還差 ⭐${it.cost-have} 顆，去「娃娃學算術」答題拿星星吧！`:`還差 💎${it.cost-have} 顆，去寫字拿寶石吧！`;return}
+          ov.remove();if(it.star)M.star-=it.cost;else closet.gems-=it.cost;let k2=2;while(owns(`home:${id}~${k2}`))k2++;const cid=`${id}~${k2}`;closet.owned.push('home:'+cid);
+          if(hid){const H=homeHidden();H.splice(H.indexOf(id),1)}homeDrop(tab,cid);saveCloset();sfx.great();confetti();homePage(tab,back)});return}
       if(own){const H=homeHidden();if(hid){H.splice(H.indexOf(id),1);homeDrop(tab,id)}else H.push(id);saveCloset();return homePage(tab,back)}
       if(it.cost<0){sfx.bad();cer.textContent='這是大魔王的寶物，打敗大魔王🐲就能得到！';return}
       if(closet.gems<it.cost){sfx.bad();cer.textContent=`還差 💎${it.cost-closet.gems} 顆，去寫字拿寶石吧！`;return}
