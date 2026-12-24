@@ -306,6 +306,19 @@ h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
   .app.studio .cside{position:fixed;left:0;right:0;bottom:0;max-height:46vh;z-index:40;border-radius:22px 22px 0 0;padding:14px 12px calc(76px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 22px #0003}
   .app.studio .dollstage svg{height:calc(100vh - 230px)}
 }
+.app.hfull{padding-bottom:0}
+.app.hfull .homewrap{margin-top:6px;gap:0}
+.app.hfull .homestage{position:relative!important;width:auto!important;margin:0 -12px;border-radius:0;box-shadow:none;overflow:hidden;background:#FDE2F0}
+.app.hfull .homescene{width:auto;max-width:none;will-change:transform}
+.app.hfull .htool{position:absolute;top:8px;left:8px;right:8px;margin:0;z-index:5;background:rgba(255,255,255,.88);border-radius:16px;padding:6px 8px;gap:6px;box-shadow:0 3px 10px #0002}
+.app.hfull .htool .note{font-size:14px;min-width:160px}
+.hnav{position:absolute;left:0;right:0;top:50%;height:0;z-index:4;pointer-events:none}
+.hpg{position:absolute;top:-40px;width:48px;height:80px;border-radius:24px;background:rgba(255,255,255,.8);font-size:24px;color:#C2489B;box-shadow:0 4px 12px #0003;pointer-events:auto}
+.hpg.l{left:8px}.hpg.r{right:8px}.hpg[hidden]{display:none}
+.hpno{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.9);border-radius:16px;padding:6px 12px;font-size:15px;font-weight:700;color:#C2489B;box-shadow:0 3px 10px #0002}
+.app.hfull.dopen .hpno{display:none}
+@media (max-width:759px){.app.hfull .htool{left:6px;right:auto;max-width:calc(100% - 12px);padding:4px 6px}.app.hfull .htool .note{display:none}.app.hfull .htool .sbtn{font-size:14px;padding:6px 10px}}
+@media (min-width:760px){.app.hfull.dopen .homestage{margin-right:0;border-radius:0 20px 20px 0}.app.hfull .cside{max-height:calc(100vh - 140px)}}
 .drawbtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:41;background:#C2489B;color:#fff;border-radius:999px;padding:12px 18px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #8E2F70,0 6px 16px #0003}
 .app.studio.dopen .drawbtn{background:#fff;color:#C2489B;box-shadow:0 4px 0 #E6B3D3,0 6px 16px #0002}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -496,7 +509,7 @@ function confetti(){
 /* ---------- screens ---------- */
 const app=document.getElementById('app');
 let cleanup=null;
-function show(html){if(cleanup){cleanup();cleanup=null}app.classList.remove('wide','studio','dopen');app.innerHTML=html;window.scrollTo(0,0);return app}
+function show(html){if(cleanup){cleanup();cleanup=null}app.classList.remove('wide','studio','dopen','hfull');app.innerHTML=html;window.scrollTo(0,0);return app}
 const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function topbar(title,back){
@@ -519,7 +532,7 @@ function home(){
   <button class="world" data-go="units" style="--c:#22A86A;--cbg:${tint('#22A86A',.13)}"><div class="ico">氵</div><div><h2>部首樂園</h2><p>${UNITS.length} 個常用部首，已闖 ${doneUnits} 關</p></div><div class="go">›</div></button>
   <button class="world" data-go="free" style="--c:#7C5CF0;--cbg:${tint('#7C5CF0',.13)}"><div class="ico">字</div><div><h2>自由練習</h2><p>想寫哪個字都可以，名字也能練</p></div><div class="go">›</div></button>
   <div class="freebox" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${judgeBtn()}<span class="note" id="judgeNote" style="flex:1;min-width:180px">${judgeNote()}</span></div>
-  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/25-a</span></p>`);
+  <p class="note">筆順依照教育部《常用國字標準字體筆順》。用手指在格子裡寫，每一筆都會檢查喔！<br><span style="opacity:.6">版本 12/25-b</span></p>`);
   if(FIXED1){FIXED1=false;const ov=document.createElement('div');ov.className='over';ov.innerHTML=`<div class="box" role="dialog"><div style="font-size:64px">👠💎</div><h3>補回來了！</h3><p>玻璃鞋回到衣櫃了，還多送 3 顆鑽石💎</p><div class="row"><button class="btn green" id="fxok">好耶！</button></div></div>`;document.body.appendChild(ov);document.getElementById('fxok').onclick=()=>ov.remove()}
   getChar('永').then(r=>{if(r)document.getElementById('heroMini')?.appendChild(miniSVG(makeStrokes(r,0,99),'var(--sun)'))});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({race:raceMap,hw:wbSetup,levels:levelMap,closet:()=>closetPage('hair',home),house:()=>homePage('room',home),basic:basicList,units:unitList,free:freePage})[b.dataset.go]());
@@ -1255,39 +1268,62 @@ ME_BOX.party=[176,150,60,136];
 var BOSS_MORE=['home:ptbun','home:bdcake','home:tybear','top:fur','home:ptcat','home:bcdolphin','home:swcastle','home:spsakura','home:ptdog','skirt:cakeskirt','home:tyslide','home:bcboat','home:sprainbow','home:swthrone','home:bdbigbox','home:tymusic','home:bcthrone','home:swbear','home:spunicorn','home:bddisco'];
 
 function homeCenter(sc,id){if(id==='_me'){const b=ME_BOX[sc];return [b[0]+b[2]/2,b[1]+b[3]]}const b=homeItem(id).box.split(/\s+/).map(Number);return [b[0]+b[2]/2,b[1]+b[3]/2]}
-function homeClamp(sc,id,o){const [cx,cy]=homeCenter(sc,id),lo=id==='_me'?90:30;if(typeof o.x==='number')o.x=Math.max(30-cx,Math.min(370-cx,o.x));if(typeof o.y==='number')o.y=Math.max(lo-cy,Math.min(295-cy,o.y));if(typeof o.s==='number'&&!(o.s>=.4&&o.s<=3))o.s=1;return o}
+const HW=5,HUW=400*HW;/* 場景有 5 個畫面寬，第 1 個畫面就是原本的 400×300 房間，舊的擺設位置不變 */
+const PAN_KEY='bishunui:pan',homeView={sc:'',l:0,r:400};
+const panGet=sc=>{try{return +(JSON.parse(localStorage.getItem(PAN_KEY)||'{}')[sc])||0}catch(e){return 0}};
+const panSet=(sc,u)=>{try{const o=JSON.parse(localStorage.getItem(PAN_KEY)||'{}');o[sc]=Math.round(u);localStorage.setItem(PAN_KEY,JSON.stringify(o))}catch(e){}};
+function homeDrop(sc,id){const L=homeLay(sc),o=L[id]||(L[id]={});if(typeof o.x==='number'||homeView.sc!==sc)return;const [cx]=homeCenter(sc,id);if(cx>homeView.l+20&&cx<homeView.r-20)return;o.x=Math.round((homeView.l+homeView.r)/2-cx);homeClamp(sc,id,o)}
+function homeClamp(sc,id,o){const [cx,cy]=homeCenter(sc,id),lo=id==='_me'?90:30;if(typeof o.x==='number')o.x=Math.max(30-cx,Math.min(HUW-30-cx,o.x));if(typeof o.y==='number')o.y=Math.max(lo-cy,Math.min(295-cy,o.y));if(typeof o.s==='number'&&!(o.s>=.4&&o.s<=3))o.s=1;return o}
 function homeTF(sc,id){const o=homeClamp(sc,id,homeLay(sc)[id]||{}),[cx,cy]=homeCenter(sc,id),sz=o.s||1;return `translate(${(cx+(o.x||0)).toFixed(1)} ${(cy+(o.y||0)).toFixed(1)}) scale(${sz.toFixed(3)}) translate(${-cx} ${-cy})`}
 const BACKS={mtv:()=>`<rect x="66" y="54" width="68" height="46" rx="8" fill="#5B6FC4" stroke="#4A62B8" stroke-width="4"/><rect x="82" y="62" width="36" height="28" rx="5" fill="#4A62B8"/>${[66,71,76,81].map(y=>`<path d="M88 ${y}h24" stroke="#7F90DA" stroke-width="2" stroke-linecap="round"/>`).join('')}<circle cx="100" cy="86" r="2.4" fill="#FFD45C"/><path d="M90 100l-8 10M110 100l8 10" stroke="#4A62B8" stroke-width="3"/><path d="M86 46l14 8 14-8" stroke="#4A62B8" stroke-width="2" fill="none"/>`};
 function homeSceneSVG(sc){const S=HOME[sc],on=id=>owns('home:'+id)&&!homeHidden().includes(id),MK=['lipstick','nail','lotion','bowbox'],L=homeLay(sc);
   const b=ME_BOX[sc],parts=S.items.filter(it=>on(it[0])).map((it,i)=>({id:it[0],z:L[it[0]]&&L[it[0]].z!=null?L[it[0]].z:i*.001,svg:L[it[0]]&&L[it[0]].f&&BACKS[it[0]]?BACKS[it[0]]():MK.includes(it[0])&&!on('vanity')?`<g transform="translate(-30 104)">${it[4]()}</g>`:it[4]()}));
   parts.push({id:'_me',z:L._me&&L._me.z!=null?L._me.z:1,svg:miniDoll(sc==='dh'?FDOLL:closet.wear,b[0],b[1],b[2],b[3])});
   parts.sort((a,b)=>a.z-b.z);
-  return `<svg viewBox="0 0 400 300" class="homescene" role="img" aria-label="${S.name}">${S.bg()}${parts.map(p=>`<g class="hi" data-id="${p.id}" transform="${homeTF(sc,p.id)}">${p.svg}</g>`).join('')}</svg>`}
+  const bg=S.bg();return `<svg viewBox="0 0 ${HUW} 300" class="homescene" role="img" aria-label="${S.name}">${[...Array(HW)].map((_,i)=>`<g transform="${i%2?`translate(${400*(i+1)} 0) scale(-1 1)`:`translate(${400*i} 0)`}">${bg}</g>`).join('')}${parts.map(p=>`<g class="hi" data-id="${p.id}" transform="${homeTF(sc,p.id)}">${p.svg}</g>`).join('')}</svg>`}
 function bindHomeScene(sc,stage,tool){
   const svg=stage.querySelector('svg'),L=homeLay(sc);let sel=null;const ptr=new Map();let drag=null,pinch=null,changed=false;
   const nameOf=id=>id==='_me'?h(profile.name):h(homeItem(id).name);
   const get=id=>L[id]||(L[id]={});
   const apply=id=>{const g=svg.querySelector(`.hi[data-id="${id}"]`);if(g)g.setAttribute('transform',homeTF(sc,id))};
-  const unit=()=>400/svg.getBoundingClientRect().width;
-  const drawTool=()=>{tool.innerHTML=sel?`<b>✋ ${nameOf(sel)}</b><button class="sbtn" data-t="m">－ 變小</button><button class="sbtn" data-t="p">＋ 變大</button><button class="sbtn" data-t="r">↺ 回原位</button>${BACKS[sel]?`<button class="sbtn" data-t="f">🔄 ${get(sel).f?'翻回正面':'翻到背面'}</button>`:''}`:`<span class="note">👆 用手指按住東西或小女孩，就可以拖到想放的地方；兩隻手指張開、合起來可以變大變小。</span><button class="sbtn" data-t="me">👧 找回娃娃</button><button class="sbtn" data-t="all">↺ 全部回原位</button>`;
+  const unit=()=>HUW/svg.getBoundingClientRect().width;
+  /* 滿版：場景填滿螢幕高度，空白處左右滑動換房間 */
+  let pan=0,maxPan=0,pdrag=null,edge=null;const view=stage;
+  const nav=document.createElement('div');nav.className='hnav';nav.innerHTML=`<button class="hpg l" aria-label="往左邊的房間">◀</button><span class="hpno"></span><button class="hpg r" aria-label="往右邊的房間">▶</button>`;stage.appendChild(nav);
+  const [bl,lab,br]=[nav.children[0],nav.children[1],nav.children[2]];
+  const setPan=(px,anim)=>{pan=Math.max(0,Math.min(maxPan,px));svg.style.transition=anim?'transform .35s ease':'none';svg.style.transform=`translateX(${-pan}px)`;
+    const k=HUW/(svg.getBoundingClientRect().width||1),vw=view.clientWidth;homeView.sc=sc;homeView.l=pan*k;homeView.r=(pan+vw)*k;
+    lab.textContent=`第 ${Math.min(HW,Math.floor((homeView.l+homeView.r)/2/400)+1)} / ${HW} 間`;bl.hidden=pan<=1;br.hidden=pan>=maxPan-1};
+  const savePan=()=>panSet(sc,homeView.l);
+  const fit=()=>{const r=view.getBoundingClientRect(),H=Math.max(240,Math.round(window.innerHeight-r.top-10));view.style.height=H+'px';svg.style.height=H+'px';svg.style.width=(H*HUW/300)+'px';
+    maxPan=Math.max(0,H*HUW/300-view.clientWidth);setPan(panGet(sc)*H/300,false)};
+  bl.onclick=()=>{setPan(pan-view.clientWidth*.8,true);savePan()};br.onclick=()=>{setPan(pan+view.clientWidth*.8,true);savePan()};
+  const onRs=()=>{const u=homeView.l;fit();setPan(u*parseFloat(svg.style.height)/300,false)};window.addEventListener('resize',onRs);
+  cleanup=()=>{window.removeEventListener('resize',onRs);cancelAnimationFrame(edge&&edge.raf)};
+  const stopEdge=()=>{if(edge)cancelAnimationFrame(edge.raf);edge=null};
+  const edgeRun=()=>{if(!edge||!drag)return stopEdge();const before=pan;setPan(pan+edge.dir*9,false);const d=pan-before;if(d){drag.x0-=d;const o=get(sel);o.x=drag.ox+(edge.cx-drag.x0)*unit();homeClamp(sc,sel,o);apply(sel)}edge.raf=requestAnimationFrame(edgeRun)};
+  const drawTool=()=>{tool.innerHTML=sel?`<b>✋ ${nameOf(sel)}</b><button class="sbtn" data-t="m">－ 變小</button><button class="sbtn" data-t="p">＋ 變大</button><button class="sbtn" data-t="r">↺ 回原位</button>${BACKS[sel]?`<button class="sbtn" data-t="f">🔄 ${get(sel).f?'翻回正面':'翻到背面'}</button>`:''}`:`<span class="note">👆 按住東西拖到想放的地方・👉 空白的地方左右滑，看其他房間</span><button class="sbtn" data-t="me">👧 找回娃娃</button><button class="sbtn" data-t="all">↺ 全部回原位</button>`;
     tool.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
-      if(t==='me'){const o=get('_me');delete o.x;delete o.y;delete o.s;saveCloset();return homePage(sc,homePage.back)}
+      if(t==='me'){const o=get('_me');delete o.x;delete o.y;delete o.s;homeDrop(sc,'_me');saveCloset();return homePage(sc,homePage.back)}
       if(t==='all'){if(b.dataset.sure){closet.lay[sc]={};saveCloset();return homePage(sc,homePage.back)}b.dataset.sure=1;b.textContent='再按一次確認';return}
       const o=get(sel);if(t==='f'){if(o.f)delete o.f;else o.f=1;const g=svg.querySelector(`.hi[data-id="${sel}"]`);if(g)g.innerHTML=o.f?BACKS[sel]():homeItem(sel).draw();saveCloset();drawTool();return}if(t==='r'){delete o.x;delete o.y;delete o.s}else{o.s=Math.max(.4,Math.min(3,(o.s||1)*(t==='p'?1.15:1/1.15)))}apply(sel);saveCloset()})};
   const select=id=>{sel=id;svg.querySelectorAll('.hi').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));
     if(id){const g=svg.querySelector(`.hi[data-id="${id}"]`);let mz=1;Object.values(L).forEach(o=>{if(o&&o.z>mz)mz=o.z});get(id).z=mz+1;svg.appendChild(g)}drawTool()};
   svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.hi');ptr.set(e.pointerId,[e.clientX,e.clientY]);
-    if(ptr.size===1){if(!g){select(null);return}if(g.dataset.id!==sel)select(g.dataset.id);const o=get(sel);drag={x0:e.clientX,y0:e.clientY,ox:o.x||0,oy:o.y||0,id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(err){}}
+    if(ptr.size===1){if(!g){select(null);pdrag={x0:e.clientX,p0:pan,id:e.pointerId,t:Date.now()};try{svg.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault();return}if(g.dataset.id!==sel)select(g.dataset.id);const o=get(sel);drag={x0:e.clientX,y0:e.clientY,ox:o.x||0,oy:o.y||0,id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(err){}}
     else if(ptr.size===2&&sel){const [a,b]=[...ptr.values()];pinch={d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,s0:get(sel).s||1};drag=null}
     e.preventDefault()});
-  svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(!sel)return;const o=get(sel);
+  svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pdrag&&pdrag.id===e.pointerId){setPan(pdrag.p0-(e.clientX-pdrag.x0),false);e.preventDefault();return}
+    if(!sel)return;const o=get(sel);
     if(pinch&&ptr.size>=2){const [a,b]=[...ptr.values()];o.s=Math.max(.4,Math.min(3,pinch.s0*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d0));changed=true;apply(sel)}
-    else if(drag&&drag.id===e.pointerId){const u=unit(),[cx,cy]=homeCenter(sc,sel);o.x=drag.ox+(e.clientX-drag.x0)*u;o.y=drag.oy+(e.clientY-drag.y0)*u;homeClamp(sc,sel,o);changed=true;apply(sel)}
+    else if(drag&&drag.id===e.pointerId){const u=unit(),[cx,cy]=homeCenter(sc,sel);o.x=drag.ox+(e.clientX-drag.x0)*u;o.y=drag.oy+(e.clientY-drag.y0)*u;homeClamp(sc,sel,o);changed=true;apply(sel);
+      const vr=view.getBoundingClientRect(),dir=e.clientX<vr.left+44?-1:e.clientX>vr.right-44?1:0;if(!dir)stopEdge();else if(!edge||edge.dir!==dir){stopEdge();edge={dir,cx:e.clientX};edge.raf=requestAnimationFrame(edgeRun)}else edge.cx=e.clientX}
     e.preventDefault()});
-  const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&drag.id===e.pointerId)drag=null;if(!ptr.size&&(changed||sel)){changed=false;saveCloset()}};
+  const up=e=>{if(pdrag&&pdrag.id===e.pointerId){pdrag=null;savePan()}if(edge){stopEdge();savePan()}ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&drag.id===e.pointerId)drag=null;if(!ptr.size&&(changed||sel)){changed=false;saveCloset()}};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('wheel',e=>{if(!sel)return;e.preventDefault();const o=get(sel);o.s=Math.max(.4,Math.min(3,(o.s||1)*(e.deltaY<0?1.08:1/1.08)));apply(sel);saveCloset()},{passive:false});
-  drawTool();
+  drawTool();fit();requestAnimationFrame(fit);
 }
 function homePreview(id){const it=homeItem(id);return `<svg viewBox="${it.box}" class="hpv">${it.draw()}</svg>`}
 function homePage(tab='room',back=home){
@@ -1299,7 +1335,7 @@ function homePage(tab='room',back=home){
   app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>b.dataset.h==='math'?mathPage(()=>homePage(tab,back)):homePage(b.dataset.h,back));
   const hc=document.getElementById('hc');
   if(tab==='ward')return wardrobe(hc,back);
-  hc.innerHTML=`<div class="homewrap"><div><div class="homestage" id="hstage">${homeSceneSVG(tab)}</div><div class="htool" id="htool"></div></div>
+  app.classList.add('hfull');hc.innerHTML=`<div class="homewrap"><div class="hleft"><div class="homestage" id="hstage">${homeSceneSVG(tab)}<div class="htool" id="htool"></div></div></div>
     <div class="cside">${tab==='dh'?`<div class="gemrow">⭐ <b>${mState().star}</b> 顆小星星 <button class="tool" id="tomath" style="margin-left:8px">🧮 去學算術拿星星</button><button class="tool" id="pgbtn" style="margin-left:8px">⭐ 領星星（拼讀小島・英文小畫家）</button></div><p class="note" style="margin:0">這是小娃娃的家！在「娃娃學算術」答對一題得一顆星星，每件家具要的星星不一樣。拼讀小島和英文小畫家的星星也可以拿來這裡換喔！</p>`:`<div class="gemrow">💎 <b>${closet.gems}</b> 顆寶石・大魔王寶物還有 ${bossLeft()} 件 <button class="tool" id="pgbtn" style="margin-left:8px">💎 領拼讀小島的鑽石</button></div>`}
     <div class="cgrid" id="hg"></div><div class="err" id="cer"></div>
     <p class="note">💎 的東西用寶石換；🐲 的東西要打敗大魔王才拿得到。已經有的東西，點一下可以收起來或擺出來。</p></div></div>`;
@@ -1314,14 +1350,14 @@ function homePage(tab='room',back=home){
         const ov=document.createElement('div');ov.className='over';
         ov.innerHTML=`<div class="box" role="dialog"><div class="giftdoll sm">${homePreview(id)}</div><h3>用 ⭐${it.cost} 換「${h(it.name)}」？</h3><div class="row"><button class="btn green" data-a="y">換！</button><button class="btn alt" data-a="n">再想想</button></div></div>`;
         document.body.appendChild(ov);
-        ov.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{ov.remove();if(x.dataset.a==='y'){M.star-=it.cost;closet.owned.push(k);saveCloset();sfx.great();confetti();homePage(tab,back)}});return}
-      if(own){const H=homeHidden();if(hid)H.splice(H.indexOf(id),1);else H.push(id);saveCloset();return homePage(tab,back)}
+        ov.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{ov.remove();if(x.dataset.a==='y'){M.star-=it.cost;closet.owned.push(k);homeDrop(tab,id);saveCloset();sfx.great();confetti();homePage(tab,back)}});return}
+      if(own){const H=homeHidden();if(hid){H.splice(H.indexOf(id),1);homeDrop(tab,id)}else H.push(id);saveCloset();return homePage(tab,back)}
       if(it.cost<0){sfx.bad();cer.textContent='這是大魔王的寶物，打敗大魔王🐲就能得到！';return}
       if(closet.gems<it.cost){sfx.bad();cer.textContent=`還差 💎${it.cost-closet.gems} 顆，去寫字拿寶石吧！`;return}
       const ov=document.createElement('div');ov.className='over';
       ov.innerHTML=`<div class="box" role="dialog"><div class="giftdoll sm">${homePreview(id)}</div><h3>用 💎${it.cost} 換「${h(it.name)}」？</h3><div class="row"><button class="btn green" data-a="y">換！</button><button class="btn alt" data-a="n">再想想</button></div></div>`;
       document.body.appendChild(ov);
-      ov.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{ov.remove();if(x.dataset.a==='y'){closet.gems-=it.cost;closet.owned.push(k);saveCloset();sfx.great();confetti();homePage(tab,back)}});
+      ov.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{ov.remove();if(x.dataset.a==='y'){closet.gems-=it.cost;closet.owned.push(k);homeDrop(tab,id);saveCloset();sfx.great();confetti();homePage(tab,back)}});
     };hg.appendChild(b)});
 }
 const CROP={top:'34 120 132 112',neck:'52 96 96 84',skirt:'26 186 148 120',shoes:'60 252 80 52',hand:'16 90 120 140',back:'14 90 172 200'};
@@ -1332,7 +1368,7 @@ const drawerOpen=()=>{try{return localStorage.getItem(DRAW_KEY)!=='0'}catch(e){r
 function studio(star){app.classList.add('wide','studio');app.classList.toggle('dopen',drawerOpen());
   let b=document.getElementById('drawbtn');if(!b){b=document.createElement('button');b.id='drawbtn';b.className='drawbtn';app.appendChild(b)}
   const lab=()=>{const o=app.classList.contains('dopen');b.textContent=(star?`⭐ ${mState().star}`:`💎 ${closet.gems}`)+'　'+(o?'✕ 收起物品':'🧺 打開物品');b.setAttribute('aria-expanded',o)};lab();
-  b.onclick=()=>{const o=!app.classList.contains('dopen');app.classList.toggle('dopen',o);try{localStorage.setItem(DRAW_KEY,o?'1':'0')}catch(e){}lab()}}
+  b.onclick=()=>{const o=!app.classList.contains('dopen');app.classList.toggle('dopen',o);try{localStorage.setItem(DRAW_KEY,o?'1':'0')}catch(e){}lab();window.dispatchEvent(new Event('resize'))}}
 function wardrobe(hc,back){
   if(!owns('home:wardrobe')){hc.innerHTML=`<div class="freebox" style="align-items:center;text-align:center"><div class="giftdoll sm">${homePreview('wardrobe')}</div><h2 style="font-size:22px">還沒有衣櫃喔</h2><p class="note">打敗大魔王🐲就能拿到公主衣櫃，把所有衣服都放進去！</p></div>`;return}
   const slots=['top','skirt','shoes','head','ear','neck','hand','back'];
